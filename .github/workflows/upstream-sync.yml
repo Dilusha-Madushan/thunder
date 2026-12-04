@@ -27,9 +27,9 @@
 # .github/workflows/ is kept as it is on main (KEEP_PATH): upstream's workflow
 # changes are listed in the pull request under "Left out" for a person to port.
 #
-# FORK TESTING. Every name is an input with a default, so a run from a fork can
-# point at its own copy of the target branch (target_branch, sync_branch) and
-# the script's GH_REPO follows the repository the run is in.
+# FORK TESTING. The branches are inputs with defaults, so a run from a fork can
+# point at its own copy of the target branch (target_branch), and the script's
+# GH_REPO follows the repository the run is in.
 #
 # THIS FILE LIVES ON THE DEFAULT BRANCH: `schedule:` fires only from there.
 # The script fetches and pushes the branches itself; the checkout is only for
@@ -87,10 +87,6 @@ on:
         description: 'Branch the pull request targets'
         type: string
         default: main
-      sync_branch:
-        description: 'Branch the pull request comes from'
-        type: string
-        default: upstream-sync
 
 permissions:
   contents: write
@@ -101,7 +97,7 @@ env:
   SOURCE_REPO: https://github.com/thunder-id/thunderid.git
   SOURCE_BRANCH: ${{ inputs.source_branch || 'main' }}
   TARGET_BRANCH: ${{ inputs.target_branch || 'main' }}
-  SYNC_BRANCH: ${{ inputs.sync_branch || 'upstream-sync' }}
+  SYNC_BRANCH: upstream-sync
   MERGE_HISTORY: 'false'
   KEEP_PATH: .github/workflows
   ISSUE_LABEL: upstream-sync
