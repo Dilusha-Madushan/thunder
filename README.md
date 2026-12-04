@@ -1,42 +1,73 @@
-<img src="https://thunderid.dev/assets/images/readme/repo-banner.png" alt="ThunderID" width="100%" />
+<a href="https://choreolabs.com">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="frontend/apps/console/public/assets/images/logo-inverted.svg" />
+<source media="(prefers-color-scheme: light)" srcset="frontend/apps/console/public/assets/images/logo.svg" />
+<img src="frontend/apps/console/public/assets/images/logo.svg" alt="Choreo Identity & Access Management" width="60%" />
+</picture>
+</a>
 
-###
+# Choreo Identity & Access Management
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![LFX Health Score](https://insights.linuxfoundation.org/api/badge/health-score?project=thunderid)](https://insights.linuxfoundation.org/project/thunderid)
-[![GitHub last commit](https://img.shields.io/github/last-commit/thunder-id/thunderid.svg)](https://github.com/thunder-id/thunderid/commits/main)
-[![GitHub issues](https://img.shields.io/github/issues/thunder-id/thunderid.svg)](https://github.com/thunder-id/thunderid/issues)
-[![codecov.io](https://codecov.io/github/thunder-id/thunderid/coverage.svg?branch=main)](https://codecov.io/github/thunder-id/thunderid?branch=main)
-[![GitHub Release](https://img.shields.io/github/v/release/thunder-id/thunderid?color=blue)](https://github.com/thunder-id/thunderid/releases/latest)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![GitHub last commit](https://img.shields.io/github/last-commit/wso2/identity-and-access-manager.svg)](https://github.com/wso2/identity-and-access-manager/commits/main)
+[![GitHub issues](https://img.shields.io/github/issues/wso2/identity-and-access-manager.svg)](https://github.com/wso2/identity-and-access-manager/issues)
 
+---
 
-ThunderID, an [LF Decentralized Trust](https://www.lfdecentralizedtrust.org/) project, is a lightweight, open-source IAM stack built to secure access for humans, AI agents, and machines.
+Choreo Identity & Access Management, from [Choreo Labs](https://choreolabs.com), is a lightweight, open-source IAM stack built to secure access for humans, AI agents, and machines.
 
-Designed for the agentic era, ThunderID provides a developer-first IAM stack and supporting tools for securing applications, APIs, services, and agent-driven workflows. It works across traditional and decentralized identity ecosystems, with post-quantum-ready security built in from the start.
+Designed for the agentic era, it provides a developer-first IAM stack and supporting tools for securing applications, APIs, services, and agent-driven workflows. It works across traditional and decentralized identity ecosystems, with post-quantum-ready security built in from the start.
 
-Core design goals of ThunderID include:
-- **Agent-native identity:** Manage AI agents as first-class identities with delegated authority, consent-aware access, traceability, and support for issuing verifiable credentials to agents. ThunderID also aims to expose IAM capabilities through interfaces that agents can use safely and programmatically.
+Its core design goals are:
+- **Agent-native identity:** Manage AI agents as first-class identities with delegated authority, consent-aware access, traceability, and support for issuing verifiable credentials to agents. IAM capabilities are exposed through interfaces that agents can use safely and programmatically.
 - **Post-quantum-safe by design:** Build on a crypto-agile foundation where algorithms, key types, signing methods, and token protection mechanisms can evolve over time, including support for post-quantum-safe algorithms and hybrid transition approaches across key management, credential issuance, assertions, and secure service-to-service communication.
-- **Decentralized identity:** Bridge the adoption gap for relying parties by making it practical for service providers to consume, verify, and trust decentralized identity in real-world applications, including DIDs, verifiable credentials, digital wallets, trust registries, and issuer-verifier-holder interaction models.
+- **Decentralized identity:** Make it practical for service providers to consume, verify, and trust decentralized identity in real-world applications, including DIDs, verifiable credentials, digital wallets, trust registries, and issuer-verifier-holder interaction models.
 - **Lightweight runtime with GitOps support:** Provide a lightweight, containerized runtime that can run across on-premises and cloud environments, with declarative identity flows, policies, and configuration suitable for automation, versioning, and GitOps practices.
 
 
 ## Getting Started
 
-Get started by exploring how ThunderID can be used to secure:
-* Applications - by following [Securing B2C Application Guide](https://thunderid.dev/docs/next/use-cases/b2c/try-it-out)
-* B2B Applications - by following [Securing B2B Application Guide](https://thunderid.dev/docs/next/use-cases/b2b/try-it-out)
-* AI Agents - by following [Securing AI Agents Guide](https://thunderid.dev/docs/next/use-cases/ai-agents/try-it-out)
-* MCP - by following [Securing MCP Guide](https://thunderid.dev/docs/next/use-cases/ai-agents/mcp-authorization/try-it-out)
+### Prerequisites
 
- To learn more about overall requirements, solution patterns of these scenarios, refer to the [Use Cases](https://thunderid.dev/docs/next/use-cases/overview/) section.
+- Go (version from [backend/go.mod](backend/go.mod))
+- Node.js (version from [.nvmrc](.nvmrc)) and pnpm (the build installs pnpm if it is missing)
+- `zip`, `curl`, `openssl` and `lsof` on the PATH (macOS and Linux)
+- On Windows: PowerShell 7 or later and `sqlite3` on the PATH
 
-Visit [Get ThunderID](https://thunderid.dev/docs/next/getting-started/get-thunderid/) to learn more about installation methods.
+### Build and run the quickstart
+
+The quickstart pack runs a Control Plane and a Data Plane that are already wired together. From the repository root:
+
+```bash
+./build.sh build_frontend
+./build.sh build_quickstart
+
+cd target/dist
+unzip thunderid-[0-9]*.zip
+cd thunderid-[0-9]*/
+./setup.sh   # once
+./start.sh
+```
+
+Or build and start it in one step with `make run`.
+
+| What | URL |
+|---|---|
+| Control Plane console | https://localhost:8095/console |
+| Data Plane Admin Console | https://localhost:8090/console |
+| Data Plane login | https://localhost:8090/gate |
+
+The pack uses a self-signed certificate, so accept the browser warning once. `setup.sh` asks for the administrator accounts the first time it runs. See [quickstart/README.md](quickstart/README.md) for the full walkthrough, Windows steps, and troubleshooting.
 
 
 ## Architecture
 
-<img src="docs/static/assets/images/readme/architecture.png" alt="ThunderID architecture: a control plane that authors configuration and a data plane that runs authentication" width="100%" />
+<img src="docs/static/assets/images/readme/architecture.png" alt="Architecture: a control plane that authors configuration and a data plane that runs authentication" width="100%" />
+
+- **Data Plane** ([backend/cmd/server](backend/cmd/server)): where users authenticate. Issues tokens, runs the login flows, and serves the login UI and admin console.
+- **Control Plane** ([backend/cmd/cpserver](backend/cmd/cpserver)): where configuration is authored. Serves the management APIs and console, and applies configuration versions to the data planes it manages.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
 
 
 ## Features
@@ -47,9 +78,9 @@ Visit [Get ThunderID](https://thunderid.dev/docs/next/getting-started/get-thunde
 
 * **Standards**
     * OAuth 2.1 and OpenID Connect, with PAR and PKCE
-    * Verifiable Credentials — OpenID4VCI (issuance) and OpenID4VP (verification)
+    * Verifiable Credentials: OpenID4VCI (issuance) and OpenID4VP (verification)
     * WebAuthn / passkeys
-    * IdP federation — Google, Microsoft, GitHub, and any OIDC or SAML provider
+    * IdP federation: Google, Microsoft, GitHub, and any OIDC or SAML provider
 
 * **Decentralized Identity**
     * Issue Verifiable Credentials to user wallets from configurable credential templates
@@ -58,7 +89,7 @@ Visit [Get ThunderID](https://thunderid.dev/docs/next/getting-started/get-thunde
 
 * **User Journeys**
     * Login, registration, and recovery defined as journeys
-    * 20+ built-in executors - password, passkey, OTP, social login, consent, and more
+    * 20+ built-in executors: password, passkey, OTP, social login, consent, and more
     * Orchestratable in the server or the application
     * Themeable end-user UI
 
@@ -75,25 +106,29 @@ Visit [Get ThunderID](https://thunderid.dev/docs/next/getting-started/get-thunde
     * YAML resource definitions for every entity
     * Immutable runtime
 
-## Conformance
 
-[![OIDC Conformance](https://img.shields.io/github/actions/workflow/status/thunder-id/thunderid/oidc-conformance-test.yml?branch=main&label=OIDC%20Conformance)](https://github.com/thunder-id/thunderid/actions/workflows/oidc-conformance-test.yml)
+## Documentation
+
+The product documentation lives in [docs/content](docs/content). API definitions are in [api](api).
+
+
+## Reporting Issues
+
+Report bugs and feature requests through [GitHub issues](https://github.com/wso2/identity-and-access-manager/issues). Please check the existing issues before opening a new one.
+
+**Do not report security vulnerabilities through public GitHub issues.** Report them privately through [GitHub Security Advisories](https://github.com/wso2/identity-and-access-manager/security/advisories).
 
 
 ## Contributing
 
-Please refer to the [Contributing Guide](https://thunderid.dev/community/overview) for the different ways to contribute to this project and the relevant guidelines.
-
-For code contributions, refer to the [Contributing Code](https://thunderid.dev/community/contributing/contributing-code/prerequisites) section for details on the prerequisites and instructions for running ThunderID in development mode.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run `make help` for the available build, test, and run targets, and `make pr_checks` before opening a pull request.
 
 
-## Governance
+## Acknowledgements
 
-ThunderID is a project of [LF Decentralized Trust](https://www.lfdecentralizedtrust.org/) and follows the [LF Decentralized Trust Code of Conduct](https://lf-decentralized-trust.github.io/governance/governing-documents/code-of-conduct/).
-
-The project's Technical Charter is in the [thunder-id/governance](https://github.com/thunder-id/governance) repository.
+This project is built on [ThunderID](https://github.com/thunder-id/thunderid), an open-source IAM stack.
 
 
 ## License
 
-Licenses this source under the Apache License, Version 2.0 ([LICENSE](LICENSE)), You may not use this file except in compliance with the License.
+Copyright (c) 2026, Choreo Labs LLC. Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
