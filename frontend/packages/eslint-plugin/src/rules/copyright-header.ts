@@ -1,5 +1,18 @@
-// Copyright 2025 The ThunderID Authors
-// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026, Choreo Labs LLC. (https://choreolabs.com).
+//
+// Choreo Labs licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied. See the License for the
+// specific language governing permissions and limitations
+// under the License.
 
 import type {SourceCode, Rule} from 'eslint';
 import {Comment} from 'estree';
@@ -10,16 +23,27 @@ interface CopyrightHeaderOptions {
   allowShebang?: boolean;
 }
 
-const CURRENT_YEAR = new Date().getFullYear();
-
-const REQUIRED_COPYRIGHT_HEADER = `// Copyright ${CURRENT_YEAR} The ThunderID Authors
-// SPDX-License-Identifier: Apache-2.0`;
+const REQUIRED_COPYRIGHT_HEADER = `// Copyright (c) 2026, Choreo Labs LLC. (https://choreolabs.com).
+//
+// Choreo Labs licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied. See the License for the
+// specific language governing permissions and limitations
+// under the License.`;
 
 const copyrightHeaderRule: Rule.RuleModule = {
   meta: {
     type: 'layout',
     docs: {
-      description: 'Enforce the Apache 2.0 SPDX copyright header in all source files',
+      description: 'Enforce the Choreo Labs Apache 2.0 copyright header in all source files',
     },
     fixable: 'code',
     schema: [
@@ -41,7 +65,7 @@ const copyrightHeaderRule: Rule.RuleModule = {
       },
     ],
     messages: {
-      missingHeader: 'Missing Apache 2.0 SPDX copyright header',
+      missingHeader: 'Missing Choreo Labs Apache 2.0 copyright header',
       incorrectHeader: 'Incorrect copyright header format',
     },
   },
@@ -74,7 +98,7 @@ const copyrightHeaderRule: Rule.RuleModule = {
         const firstComment: Comment | undefined = comments[0];
 
         // Collect the leading comment region: the run of consecutive leading line
-        // comments (the SPDX header is two `//` lines), or a single leading block
+        // comments (the header is a run of `//` lines), or a single leading block
         // comment (a legacy header to be replaced).
         const region: Comment[] = [];
         if (firstComment?.type === 'Line') {
@@ -92,10 +116,7 @@ const copyrightHeaderRule: Rule.RuleModule = {
         const normalized: string = regionText.replace(/\s+/g, ' ').trim();
 
         // The year is intentionally not validated, so historical years pass unchanged.
-        if (
-          normalized.includes('The ThunderID Authors') &&
-          normalized.includes('SPDX-License-Identifier: Apache-2.0')
-        ) {
+        if (normalized.includes('Choreo Labs LLC') && normalized.includes('under the Apache License')) {
           return;
         }
 
