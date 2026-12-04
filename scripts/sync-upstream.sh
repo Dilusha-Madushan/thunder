@@ -583,6 +583,21 @@ if [ -n "$KEEP_PATH" ]; then
   CONFLICTS=$(printf '%s\n' "$CONFLICTS" | grep -v "^$KEEP_PATH/" || true)
   # Upstream changes to KEEP_PATH, reported in the pull request and left out.
   SKIPPED=$(git diff --name-status "$BASE" "$SOURCE" -- "$KEEP_PATH")
+  # Split for the pull request: a change a person could port (a file the
+  # target has, whose copy stays; or a file upstream added) and a change to a
+  # file the target deliberately does not carry, which is only noted.
+  PORTABLE=""; NOT_CARRIED=""
+  while IFS=$'\t' read -r st p1 p2; do
+    [ -n "$st" ] || continue
+    path=${p2:-$p1}
+    if [ "${st#A}" != "$st" ] || git cat-file -e "$TARGET:$path" 2>/dev/null; then
+      PORTABLE="$PORTABLE$st	$path
+"
+    else
+      NOT_CARRIED="$NOT_CARRIED$path
+"
+    fi
+  done <<<"$SKIPPED"
 fi
 
 # Build the final tree: KEEP_PATH exactly as on TARGET_BRANCH, plus the
@@ -817,16 +832,22 @@ pr_body() {
     echo
   fi
   if [ -n "$SKIPPED" ]; then
-    echo "### Left out: \`$KEEP_PATH/\`"
+    echo "### Left out"
     echo
-    if $MERGE_HISTORY; then
-      echo "Upstream changed these, but they are kept as they are on \`$TARGET_BRANCH\`. The upstream commits that changed them are in the history this pull request brings; only the files are kept."
-    else
-      echo "Upstream changed these, but they are kept as they are on \`$TARGET_BRANCH\`."
+    echo "The sync never writes under \`$KEEP_PATH/\`; what upstream changed there stays as it is on \`$TARGET_BRANCH\`.$($MERGE_HISTORY && echo " The upstream commits that changed them are in the history this pull request brings; only the files are kept.")"
+    echo
+    if [ -n "$PORTABLE" ]; then
+      echo "Kept as on \`$TARGET_BRANCH\`; port by hand what applies here:"
+      echo
+      printf '%s' "$PORTABLE" | awk -F'\t' '{printf "- `%s` %s\n", $NF, ($1 ~ /^A/?"(added)":$1 ~ /^D/?"(deleted)":"(modified)")}'
+      echo
     fi
-    echo
-    echo "$SKIPPED" | awk -F'\t' '{printf "- `%s` %s\n", $NF, ($1=="A"?"(added)":$1=="D"?"(deleted)":"(modified)")}'
-    echo
+    if [ -n "$NOT_CARRIED" ]; then
+      echo "Changed upstream, but this repository does not carry them, so there is nothing to port:"
+      echo
+      printf '%s' "$NOT_CARRIED" | sed 's/^/- `/; s/$/`/'
+      echo
+    fi
   fi
   cat "$TMP/changeset"
   echo "<sub>Opened by \`scripts/sync-upstream.sh\`$($MERGE_HISTORY && echo ' in history mode'). It is regenerated on each run until merged. \`$SOURCE_FILE\` records the synced source.</sub>"
