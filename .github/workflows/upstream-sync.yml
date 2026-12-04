@@ -14,18 +14,22 @@
 # specific language governing permissions and limitations
 # under the License.
 
-# Daily upstream ThunderID sync, as one commit per batch.
+# Daily upstream ThunderID sync, keeping the upstream commit history.
 #
 # Proposes the latest thunder-id/thunderid main as a pull request into main, as
-# ONE COMMIT on main, through scripts/sync-upstream.sh (read its header for
-# the model). Before the merge the script runs scripts/relicense.py on both
-# sides of the upstream change, so the Choreo Labs license header this
+# a MERGE of the upstream commits (MERGE_HISTORY), through
+# scripts/sync-upstream.sh (read its header for the model). The pull request
+# reads: the upstream commits as they are, then one commit that relicenses the
+# files they changed with scripts/relicense.py, then the merge commit. The
+# rewrite also runs on the base side, so the Choreo Labs license header this
 # repository carries never conflicts with the ThunderID header upstream
-# writes, and every file upstream adds arrives with ours. The upstream commits
-# themselves do not enter this repository's history; the pull request and the
-# tracking issue list every upstream pull request in the batch instead.
-# .github/workflows/ is kept as it is on main (KEEP_PATH): upstream's workflow
-# changes are listed in the pull request under "Left out" for a person to port.
+# writes, and every file upstream adds arrives with ours. A conflicting batch
+# is opened as a draft with the markers committed, for one resolving commit by
+# a person; a clean one is opened ready for review. Merge the pull request
+# WITH A MERGE COMMIT: squashing or rebasing
+# flattens the upstream history again. .github/workflows/ is kept as it is on
+# main (KEEP_PATH): upstream's workflow changes are listed in the pull request
+# under "Left out" for a person to port.
 #
 # FORK TESTING. The branches are inputs with defaults, so a run from a fork can
 # point at its own copy of the target branch (target_branch), and the script's
@@ -35,17 +39,19 @@
 # The script fetches and pushes the branches itself; the checkout is only for
 # the script.
 #
-# TOKEN. The built-in GITHUB_TOKEN, with the permissions below. GitHub refuses
-# a push from it when any commit in the push changes .github/workflows/; the
-# one commit this sync pushes never does (KEEP_PATH), which is why the sync
-# runs in one-commit mode rather than keeping the upstream history (history
-# mode pushes the upstream commits themselves and needs a PAT or GitHub App
-# token with workflows: write; see the script's header). Two things the
-# built-in token needs: "Allow GitHub Actions to create and approve pull
-# requests" on under Settings, Actions, General, or the branch is pushed but
-# no pull request opens; and a person to start CI, since a pull request
-# opened with GITHUB_TOKEN triggers no pull_request workflow (the PR Builder
-# here starts from a label, which a person can add).
+# TOKEN. The UPSTREAM_SYNC_TOKEN secret when it is set, else the built-in
+# GITHUB_TOKEN with the permissions below. GitHub refuses a push from the
+# built-in token when any commit in the push changes .github/workflows/, and
+# history mode pushes the upstream commits themselves, so a batch in which
+# upstream changed a workflow fails on the built-in token with a message
+# saying so; it goes through once UPSTREAM_SYNC_TOKEN holds a fine-grained
+# PAT or GitHub App token with contents, workflows and pull requests write
+# (see the script's header). Two things the built-in token needs: "Allow
+# GitHub Actions to create and approve pull requests" on under Settings,
+# Actions, General, or the branch is pushed but no pull request opens; and a
+# person to start CI, since a pull request opened with GITHUB_TOKEN triggers
+# no pull_request workflow (the PR Builder here starts from a label, which a
+# person can add).
 #
 # TRACKING ISSUE. Each sync is also recorded on an issue labelled
 # upstream-sync, as a comment linking the sync pull request and the change
@@ -98,7 +104,7 @@ env:
   SOURCE_BRANCH: ${{ inputs.source_branch || 'main' }}
   TARGET_BRANCH: ${{ inputs.target_branch || 'main' }}
   SYNC_BRANCH: upstream-sync
-  MERGE_HISTORY: 'false'
+  MERGE_HISTORY: 'true'
   KEEP_PATH: .github/workflows
   ISSUE_LABEL: upstream-sync
 
@@ -126,12 +132,22 @@ jobs:
           git config user.name  "upstream-sync[bot]"
           git config user.email "upstream-sync[bot]@users.noreply.github.com"
 
+      - name: 🔑 Choose the Token
+        env:
+          HAS_PAT: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
+        run: |
+          if [ "$HAS_PAT" = "true" ]; then
+            echo "Using UPSTREAM_SYNC_TOKEN: the push may carry upstream workflow changes."
+          else
+            echo "::notice::UPSTREAM_SYNC_TOKEN is not set; using GITHUB_TOKEN. The push fails if the synced range changes .github/workflows/."
+          fi
+
       # The token also authenticates the pushes: gh's credential helper hands
       # it to git for this repository's URL.
       - name: 🔄 Sync
         id: sync
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh auth setup-git
