@@ -47,8 +47,10 @@
 # each path that differs between them: the three-way merge then sees the same
 # header on all three sides and only upstream's real change in the diff. A
 # file upstream adds arrives with the Choreo Labs header. The upstream commits
-# themselves are untouched; only the proposal's tree is rewritten, so in
-# history mode the second parent is still the real upstream tip.
+# themselves are untouched. In one-commit mode only the proposal's tree is
+# rewritten; in history mode the rewritten source side is a commit of its own
+# on top of the source tip (R above), the merge's second parent. Paths under
+# KEEP_PATH are not rewritten: the proposal takes the target's copy of them.
 #
 # HISTORY MODE (MERGE_HISTORY=true). The sync commit is a merge commit instead:
 # the same tree, but with the source tip as its second parent, so every
@@ -56,9 +58,14 @@
 # target's history and `git log`, `git blame` and `git bisect` see them. Not
 # the default here: see the token note below.
 #
-#     source   B2 ── B3 ── B4            (last synced: B2)
+#     source   B2 ── B3 ── B4 ── R       (last synced: B2; R relicenses B4)
 #     target   ... C1 ── C2
-#     sync                  └── M        M = C2 + (B2 → B4), parents: C2, B4
+#     sync                  └── M        M = C2 + (B2 → B4), parents: C2, R
+#
+# R is one commit on top of the source tip that rewrites the header of every
+# file the batch changed (RELICENSE below), so the proposal reads: the source
+# commits as they are, then the header change, then the merge. R carries the
+# trailer and is the script's own; the merge's second parent is R.
 #
 # The tree is built exactly as in the one-commit mode (three-way merge from the
 # last synced source, KEEP_PATH kept, lockfile repaired, conflict markers kept),
@@ -422,7 +429,13 @@ has_open_pr_with_issue() {
 # shape is regenerated, so switching modes replaces the open proposal.
 right_shape() {
   local second; second=$(git rev-parse -q --verify "$1^2" 2>/dev/null || true)
-  if $MERGE_HISTORY; then [ "$second" = "$SOURCE" ]; else [ -z "$second" ]; fi
+  if $MERGE_HISTORY; then
+    # The source tip, or this script's relicense commit on top of it.
+    [ "$second" = "$SOURCE" ] || {
+      [ -n "$second" ] && [ "$(git rev-parse -q --verify "$second^" 2>/dev/null)" = "$SOURCE" ] \
+      && [ "$(git log -1 --format='%(trailers:key='"$TRAILER"',valueonly)' "$second" | tr -d ' ')" = "$SOURCE" ]
+    }
+  else [ -z "$second" ]; fi
 }
 
 # Already proposing exactly this: this source, on this target tip, in this
@@ -512,7 +525,22 @@ relicense_side() {   # relicense_side <commit> -> prints the rewritten tree's co
   unset GIT_INDEX_FILE
   # Runs in a command substitution, so the count goes through a file.
   echo "$n" >> "$TMP/relicensed"
-  git commit-tree "$tree" -p "$commit" -m "Relicensed copy of $commit for the merge"
+  [ "$n" -gt 0 ] || { echo "$commit"; return 0; }
+  if [ "$2" = source ] && $MERGE_HISTORY; then
+    # The commit the proposal keeps (R in the header): between the source
+    # commits and the merge, so the header change is a commit of its own.
+    git commit-tree "$tree" -p "$commit" -F - <<EOF
+Relicense the upstream changes to the Choreo Labs header
+
+Rewrites the header of $n file(s) that $SOURCE_BRANCH changed in
+$(short "$BASE")..$(short "$SOURCE") with scripts/relicense.py, so the merge that
+follows carries no upstream header.
+
+$TRAILER: $SOURCE
+EOF
+  else
+    git commit-tree "$tree" -p "$commit" -m "Relicensed copy of $commit for the merge"
+  fi
 }
 if [ -n "$RELICENSE" ]; then
   [ -f "$RELICENSE" ] || fail "RELICENSE names $RELICENSE, which does not exist. Set RELICENSE= to sync without the header rewrite."
@@ -520,6 +548,12 @@ if [ -n "$RELICENSE" ]; then
   # Without rename detection, so a file upstream renamed is rewritten under
   # both names: the old one on the base side, the new one on the source side.
   git diff --no-renames --name-only "$BASE" "$SOURCE" > "$TMP/changed"
+  # Kept paths take the target's copy below, so they need no rewrite; and in
+  # history mode it keeps the relicense commit free of workflow changes.
+  for p in $KEEP_PATH; do
+    grep -v -e "^$p/" -e "^$p\$" "$TMP/changed" > "$TMP/changed.kept" || true
+    mv "$TMP/changed.kept" "$TMP/changed"
+  done
   log "Relicensing both sides of the $(wc -l < "$TMP/changed" | tr -d ' ') path(s) upstream changed"
   : > "$TMP/relicensed"
   MERGE_BASE=$(relicense_side "$BASE" base)
@@ -527,6 +561,9 @@ if [ -n "$RELICENSE" ]; then
   RELICENSED=$(awk '{s+=$1} END {print s+0}' "$TMP/relicensed")
   log "Rewrote the header of $RELICENSED file(s) across both sides"
 fi
+# In history mode the rewritten source side is a commit the proposal keeps.
+RELICENSE_COMMIT=""
+if $MERGE_HISTORY && [ "$MERGE_SOURCE" != "$SOURCE" ]; then RELICENSE_COMMIT=$MERGE_SOURCE; fi
 
 # ---------------------------------------------------------------------------
 # Apply the upstream change: a three-way merge (base, ours, theirs) in the
@@ -642,8 +679,13 @@ fi
   fi
   if [ "$RELICENSED" -gt 0 ]; then
     echo
-    echo "The Choreo Labs header is kept: $RELICENSED upstream file(s) were relicensed"
-    echo "with scripts/relicense.py before the merge."
+    if [ -n "$RELICENSE_COMMIT" ]; then
+      echo "The Choreo Labs header is kept: $(short "$RELICENSE_COMMIT"), on top of the"
+      echo "upstream commits, relicensed the files they changed with scripts/relicense.py."
+    else
+      echo "The Choreo Labs header is kept: $RELICENSED upstream file(s) were relicensed"
+      echo "with scripts/relicense.py before the merge."
+    fi
   fi
   if [ -n "$CONFLICTS" ]; then
     echo
@@ -658,7 +700,7 @@ fi
   echo "$TRAILER: $SOURCE"
 } > "$TMP/message"
 PARENTS=(-p "$TARGET")
-$MERGE_HISTORY && PARENTS+=(-p "$SOURCE")
+$MERGE_HISTORY && PARENTS+=(-p "$MERGE_SOURCE")   # the relicense commit, or the tip
 COMMIT=$(git commit-tree "$TREE" "${PARENTS[@]}" -F "$TMP/message")
 log "Proposal: $(short "$COMMIT") on $TARGET_BRANCH@$(short "$TARGET")$($MERGE_HISTORY && echo ", a merge of $SOURCE_BRANCH@$(short "$SOURCE")")"
 git diff --stat "$TARGET" "$COMMIT" | tail -1 | sed 's/^/      /'
@@ -705,7 +747,7 @@ output breaking_changes "$([ -n "$BREAKING" ] && echo "$BREAKING" | wc -l | tr -
 pr_body() {
 {
   if $MERGE_HISTORY; then
-    echo "Brings \`$TARGET_BRANCH\` up to [\`$SOURCE_BRANCH@$(short "$SOURCE")\`]($SRC_WEB/commit/$SOURCE): $NEW new commit(s) since [\`$(short "$BASE")\`]($SRC_WEB/compare/$BASE...$SOURCE), as a merge commit that keeps every upstream commit, with its author, date and message, in this repository's history."
+    echo "Brings \`$TARGET_BRANCH\` up to [\`$SOURCE_BRANCH@$(short "$SOURCE")\`]($SRC_WEB/commit/$SOURCE): $NEW new commit(s) since [\`$(short "$BASE")\`]($SRC_WEB/compare/$BASE...$SOURCE), as a merge commit that keeps every upstream commit, with its author, date and message, in this repository's history, followed by one commit that relicenses the files they changed."
     echo
     echo "### 🔀 Merge with a merge commit"
     echo
@@ -721,7 +763,11 @@ pr_body() {
   fi
   [ -n "${1:-}" ] && echo "Tracking issue: #$1" && echo
   if [ "$RELICENSED" -gt 0 ]; then
-    echo "The Choreo Labs license header is kept: \`scripts/relicense.py\` rewrote the header of $RELICENSED upstream file(s) on both sides of the change before the merge, so no header conflicts and no upstream header in the diff."
+    if [ -n "$RELICENSE_COMMIT" ]; then
+      echo "The Choreo Labs license header is kept: $RELICENSE_COMMIT, between the upstream commits and the merge, rewrote the header of the files this batch changed with \`scripts/relicense.py\`, so no header conflicts and no upstream header in the diff. Resolve conflicts, if any, after it, in one commit of your own."
+    else
+      echo "The Choreo Labs license header is kept: \`scripts/relicense.py\` rewrote the header of $RELICENSED upstream file(s) on both sides of the change before the merge, so no header conflicts and no upstream header in the diff."
+    fi
     echo
   fi
   if [ -n "$CONFLICTS" ]; then
@@ -804,7 +850,7 @@ issue_entry() {
   echo "| Sync pull request | #$1 |"
   echo "| Source | [\`$SOURCE_BRANCH@$(short "$SOURCE")\`]($SRC_WEB/commit/$SOURCE) |"
   echo "| Change set | [\`$(short "$BASE")...$(short "$SOURCE")\`]($SRC_WEB/compare/$BASE...$SOURCE), $NEW commit(s) |"
-  echo "| Shape | $($MERGE_HISTORY && echo "merge commit, upstream history kept (merge with a merge commit)" || echo "one commit on \`$TARGET_BRANCH\`") |"
+  echo "| Shape | $($MERGE_HISTORY && echo "merge commit, upstream history kept, one relicense commit before it (merge with a merge commit)" || echo "one commit on \`$TARGET_BRANCH\`") |"
   if [ -n "$DB_CHANGES" ]; then
     echo "| Database | 🗄️ $(echo "$DB_CHANGES" | wc -l | tr -d ' ') file(s) under \`$DB_PATH/\` changed: evaluate and run the required migration before deploying. See #$1. |"
   else
