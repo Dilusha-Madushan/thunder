@@ -217,6 +217,10 @@ func (h *deviceCodeGrantHandler) issueTokens(
 		return nil, revocationErr
 	}
 	scopes = compactPermissionScopes(scopes, oidcScopes, targetRS)
+	sessionDeadline, deadlineErr := loginSessionDeadline(ctx, h.ssoSession, record.SessionID)
+	if deadlineErr != nil {
+		return nil, tokenBuildErrorResponse(ctx, h.logger, deadlineErr, "Session state could not be verified")
+	}
 
 	userSubConfig := oauthApp.UserAccessTokenConfig()
 	accessTokenCtx := &tokenservice.AccessTokenBuildContext{
@@ -224,8 +228,9 @@ func (h *deviceCodeGrantHandler) issueTokens(
 		SubjectAttributes: tokenservice.FilterAttributesByAllowList(attrs, userSubConfig),
 		AttributeCacheID:  record.AttributeCacheID, GrantType: string(providers.GrantTypeDeviceCode),
 		OAuthApp: oauthApp, ValidityPeriod: userSubConfig.ValidityPeriodOrZero(), DPoPJkt: dpop.GetJkt(ctx),
-		AuthTime:      record.AuthTime.Unix(),
-		TokenFamilyID: record.TokenFamilyID,
+		AuthTime:        record.AuthTime.Unix(),
+		TokenFamilyID:   record.TokenFamilyID,
+		SessionDeadline: sessionDeadline,
 	}
 	if oauthApp.ShouldAppendActorClaim() {
 		accessTokenCtx.ActorClaims = &tokenservice.SubjectTokenClaims{Sub: oauthApp.ID}
@@ -235,7 +240,8 @@ func (h *deviceCodeGrantHandler) issueTokens(
 		return nil, tokenBuildErrorResponse(ctx, h.logger, err, "Failed to generate token")
 	}
 	accessToken.OriginalAudiences = audiences
-	tokenResponse := &model.TokenResponseDTO{AccessToken: *accessToken, SessionID: record.SessionID}
+	tokenResponse := &model.TokenResponseDTO{AccessToken: *accessToken, SessionID: record.SessionID,
+		SessionDeadline: sessionDeadline}
 
 	if slices.Contains(scopes, constants.ScopeOpenID) {
 		idToken, idErr := h.tokenBuilder.BuildIDToken(ctx, &tokenservice.IDTokenBuildContext{

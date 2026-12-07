@@ -132,10 +132,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_Basic() {
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["scope"] == "read write" &&
@@ -172,7 +173,7 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_CarriesActorSubOntoToke
 		ActorClaims: &SubjectTokenClaims{Sub: "agent-entity-1"},
 	}
 
-	suite.mockJWTService.On("GenerateJWT", mock.Anything, "user123", mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt", mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 		mock.Anything, mock.Anything, mock.Anything).
 		Return(testAccessToken, time.Now().Unix(), nil)
 
@@ -195,7 +196,7 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_UnresolvableActorIsWith
 		ActorClaims: &SubjectTokenClaims{Sub: "svc@example.com"},
 	}
 
-	suite.mockJWTService.On("GenerateJWT", mock.Anything, "user123", mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt", mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 		mock.Anything, mock.Anything, mock.Anything).
 		Return(testAccessToken, time.Now().Unix(), nil)
 
@@ -215,8 +216,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_NoActorClaimsLeavesActo
 		OAuthApp:  suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT", mock.Anything, "agent-entity-1", mock.Anything, mock.Anything,
-		mock.Anything, mock.Anything, mock.Anything).
+	suite.mockJWTService.On("GenerateJWTAt", mock.Anything, "agent-entity-1", mock.Anything, mock.Anything,
+		mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 		Return(testAccessToken, time.Now().Unix(), nil)
 
 	result, err := suite.builder.BuildAccessToken(context.Background(), ctx)
@@ -245,10 +246,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ClientAttributes_Merges
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"agent123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["ouId"] == "ou-456" && claims["ouName"] == "Engineering" &&
@@ -297,8 +299,8 @@ func (suite *TokenBuilderTestSuite) clientCredentialsCtxWithAttributes(
 // expectSubTypeClaim asserts the generated claims carry the expected sub_type value. An empty
 // expectation asserts the claim is absent.
 func (suite *TokenBuilderTestSuite) expectSubTypeClaim(expected string) {
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			subType, ok := claims[constants.ClaimSubType]
 			if expected == "" {
@@ -437,8 +439,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_BuilderOwnedClaims_NotS
 		SubjectAttributes: attrs,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			for name := range builderOwnedClaimNames() {
 				if claims[name] == forged {
@@ -468,8 +470,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ScopelessToken_RejectsA
 		SubjectAttributes: map[string]interface{}{"scope": "admin:everything"},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, present := claims["scope"]
 			return !present
@@ -499,8 +501,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_OUClaims_StillDelivered
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims[constants.ClaimOUID] == "ou-1" &&
 				claims[constants.ClaimOUName] == "Engineering" &&
@@ -594,10 +596,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_WithSourceIDP()
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"ext-user-123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims[constants.ClaimIDP] == "https://idp.example.com"
@@ -631,8 +634,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_UserAttributes_EmbedsCo
 		ValidityPeriod:    oauthApp.UserAccessTokenConfig().ValidityPeriodOrZero(),
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["email"] == "a@b.com" && claims["ouId"] == "ou-789"
 		}), mock.Anything, mock.Anything,
@@ -660,10 +663,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_NoSourceIDPOmit
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasIDP := claims[constants.ClaimIDP]
@@ -701,10 +705,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_WithActorClaim(
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			act, ok := claims["act"].(map[string]interface{})
@@ -744,10 +749,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_WithNestedActor
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			act, ok := claims["act"].(map[string]interface{})
@@ -776,10 +782,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_EmptyScopes() {
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasScope := claims["scope"]
@@ -808,10 +815,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_EmptyClientID()
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasClientID := claims["client_id"]
@@ -840,10 +848,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_EmptyGrantType(
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasGrantType := claims["grant_type"]
@@ -884,10 +893,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_CustomValidityP
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com", // Server-level issuer always used
+		mock.Anything,
 		int64(7200),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return(expectedToken, expectedIat, nil)
@@ -919,10 +929,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Error_JWTGenerationFail
 		OAuthApp:          suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("", int64(0), &tidcommon.ServiceError{
@@ -959,10 +970,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_WithClaimsLocal
 	expectedToken := testAccessToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["scope"] == "openid profile" &&
@@ -996,10 +1008,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_WithDPoPJkt() {
 		DPoPJkt:           testJkt,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]any) bool {
 			cnf, ok := claims["cnf"].(map[string]any)
@@ -1026,10 +1039,11 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_Success_WithoutDPoPJkt_
 		OAuthApp:          suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]any) bool {
 			_, hasCnf := claims["cnf"]
@@ -1071,10 +1085,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_Basic() {
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["scope"] == "read write" &&
@@ -1109,19 +1124,22 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_RotationInheritsExpiry
 		AccessTokenAudiences: []string{"app123"},
 		ExpiresAt:            time.Now().Unix() + 1000,
 	}
-
-	suite.mockJWTService.On("GenerateJWT",
+	var exp, validity int64
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything, "test-client", "https://example.com",
-		mock.MatchedBy(func(validity int64) bool { return validity >= 998 && validity <= 1000 }),
+		mock.Anything, mock.Anything,
 		mock.Anything, mock.Anything, mock.Anything,
-	).Return(testRefreshToken, time.Now().Unix(), nil)
+	).Run(func(args mock.Arguments) {
+		validity = args.Get(4).(int64)
+		exp = args.Get(3).(time.Time).Unix() + validity
+	}).Return(testRefreshToken, time.Now().Unix(), nil)
 
 	result, err := suite.builder.BuildRefreshToken(context.Background(), ctx)
 
 	assert.NoError(suite.T(), err)
 	assert.NotNil(suite.T(), result)
-	assert.GreaterOrEqual(suite.T(), result.ExpiresIn, int64(998))
-	assert.LessOrEqual(suite.T(), result.ExpiresIn, int64(1000))
+	assert.Equal(suite.T(), ctx.ExpiresAt, exp)
+	assert.Equal(suite.T(), validity, result.ExpiresIn)
 	suite.mockJWTService.AssertExpectations(suite.T())
 }
 
@@ -1142,7 +1160,7 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_RotationPastExpiry_Err
 	assert.Error(suite.T(), err)
 	assert.Nil(suite.T(), result)
 	assert.Contains(suite.T(), err.Error(), "reached its expiry")
-	suite.mockJWTService.AssertNotCalled(suite.T(), "GenerateJWT")
+	suite.mockJWTService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithDPoPJkt() {
@@ -1158,10 +1176,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithDPoPJkt() 
 		DPoPJkt:              testJkt,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["dpop_jkt"] == testJkt
@@ -1185,10 +1204,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithoutDPoPJkt
 		OAuthApp:             suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, has := claims["dpop_jkt"]
@@ -1214,10 +1234,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithActorSub()
 		ActorSub:             "act-entity-id",
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["act_sub"] == "act-entity-id"
@@ -1245,10 +1266,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithoutUserAtt
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasAttrCacheID := claims["aci"]
@@ -1277,10 +1299,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithNilOAuthAp
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["aci"] == testCacheID
@@ -1308,10 +1331,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_EmptyScopes() 
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasScope := claims["scope"]
@@ -1347,10 +1371,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithTokenConfi
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return(expectedToken, expectedIat, nil)
@@ -1384,10 +1409,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithNilAccessT
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["aci"] == testCacheID
@@ -1420,10 +1446,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Error_JWTGenerationFai
 		OAuthApp:             suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("", int64(0), &tidcommon.ServiceError{
@@ -1460,10 +1487,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_Success_WithClaimsLoca
 	expectedToken := testRefreshToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["scope"] == "openid profile" &&
@@ -1523,8 +1551,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_UsesConfiguredSigningAlg() 
 				oauthApp.Token = &providers.OAuthTokenConfig{IDToken: tc.idTokenCfg}
 			}
 
-			mockJWT.EXPECT().GenerateJWT(
-				mock.Anything, "user123", mock.Anything, mock.Anything,
+			mockJWT.EXPECT().GenerateJWTAt(
+				mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 				mock.Anything, mock.Anything, tc.expectedAlg,
 			).Return(testIDToken, time.Now().Unix(), nil).Once()
 
@@ -1554,10 +1582,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_Basic() {
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			// sub is passed as first arg to GenerateJWT, not in claims map
@@ -1592,10 +1621,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_WithNonce() {
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["nonce"] == "test-nonce-123"
@@ -1623,10 +1653,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_WithoutNonce() {
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, exists := claims["nonce"]
@@ -1654,10 +1685,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_NoAuthTime() {
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasAuthTime := claims["auth_time"]
@@ -1698,10 +1730,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_WithScopeClaims() {
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["name"] == testUserName && claims["email"] == "john@example.com"
@@ -1743,10 +1776,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_WithStandardOIDCSco
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			// Check that both name (from profile scope) and email (from email scope) are present
@@ -1774,10 +1808,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_NoUserAttributes() 
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["auth_time"] == ctx.AuthTime
@@ -1813,10 +1848,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_EmptyUserAttributes
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasName := claims["name"]
@@ -1854,10 +1890,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_CustomValidityPerio
 	expectedToken := testIDToken
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(7200),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return(expectedToken, expectedIat, nil)
@@ -1898,10 +1935,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_NeverIncludesActClaim() {
 	}
 
 	var capturedClaims map[string]interface{}
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			capturedClaims = claims
@@ -1936,10 +1974,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Error_JWTGenerationFailed()
 		OAuthApp:       suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("", int64(0), &tidcommon.ServiceError{
@@ -2007,8 +2046,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_WithEncryption_Inli
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return(signedJWS, time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2059,8 +2098,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Error_EncryptionKeyNotFound
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("header.payload.signature", time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2125,8 +2164,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Error_EncryptionFailed() {
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("header.payload.signature", time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2195,8 +2234,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Success_WithEncryption_JWKS
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("header.payload.signature", time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2246,8 +2285,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Error_NilJWEService() {
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("header.payload.signature", time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2284,8 +2323,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_NoEncryptionAlg() {
 		},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("header.payload.signature", time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2330,8 +2369,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_Error_UnsupportedCertType()
 
 	mockJWE := jwemock.NewJWEServiceInterfaceMock(suite.T())
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", int64(3600),
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, int64(3600),
 		mock.Anything, mock.Anything, mock.Anything,
 	).Return("header.payload.signature", time.Now().Unix(), (*tidcommon.ServiceError)(nil))
 
@@ -2375,10 +2414,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_Success() {
 	expectedToken := "test-id-jag"
 	expectedIat := time.Now().Unix()
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims["aud"] == testIDJAGAud &&
@@ -2416,10 +2456,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_CustomValidityPeriod() {
 		OAuthApp: suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(600),
 		mock.Anything,
 		jwt.TokenTypeIDJAG,
@@ -2442,10 +2483,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_EmptyScope_OmitsScopeClaim() 
 		OAuthApp: suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasScope := claims["scope"]
@@ -2472,10 +2514,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_SingleResource_ClaimIsString(
 		OAuthApp:  suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			resource, ok := claims["resource"].(string)
@@ -2502,10 +2545,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_MultipleResources_ClaimIsArra
 		OAuthApp:  suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			resourceClaim, ok := claims["resource"].([]string)
@@ -2530,10 +2574,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_NoResources_OmitsResourceClai
 		OAuthApp: suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasResource := claims["resource"]
@@ -2575,16 +2620,17 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_CopiesIDTokenAttributes() {
 	}
 
 	var issued map[string]interface{}
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.Anything,
 		jwt.TokenTypeIDJAG,
 		mock.Anything,
 	).Run(func(args mock.Arguments) {
-		issued = args.Get(4).(map[string]interface{})
+		issued = args.Get(5).(map[string]interface{})
 	}).Return("test-id-jag", time.Now().Unix(), nil)
 
 	_, err := suite.builder.BuildIDJAG(context.Background(), ctx)
@@ -2608,10 +2654,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_NoIDTokenAttributes_CopiesNon
 		OAuthApp:       suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		providers.DefaultIDJAGValidityPeriod,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, hasEmail := claims["email"]
@@ -2643,8 +2690,9 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_Error_JWTGenerationFailed() {
 		OAuthApp: suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+		mock.Anything,
 	).Return("", int64(0), &tidcommon.ServiceError{
 		Type: tidcommon.ServerErrorType,
 		Code: "JWT_GENERATION_FAILED",
@@ -2795,7 +2843,7 @@ func TestBuildAccessToken_ExternalSubjectActorNamesItsIdP(t *testing.T) {
 	}
 	actors.On("GetActor", mock.Anything, mock.Anything).
 		Return((*providers.Entity)(nil), &tidcommon.ServiceError{Code: "ENTITY-404"}).Maybe()
-	jwtService.On("GenerateJWT", mock.Anything, "user123", mock.Anything, mock.Anything,
+	jwtService.On("GenerateJWTAt", mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			act, ok := claims["act"].(map[string]interface{})
 			return ok && act["sub"] == subjectIdentityUserID && act["iss"] == "https://idp.example.com"
@@ -2940,10 +2988,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_CarriesSessionIDAsSid() {
 		SessionID: testSessionID,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims[constants.ClaimSessionID] == testSessionID
@@ -2965,10 +3014,11 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_OmitsSidWithoutSession() {
 		OAuthApp: suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"user123",
 		"https://example.com",
+		mock.Anything,
 		int64(3600),
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, has := claims[constants.ClaimSessionID]
@@ -2994,10 +3044,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_CarriesSessionID() {
 		SessionID:            testSessionID,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
+	suite.mockJWTService.On("GenerateJWTAt",
 		mock.Anything,
 		"test-client",
 		"https://example.com",
+		mock.Anything,
 		mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims[constants.ClaimSessionID] == testSessionID
@@ -3032,10 +3083,11 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_CarriesTheIssuingOU() 
 				OUID:                 tt.ouID,
 			}
 
-			suite.mockJWTService.On("GenerateJWT",
+			suite.mockJWTService.On("GenerateJWTAt",
 				mock.Anything,
 				"test-client",
 				"https://example.com",
+				mock.Anything,
 				mock.Anything,
 				mock.MatchedBy(func(claims map[string]interface{}) bool {
 					ouID, stamped := claims[constants.ClaimAccessTokenOUID]
@@ -3082,8 +3134,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_CarriesAuthTime() {
 				AuthTime:          tt.authTime,
 			}
 
-			suite.mockJWTService.On("GenerateJWT",
-				mock.Anything, "user123", "https://example.com", mock.Anything,
+			suite.mockJWTService.On("GenerateJWTAt",
+				mock.Anything, "user123", "https://example.com", mock.Anything, mock.Anything,
 				mock.MatchedBy(func(claims map[string]interface{}) bool {
 					value, stamped := claims[constants.ClaimAuthTime]
 					if tt.authTime == 0 {
@@ -3123,8 +3175,8 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_CarriesAuthTime() {
 				AuthTime:             tt.authTime,
 			}
 
-			suite.mockJWTService.On("GenerateJWT",
-				mock.Anything, "test-client", "https://example.com", mock.Anything,
+			suite.mockJWTService.On("GenerateJWTAt",
+				mock.Anything, "test-client", "https://example.com", mock.Anything, mock.Anything,
 				mock.MatchedBy(func(claims map[string]interface{}) bool {
 					value, stamped := claims[constants.ClaimAuthTime]
 					if tt.authTime == 0 {
@@ -3155,8 +3207,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_CarriesAuthorizationDet
 		AuthorizationDetails: details,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			value, ok := claims[constants.ClaimAuthorizationDetails].(json.RawMessage)
 			return ok && string(value) == string(details)
@@ -3180,8 +3232,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_OmitsAuthorizationDetai
 		OAuthApp:  suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", "https://example.com", mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", "https://example.com", mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, exists := claims[constants.ClaimAuthorizationDetails]
 			return !exists
@@ -3206,8 +3258,8 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_CarriesAuthorizationDe
 		AuthorizationDetails: testPaymentDetails,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "test-client", "https://example.com", mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "test-client", "https://example.com", mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			value, ok := claims[constants.ClaimRefreshAuthorizationDetails].(json.RawMessage)
 			_, onAccessClaim := claims[constants.ClaimAuthorizationDetails]
@@ -3234,8 +3286,8 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_OmitsAuthorizationDeta
 		OAuthApp:             suite.oauthApp,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "test-client", "https://example.com", mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "test-client", "https://example.com", mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, exists := claims[constants.ClaimRefreshAuthorizationDetails]
 			_, versionsExist := claims[constants.ClaimRefreshAuthorizationDetailVersions]
@@ -3272,8 +3324,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_UserAttributeCannotOverwrit
 		SessionID:      testSessionID,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			return claims[constants.ClaimSessionID] == testSessionID
 		}), mock.Anything, mock.Anything,
@@ -3315,8 +3367,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_BuilderOwnedClaims_NotSuppl
 		SessionID:      testSessionID,
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			for name := range owned {
 				if claims[name] == forged {
@@ -3347,8 +3399,8 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_UserAttributeCannotSynthesi
 		OAuthApp:       sidAllowListedApp(),
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, "user123", mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, "user123", mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			_, has := claims[constants.ClaimSessionID]
 			return !has
@@ -3376,8 +3428,8 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_MintsRTJWTTyp() {
 		OAuthApp:             &providers.OAuthClient{ClientID: "test-client"},
 	}
 
-	suite.mockJWTService.On("GenerateJWT",
-		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+	suite.mockJWTService.On("GenerateJWTAt",
+		mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
 		jwt.TokenTypeRefreshToken, mock.Anything,
 	).Return(testRefreshToken, time.Now().Unix(), nil)
 
@@ -3575,7 +3627,7 @@ func (s *OUAttributesTestSuite) SetupTest() {
 func (s *OUAttributesTestSuite) issue(subjectAttributes, ouAttributes map[string]interface{},
 ) map[string]interface{} {
 	var seen map[string]interface{}
-	s.jwtService.On("GenerateJWT", mock.Anything, mock.Anything, mock.Anything, mock.Anything,
+	s.jwtService.On("GenerateJWTAt", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything,
 		mock.MatchedBy(func(claims map[string]interface{}) bool {
 			seen = claims
 			return true
@@ -3757,10 +3809,15 @@ func admitted(notAfter time.Time) providers.AccessDecision {
 	return providers.AccessDecision{Admitted: true, NotAfter: notAfter}
 }
 
-// within reports whether a validity period lies in [low, high]. The builder holds back a second, and
-// the test clock may cross a second boundary, so a capped validity is checked against a range.
-func within(low, high int64) interface{} {
-	return mock.MatchedBy(func(v int64) bool { return v >= low && v <= high })
+// expectSigned expects one token signed for sub with typ, and returns its exp: the issue time the builder
+// passes plus the validity.
+func expectSigned(jwtService *jwtmock.JWTServiceInterfaceMock, sub, typ, token string) *int64 {
+	exp := new(int64)
+	jwtService.On("GenerateJWTAt", mock.Anything, sub, lifespanIssuer, mock.Anything, mock.Anything,
+		mock.Anything, typ, "").Run(func(args mock.Arguments) {
+		*exp = args.Get(3).(time.Time).Unix() + args.Get(4).(int64)
+	}).Return(token, time.Now().Unix(), nil)
+	return exp
 }
 
 func agentClientApp() *providers.OAuthClient {
@@ -3771,33 +3828,27 @@ func agentClientApp() *providers.OAuthClient {
 	}
 }
 
-func (suite *TokenBuilderTestSuite) TestCapAtLifespan() {
+func (suite *TokenBuilderTestSuite) TestCapAtDeadline() {
+	now := time.Unix(1_700_000_000, 600_000_000)
 	tests := []struct {
-		name      string
-		notAfter  time.Time
-		low, high int64
-		ended     bool
+		name     string
+		notAfter time.Time
+		validity int64
+		ended    bool
 	}{
-		{name: "zero caps nothing", low: lifespanValidity, high: lifespanValidity},
-		{name: "a later end keeps the validity", notAfter: time.Now().Add(time.Hour),
-			low: lifespanValidity, high: lifespanValidity},
-		{name: "an earlier end shortens it, holding back a second", notAfter: time.Now().Add(5 * time.Minute),
-			low: 298, high: 299},
-		{name: "an end within the held-back second refuses", notAfter: time.Now().Add(time.Second), ended: true},
-		{name: "an end now refuses", notAfter: time.Now(), ended: true},
-		{name: "a past end refuses", notAfter: time.Now().Add(-time.Minute), ended: true},
+		{name: "zero caps nothing", validity: lifespanValidity},
+		{name: "a later end keeps the validity", notAfter: now.Add(time.Hour), validity: lifespanValidity},
+		{name: "an earlier end shortens it to the end", notAfter: now.Add(5 * time.Minute), validity: 300},
+		{name: "an end in the next second leaves one", notAfter: time.Unix(1_700_000_001, 0), validity: 1},
+		{name: "an end within the current second refuses", notAfter: now.Add(200 * time.Millisecond), ended: true},
+		{name: "a past end refuses", notAfter: now.Add(-time.Minute), ended: true},
 	}
 	for _, tc := range tests {
 		suite.Run(tc.name, func() {
-			validity, err := capAtLifespan(lifespanValidity, tc.notAfter)
+			validity, live := capAtDeadline(now, lifespanValidity, tc.notAfter)
 
-			if tc.ended {
-				suite.ErrorIs(err, ErrIssuanceRefused)
-				return
-			}
-			suite.NoError(err)
-			suite.GreaterOrEqual(validity, tc.low)
-			suite.LessOrEqual(validity, tc.high)
+			suite.Equal(!tc.ended, live)
+			suite.Equal(tc.validity, validity)
 		})
 	}
 }
@@ -3813,10 +3864,9 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ChecksEveryPartyAndCaps
 		"nested-agent":        admitted(time.Time{}),
 	})
 	tb, jwtService := newLifespanBuilder(suite.T(), governance)
-	jwtService.On("GenerateJWT", mock.Anything, "user@example.com", lifespanIssuer, within(298, 299),
-		mock.Anything, jwt.TokenTypeAccessToken, "").Return(testAccessToken, time.Now().Unix(), nil)
+	exp := expectSigned(jwtService, "user@example.com", jwt.TokenTypeAccessToken, testAccessToken)
 
-	token, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
+	_, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
 		Subject:         "user@example.com",
 		SubjectEntityID: "subject-entity",
 		Audiences:       []string{"rs"},
@@ -3829,8 +3879,7 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ChecksEveryPartyAndCaps
 	})
 
 	suite.Require().NoError(err)
-	suite.GreaterOrEqual(token.ExpiresIn, int64(298))
-	suite.LessOrEqual(token.ExpiresIn, int64(299))
+	suite.Equal(earliest.Unix(), *exp)
 }
 
 // A party the authority does not admit, such as an expired agent, fails issuance without a token.
@@ -3847,7 +3896,8 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_RefusedPartyFailsIssuan
 
 	suite.Nil(token)
 	suite.ErrorIs(err, ErrIssuanceRefused)
-	jwtService.AssertNotCalled(suite.T(), "GenerateJWT")
+	suite.NotErrorIs(err, ErrSessionEnded)
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 // An authority that cannot decide fails issuance as a server error, never as a refused party.
@@ -3864,13 +3914,13 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_AuthorityFaultFailsIssu
 
 	suite.Require().Error(err)
 	suite.NotErrorIs(err, ErrIssuanceRefused)
-	jwtService.AssertNotCalled(suite.T(), "GenerateJWT")
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildAccessToken_NoAuthorityCapsNothing() {
 	tb, jwtService := newLifespanBuilder(suite.T(), nil)
-	jwtService.On("GenerateJWT", mock.Anything, lifespanAgentClientID, lifespanIssuer, lifespanValidity,
-		mock.Anything, jwt.TokenTypeAccessToken, "").Return(testAccessToken, time.Now().Unix(), nil)
+	jwtService.On("GenerateJWTAt", mock.Anything, lifespanAgentClientID, lifespanIssuer, mock.Anything,
+		lifespanValidity, mock.Anything, jwt.TokenTypeAccessToken, "").Return(testAccessToken, time.Now().Unix(), nil)
 
 	token, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
 		Subject: lifespanAgentClientID, Audiences: []string{"rs"}, OAuthApp: agentClientApp(),
@@ -3882,27 +3932,27 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_NoAuthorityCapsNothing(
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_ChecksClientSubjectAndActor() {
+	end := time.Now().Add(45 * time.Minute)
+	earlier := time.Now().Add(30 * time.Minute).Unix()
 	tests := []struct {
 		name      string
 		expiresAt int64
-		low, high int64
+		exp       int64
 	}{
-		{"first issuance", 0, 298, 299},
-		{"rotation inherits a later expiry", time.Now().Add(time.Hour).Unix(), 298, 299},
-		{"rotation inherits an earlier expiry", time.Now().Add(time.Minute).Unix(), 59, 60},
+		{"first issuance", 0, end.Unix()},
+		{"rotation inherits a later expiry", time.Now().Add(time.Hour).Unix(), end.Unix()},
+		{"rotation inherits an earlier expiry", earlier, earlier},
 	}
 	for _, tc := range tests {
 		suite.Run(tc.name, func() {
 			governance := issuanceAuthority(suite.T(), map[string]providers.AccessDecision{
-				lifespanAgentClientID: admitted(time.Now().Add(5 * time.Minute)),
+				lifespanAgentClientID: admitted(end),
 				"subject-entity":      admitted(time.Time{}),
 			})
 			tb, jwtService := newLifespanBuilder(suite.T(), governance)
-			jwtService.On("GenerateJWT", mock.Anything, lifespanAgentClientID, lifespanIssuer,
-				within(tc.low, tc.high), mock.Anything, jwt.TokenTypeRefreshToken, "").
-				Return(testRefreshToken, time.Now().Unix(), nil)
+			exp := expectSigned(jwtService, lifespanAgentClientID, jwt.TokenTypeRefreshToken, testRefreshToken)
 
-			token, err := tb.BuildRefreshToken(suite.T().Context(), &RefreshTokenBuildContext{
+			_, err := tb.BuildRefreshToken(suite.T().Context(), &RefreshTokenBuildContext{
 				ClientID:           lifespanAgentClientID,
 				AccessTokenSubject: "user@example.com",
 				SubjectEntityID:    "subject-entity",
@@ -3912,9 +3962,130 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_ChecksClientSubjectAnd
 			})
 
 			suite.Require().NoError(err)
-			suite.LessOrEqual(token.ExpiresIn, tc.high)
+			suite.Equal(tc.exp, *exp)
 		})
 	}
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildAccessToken_CapsAtSessionDeadline() {
+	deadline := time.Now().Add(5 * time.Minute)
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+	exp := expectSigned(jwtService, lifespanAgentClientID, jwt.TokenTypeAccessToken, testAccessToken)
+
+	_, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
+		Subject: lifespanAgentClientID, Audiences: []string{"rs"}, OAuthApp: agentClientApp(),
+		ValidityPeriod: lifespanValidity, SessionDeadline: deadline,
+	})
+
+	suite.Require().NoError(err)
+	suite.Equal(deadline.Unix(), *exp)
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildAccessToken_PassedSessionDeadlineRefuses() {
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+
+	token, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
+		Subject: lifespanAgentClientID, Audiences: []string{"rs"}, OAuthApp: agentClientApp(),
+		ValidityPeriod: lifespanValidity, SessionDeadline: time.Now().Add(-time.Minute),
+	})
+
+	suite.Nil(token)
+	suite.ErrorIs(err, ErrSessionEnded)
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildIDJAG_CapsAtSessionDeadline() {
+	deadline := time.Now().Add(2 * time.Minute)
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+	exp := expectSigned(jwtService, "user123", jwt.TokenTypeIDJAG, "test-id-jag")
+
+	_, err := tb.BuildIDJAG(suite.T().Context(), &IDJAGBuildContext{
+		Subject: "user123", Audience: testIDJAGAud, OAuthApp: agentClientApp(), SessionDeadline: deadline,
+	})
+
+	suite.Require().NoError(err)
+	suite.Equal(deadline.Unix(), *exp)
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildIDJAG_PassedSessionDeadlineRefuses() {
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+
+	token, err := tb.BuildIDJAG(suite.T().Context(), &IDJAGBuildContext{
+		Subject: "user123", Audience: testIDJAGAud, OAuthApp: agentClientApp(),
+		SessionDeadline: time.Now().Add(-time.Minute),
+	})
+
+	suite.Nil(token)
+	suite.ErrorIs(err, ErrSessionEnded)
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildAccessToken_CapsAtSubjectTokenExpiry() {
+	expiry := time.Now().Add(5 * time.Minute)
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+	exp := expectSigned(jwtService, lifespanAgentClientID, jwt.TokenTypeAccessToken, testAccessToken)
+
+	_, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
+		Subject: lifespanAgentClientID, Audiences: []string{"rs"}, OAuthApp: agentClientApp(),
+		ValidityPeriod: lifespanValidity, SubjectTokenExpiry: expiry,
+	})
+
+	suite.Require().NoError(err)
+	suite.Equal(expiry.Unix(), *exp)
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ExpiredSubjectTokenRefuses() {
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+
+	token, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
+		Subject: lifespanAgentClientID, Audiences: []string{"rs"}, OAuthApp: agentClientApp(),
+		ValidityPeriod: lifespanValidity, SubjectTokenExpiry: time.Now().Add(-time.Second),
+	})
+
+	suite.Nil(token)
+	suite.ErrorIs(err, ErrTokenExpired)
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_CapsAtSessionDeadline() {
+	deadline := time.Now().Add(45 * time.Minute)
+	earlier := time.Now().Add(30 * time.Minute).Unix()
+	tests := []struct {
+		name      string
+		expiresAt int64
+		exp       int64
+	}{
+		{"first issuance", 0, deadline.Unix()},
+		{"rotation inherits a later expiry", time.Now().Add(time.Hour).Unix(), deadline.Unix()},
+		{"rotation inherits an earlier expiry", earlier, earlier},
+	}
+	for _, tc := range tests {
+		suite.Run(tc.name, func() {
+			tb, jwtService := newLifespanBuilder(suite.T(), nil)
+			exp := expectSigned(jwtService, lifespanAgentClientID, jwt.TokenTypeRefreshToken, testRefreshToken)
+
+			_, err := tb.BuildRefreshToken(suite.T().Context(), &RefreshTokenBuildContext{
+				ClientID: lifespanAgentClientID, AccessTokenSubject: "user@example.com", OAuthApp: agentClientApp(),
+				ExpiresAt: tc.expiresAt, SessionDeadline: deadline,
+			})
+
+			suite.Require().NoError(err)
+			suite.Equal(tc.exp, *exp)
+		})
+	}
+}
+
+func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_PassedSessionDeadlineRefuses() {
+	tb, jwtService := newLifespanBuilder(suite.T(), nil)
+
+	token, err := tb.BuildRefreshToken(suite.T().Context(), &RefreshTokenBuildContext{
+		ClientID: lifespanAgentClientID, AccessTokenSubject: "user@example.com", OAuthApp: agentClientApp(),
+		SessionDeadline: time.Now().Add(-time.Minute),
+	})
+
+	suite.Nil(token)
+	suite.ErrorIs(err, ErrSessionEnded)
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_RefusedSubjectFailsIssuance() {
@@ -3930,19 +4101,19 @@ func (suite *TokenBuilderTestSuite) TestBuildRefreshToken_RefusedSubjectFailsIss
 	})
 
 	suite.ErrorIs(err, ErrIssuanceRefused)
-	jwtService.AssertNotCalled(suite.T(), "GenerateJWT")
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildIDToken_ChecksClientAndSubject() {
+	end := time.Now().Add(5 * time.Minute)
 	governance := issuanceAuthority(suite.T(), map[string]providers.AccessDecision{
 		"app":          admitted(time.Time{}),
-		"agent-entity": admitted(time.Now().Add(5 * time.Minute)),
+		"agent-entity": admitted(end),
 	})
 	tb, jwtService := newLifespanBuilder(suite.T(), governance)
-	jwtService.On("GenerateJWT", mock.Anything, "agent@example.com", lifespanIssuer, within(298, 299),
-		mock.Anything, jwt.TokenTypeJWT, "").Return(testIDToken, time.Now().Unix(), nil)
+	exp := expectSigned(jwtService, "agent@example.com", jwt.TokenTypeJWT, testIDToken)
 
-	token, err := tb.BuildIDToken(suite.T().Context(), &IDTokenBuildContext{
+	_, err := tb.BuildIDToken(suite.T().Context(), &IDTokenBuildContext{
 		Subject:         "agent@example.com",
 		SubjectEntityID: "agent-entity",
 		Audience:        "app-client",
@@ -3950,7 +4121,7 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_ChecksClientAndSubject() {
 	})
 
 	suite.Require().NoError(err)
-	suite.LessOrEqual(token.ExpiresIn, int64(299))
+	suite.Equal(end.Unix(), *exp)
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildIDToken_RefusedSubjectFailsIssuance() {
@@ -3964,7 +4135,7 @@ func (suite *TokenBuilderTestSuite) TestBuildIDToken_RefusedSubjectFailsIssuance
 	})
 
 	suite.ErrorIs(err, ErrIssuanceRefused)
-	jwtService.AssertNotCalled(suite.T(), "GenerateJWT")
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 func idjagClientApp() *providers.OAuthClient {
@@ -3974,20 +4145,20 @@ func idjagClientApp() *providers.OAuthClient {
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildIDJAG_ChecksClientAndSubject() {
+	end := time.Now().Add(5 * time.Minute)
 	governance := issuanceAuthority(suite.T(), map[string]providers.AccessDecision{
-		lifespanAgentClientID: admitted(time.Now().Add(5 * time.Minute)),
+		lifespanAgentClientID: admitted(end),
 		lifespanUserID:        admitted(time.Time{}),
 	})
 	tb, jwtService := newLifespanBuilder(suite.T(), governance)
-	jwtService.On("GenerateJWT", mock.Anything, lifespanUserID, lifespanIssuer, within(298, 299),
-		mock.Anything, jwt.TokenTypeIDJAG, "").Return(testAccessToken, time.Now().Unix(), nil)
+	exp := expectSigned(jwtService, lifespanUserID, jwt.TokenTypeIDJAG, testAccessToken)
 
-	token, err := tb.BuildIDJAG(suite.T().Context(), &IDJAGBuildContext{
+	_, err := tb.BuildIDJAG(suite.T().Context(), &IDJAGBuildContext{
 		Subject: lifespanUserID, Audience: "rs", ClientID: lifespanAgentClientID, OAuthApp: idjagClientApp(),
 	})
 
 	suite.Require().NoError(err)
-	suite.LessOrEqual(token.ExpiresIn, int64(299))
+	suite.Equal(end.Unix(), *exp)
 }
 
 func (suite *TokenBuilderTestSuite) TestBuildIDJAG_RefusedClientFailsIssuance() {
@@ -4002,7 +4173,7 @@ func (suite *TokenBuilderTestSuite) TestBuildIDJAG_RefusedClientFailsIssuance() 
 
 	suite.Nil(token)
 	suite.ErrorIs(err, ErrIssuanceRefused)
-	jwtService.AssertNotCalled(suite.T(), "GenerateJWT")
+	jwtService.AssertNotCalled(suite.T(), "GenerateJWTAt")
 }
 
 // Within one token request an entity named by several tokens is checked once.
@@ -4015,7 +4186,7 @@ func (suite *TokenBuilderTestSuite) TestAdmitAndCap_MemoizesDecisionsPerRequest(
 	ctx := WithIssuanceDecisions(suite.T().Context())
 
 	for range 3 {
-		_, err := tb.admitAndCap(ctx, lifespanValidity, lifespanAgentClientID, lifespanUserID)
+		_, _, err := tb.admitAndCap(ctx, time.Now(), lifespanValidity, lifespanAgentClientID, lifespanUserID)
 		suite.Require().NoError(err)
 	}
 }
@@ -4030,11 +4201,11 @@ func (suite *TokenBuilderTestSuite) TestAdmitAndCap_AsksAgainWithoutMemoOrAfterF
 	tb, _ := newLifespanBuilder(suite.T(), governance)
 	memoized := WithIssuanceDecisions(suite.T().Context())
 
-	_, err := tb.admitAndCap(memoized, lifespanValidity, lifespanAgentClientID)
+	_, _, err := tb.admitAndCap(memoized, time.Now(), lifespanValidity, lifespanAgentClientID)
 	suite.Require().Error(err)
-	_, err = tb.admitAndCap(memoized, lifespanValidity, lifespanAgentClientID)
+	_, _, err = tb.admitAndCap(memoized, time.Now(), lifespanValidity, lifespanAgentClientID)
 	suite.Require().NoError(err)
-	_, err = tb.admitAndCap(suite.T().Context(), lifespanValidity, lifespanAgentClientID)
+	_, _, err = tb.admitAndCap(suite.T().Context(), time.Now(), lifespanValidity, lifespanAgentClientID)
 	suite.Require().NoError(err)
 }
 
@@ -4045,7 +4216,7 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_UnresolvedSubjectIsNotC
 		lifespanAgentClientID: admitted(time.Time{}),
 	})
 	tb, jwtService := newLifespanBuilder(suite.T(), governance)
-	jwtService.On("GenerateJWT", mock.Anything, lifespanUserID, lifespanIssuer, lifespanValidity,
+	jwtService.On("GenerateJWTAt", mock.Anything, lifespanUserID, lifespanIssuer, mock.Anything, lifespanValidity,
 		mock.Anything, jwt.TokenTypeAccessToken, "").Return(testAccessToken, time.Now().Unix(), nil)
 
 	_, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
@@ -4066,7 +4237,7 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ChecksOnlyLocallyRecord
 		"issued-here":         admitted(time.Time{}),
 	})
 	tb, jwtService := newLifespanBuilder(suite.T(), governance)
-	jwtService.On("GenerateJWT", mock.Anything, lifespanUserID, lifespanIssuer, lifespanValidity,
+	jwtService.On("GenerateJWTAt", mock.Anything, lifespanUserID, lifespanIssuer, mock.Anything, lifespanValidity,
 		mock.Anything, jwt.TokenTypeAccessToken, "").Return(testAccessToken, time.Now().Unix(), nil)
 
 	_, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
@@ -4085,4 +4256,86 @@ func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ChecksOnlyLocallyRecord
 	})
 
 	suite.Require().NoError(err)
+}
+
+// The acting agent's lifespan end rides in the act claim, in Unix seconds, so a resource server that
+// sees only an on-behalf-of token can tell when the agent stops acting.
+func (suite *TokenBuilderTestSuite) TestBuildAccessToken_ActClaimCarriesActorSubValidUntil() {
+	actorEnd := time.Now().Add(time.Hour).Truncate(time.Second)
+	tests := []struct {
+		name     string
+		actor    *SubjectTokenClaims
+		oauthApp *providers.OAuthClient
+		decision map[string]providers.AccessDecision
+		want     bool
+	}{
+		{
+			name:     "actor token agent with a bounded lifespan",
+			actor:    &SubjectTokenClaims{Sub: "actor@example.com", EntityID: "actor-entity"},
+			oauthApp: &providers.OAuthClient{ID: "app-1", ClientID: "app-1"},
+			decision: map[string]providers.AccessDecision{
+				"app-1": admitted(time.Time{}), "actor-entity": admitted(actorEnd),
+			},
+			want: true,
+		},
+		{
+			name:     "client acting as the actor",
+			actor:    &SubjectTokenClaims{Sub: lifespanAgentClientID},
+			oauthApp: agentClientApp(),
+			decision: map[string]providers.AccessDecision{lifespanAgentClientID: admitted(actorEnd)},
+			want:     true,
+		},
+		{
+			name:     "client acting as the actor in a token this server issued",
+			actor:    &SubjectTokenClaims{Sub: lifespanAgentClientID, Iss: lifespanIssuer},
+			oauthApp: agentClientApp(),
+			decision: map[string]providers.AccessDecision{lifespanAgentClientID: admitted(actorEnd)},
+			want:     true,
+		},
+		{
+			name:     "external actor whose sub equals the client ID",
+			actor:    &SubjectTokenClaims{Sub: lifespanAgentClientID, Iss: "https://external.example.com"},
+			oauthApp: agentClientApp(),
+			decision: map[string]providers.AccessDecision{lifespanAgentClientID: admitted(actorEnd)},
+		},
+		{
+			name:     "unbounded actor",
+			actor:    &SubjectTokenClaims{Sub: "actor@example.com", EntityID: "actor-entity"},
+			oauthApp: &providers.OAuthClient{ID: "app-1", ClientID: "app-1"},
+			decision: map[string]providers.AccessDecision{
+				"app-1": admitted(time.Time{}), "actor-entity": admitted(time.Time{}),
+			},
+		},
+		{
+			name:     "actor with no local identity",
+			actor:    &SubjectTokenClaims{Sub: "external-actor"},
+			oauthApp: &providers.OAuthClient{ID: "app-1", ClientID: "app-1"},
+			decision: map[string]providers.AccessDecision{"app-1": admitted(time.Time{})},
+		},
+	}
+	for _, tc := range tests {
+		suite.Run(tc.name, func() {
+			tb, jwtService := newLifespanBuilder(suite.T(), issuanceAuthority(suite.T(), tc.decision))
+			var claims map[string]interface{}
+			jwtService.On("GenerateJWTAt", mock.Anything, lifespanUserID, lifespanIssuer, mock.Anything,
+				mock.Anything, mock.Anything, jwt.TokenTypeAccessToken, "").
+				Run(func(args mock.Arguments) { claims = args.Get(5).(map[string]interface{}) }).
+				Return(testAccessToken, time.Now().Unix(), nil)
+
+			_, err := tb.BuildAccessToken(suite.T().Context(), &AccessTokenBuildContext{
+				Subject: lifespanUserID, Audiences: []string{"rs"}, OAuthApp: tc.oauthApp,
+				ValidityPeriod: lifespanValidity, ActorClaims: tc.actor,
+			})
+
+			suite.Require().NoError(err)
+			act, _ := claims["act"].(map[string]interface{})
+			suite.Require().NotNil(act)
+			if tc.want {
+				suite.Equal(actorEnd.Unix(), act[constants.ClaimSubValidUntil])
+			} else {
+				suite.NotContains(act, constants.ClaimSubValidUntil)
+			}
+			suite.NotContains(claims, constants.ClaimSubValidUntil)
+		})
+	}
 }
