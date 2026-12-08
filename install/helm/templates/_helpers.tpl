@@ -206,12 +206,12 @@ Mounts one Secret per Redis connection (runtime-transient database, cache) that 
 {{- $cacheTLS := default dict (default dict $cache.redis).tls -}}
 {{- if and (eq $runtimeTransient.type "redis") $rtTLS.enabled $rtTLS.secretName }}
 - name: redis-tls-runtime-transient
-  mountPath: /opt/thunderid/config/redis-tls/runtime-transient
+  mountPath: /opt/choreo-iam/config/redis-tls/runtime-transient
   readOnly: true
 {{- end }}
 {{- if and (eq $cache.type "redis") $cacheTLS.enabled $cacheTLS.secretName }}
 - name: redis-tls-cache
-  mountPath: /opt/thunderid/config/redis-tls/cache
+  mountPath: /opt/choreo-iam/config/redis-tls/cache
   readOnly: true
 {{- end }}
 {{- end }}

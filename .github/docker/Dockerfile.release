@@ -27,7 +27,7 @@ RUN apk add --no-cache unzip
 
 WORKDIR /dist
 
-COPY thunderid-gateway-*-linux-*.zip ./
+COPY choreo-iam-gateway-*-linux-*.zip ./
 
 RUN set -eux; \
     case "$TARGETARCH" in \
@@ -35,14 +35,14 @@ RUN set -eux; \
       arm64) archive_arch=arm64 ;; \
       *) echo "unsupported target architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac; \
-    archive="$(ls thunderid-gateway-*-linux-"$archive_arch".zip)"; \
+    archive="$(ls choreo-iam-gateway-*-linux-"$archive_arch".zip)"; \
     unzip -q "$archive" -d /extracted; \
-    mkdir -p /opt/thunderid; \
-    cp -r /extracted/thunderid-gateway-*/. /opt/thunderid/
+    mkdir -p /opt/choreo-iam; \
+    cp -r /extracted/choreo-iam-gateway-*/. /opt/choreo-iam/
 
 # ./Dockerfile edits these before compiling; here the archive is already packaged.
-RUN sed -i 's/hostname: "localhost"/hostname: "0.0.0.0"/' /opt/thunderid/deployment.yaml && \
-    sed -i '/hostname: "0.0.0.0"/a\  public_url: "https://localhost:8090"' /opt/thunderid/deployment.yaml
+RUN sed -i 's/hostname: "localhost"/hostname: "0.0.0.0"/' /opt/choreo-iam/deployment.yaml && \
+    sed -i '/hostname: "0.0.0.0"/a\  public_url: "https://localhost:8090"' /opt/choreo-iam/deployment.yaml
 
 # Security material (TLS/JWT/AES keys) is not baked into the image; the setup step generates it per deployment.
 
@@ -59,18 +59,18 @@ RUN apk add --no-cache --upgrade \
     openssl \
     unzip
 
-RUN addgroup -S thunderid -g 10001 && adduser -S thunderid -u 10001 -G thunderid
+RUN addgroup -S choreo-iam -g 10001 && adduser -S choreo-iam -u 10001 -G choreo-iam
 
-WORKDIR /opt/thunderid
+WORKDIR /opt/choreo-iam
 
-COPY --from=dist --chown=thunderid:thunderid /opt/thunderid /opt/thunderid
+COPY --from=dist --chown=choreo-iam:choreo-iam /opt/choreo-iam /opt/choreo-iam
 
-RUN chmod +x thunderid start.sh setup.sh scripts/init_script.sh && \
+RUN chmod +x choreo-iam start.sh setup.sh scripts/init_script.sh && \
     (find bootstrap -name "*.sh" -type f -exec chmod +x {} \; 2>/dev/null || true)
 
 EXPOSE 8090
 
-USER thunderid
+USER choreo-iam
 
 ENV BACKEND_PORT=8090
 

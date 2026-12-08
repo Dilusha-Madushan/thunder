@@ -20,7 +20,7 @@ package product
 // Product identity constants.
 const (
 	Name = "ThunderID"
-	Slug = "thunderid"
+	Slug = "choreo-iam"
 )
 
 // Distribution URLs.

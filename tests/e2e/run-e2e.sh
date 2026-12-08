@@ -112,7 +112,7 @@ GO_ARCH=$(go env GOARCH)
 [ "$GO_OS" = "darwin" ] && PKG_OS="macos" || PKG_OS="$GO_OS"
 [ "$GO_ARCH" = "amd64" ] && GO_ARCH="x64"
 VERSION=$(sed 's/^v//' "$PROJECT_ROOT/version.txt")
-DIST_FOLDER="thunderid-${VERSION}-${PKG_OS}-${GO_ARCH}"
+DIST_FOLDER="choreo-iam-${VERSION}-${PKG_OS}-${GO_ARCH}"
 DIST_HOME="$SCRIPT_DIR/distribution"
 DIST_ZIP="$PROJECT_ROOT/target/dist/${DIST_FOLDER}.zip"
 
@@ -370,13 +370,13 @@ if [ -z "$PHASE" ] || [ "$PHASE" = "1" ]; then
 
     echo "Importing declarative resources..."
     for sample in vanilla-sample react-sdk-sample; do
-        config="$PROJECT_ROOT/samples/apps/$sample/thunderid-config/thunderid-config.yaml"
-        vars_file="$PROJECT_ROOT/samples/apps/$sample/thunderid-config/thunderid.env"
+        config="$PROJECT_ROOT/samples/apps/$sample/choreo-iam-config/choreo-iam-config.yaml"
+        vars_file="$PROJECT_ROOT/samples/apps/$sample/choreo-iam-config/choreo-iam.env"
 
         # vanilla-sample keeps its default config under a 'basic/' subdirectory.
         if [ ! -f "$config" ]; then
-            config="$PROJECT_ROOT/samples/apps/$sample/thunderid-config/basic/thunderid-config.yaml"
-            vars_file="$PROJECT_ROOT/samples/apps/$sample/thunderid-config/basic/thunderid.env"
+            config="$PROJECT_ROOT/samples/apps/$sample/choreo-iam-config/basic/choreo-iam-config.yaml"
+            vars_file="$PROJECT_ROOT/samples/apps/$sample/choreo-iam-config/basic/choreo-iam.env"
         fi
 
         [ -f "$config" ] || { echo "  No config for $sample, skipping."; continue; }
@@ -403,14 +403,14 @@ if [ -z "$PHASE" ] || [ "$PHASE" = "2" ]; then
     fi
     start_fresh_server
     import_config "$SCRIPT_DIR/thunderid-config.yaml" "" "E2E admin app"
-    wayfinder_config="$PROJECT_ROOT/samples/apps/wayfinder-sample/thunderid-config/redirect"
-    # thunderid.env ships SKYPASS_ISSUER_CERTIFICATE empty: each server generates its own signing
+    wayfinder_config="$PROJECT_ROOT/samples/apps/wayfinder-sample/choreo-iam-config/redirect"
+    # choreo-iam.env ships SKYPASS_ISSUER_CERTIFICATE empty: each server generates its own signing
     # certificate. The appended line wins over the empty one when the file becomes JSON.
     wayfinder_env=$(mktemp)
-    { cat "$wayfinder_config/thunderid.env"; echo
+    { cat "$wayfinder_config/choreo-iam.env"; echo
       echo "SKYPASS_ISSUER_CERTIFICATE=$(awk '{printf "%s\\n", $0}' "$DIST_HOME/dp/config/certs/ecdsa-signing.cert")"
     } > "$wayfinder_env"
-    import_config "$wayfinder_config/thunderid-config.yaml" "$wayfinder_env" "Wayfinder bundle"
+    import_config "$wayfinder_config/choreo-iam-config.yaml" "$wayfinder_env" "Wayfinder bundle"
     rm -f "$wayfinder_env"
     start_wayfinder_app
     start_mock_smtp_server

@@ -38,7 +38,7 @@ test.describe("thunderid --version", () => {
       session = new CliSession(workspace, [flag]);
 
       expect(await session.waitForExit()).toBe(0);
-      expect(session.output.trim()).toMatch(/^thunderid \S+$/);
+      expect(session.output.trim()).toMatch(/^choreo-iam \S+$/);
     });
   }
 
@@ -46,7 +46,7 @@ test.describe("thunderid --version", () => {
     session = new CliSession(workspace, ["upgrade", "--version"]);
 
     expect(await session.waitForExit()).toBe(0);
-    expect(session.output.trim()).toMatch(/^thunderid \S+$/);
+    expect(session.output.trim()).toMatch(/^choreo-iam \S+$/);
   });
 
   test("is documented in the usage output", async () => {

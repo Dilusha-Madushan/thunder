@@ -47,7 +47,7 @@ import { UsersApi } from "../../../utils/users-api";
 const wayfinderUrl = process.env.WAYFINDER_APP_URL;
 
 // Seed user shipped with the Wayfinder bundle - see
-// samples/apps/wayfinder-sample/thunderid-config/redirect/thunderid.env
+// samples/apps/wayfinder-sample/choreo-iam-config/redirect/choreo-iam.env
 const SEED_USERNAME = "john.doe";
 const SEED_PASSWORD = "john.doe";
 

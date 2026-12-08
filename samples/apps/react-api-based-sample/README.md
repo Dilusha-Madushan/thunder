@@ -53,9 +53,9 @@ cp ../../target/out/.cert/server.cert .
 
 ### 3. Set Up Sample Resources
 
-The sample ships with a `thunderid-config/` directory containing the `customer` user type definition required for sign-up and sign-in.
+The sample ships with a `choreo-iam-config/` directory containing the `customer` user type definition required for sign-up and sign-in.
 
-Import `thunderid-config/thunderid-config.yaml` via the ThunderID Console ([https://localhost:8090/console](https://localhost:8090/console)):
+Import `choreo-iam-config/choreo-iam-config.yaml` via the ThunderID Console ([https://localhost:8090/console](https://localhost:8090/console)):
 - **First-time login**: a welcome screen appears with an **Open** button to upload the YAML file directly.
 - **Later**: access the same welcome screen from the user profile menu in the top-right corner of the console.
 
@@ -157,7 +157,7 @@ This sample interacts with the following APIs:
 - Check the CORS configuration in the server-config `cors` section
 
 **Issue**: "User type not found" error during sign-up
-- Import `thunderid-config/thunderid-config.yaml` via the ThunderID Console (see "Set Up Sample Resources" above) to create the `customer` user type
+- Import `choreo-iam-config/choreo-iam-config.yaml` via the ThunderID Console (see "Set Up Sample Resources" above) to create the `customer` user type
 
 **Issue**: Sign-up fails with authentication/authorization errors
 - Drive sign-up through an unauthenticated self-registration flow rather than the management `/users` API (the server always enforces security)

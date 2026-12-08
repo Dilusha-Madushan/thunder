@@ -46,7 +46,7 @@ try {
   console.error(
     /invalid_client/.test(message)
       ? "The chain agents are missing, or their secrets no longer match config.json.\n" +
-          "Import thunderid-config/thunderid-config.yaml, or open the Delegates to agents tab, which walks you\n" +
+          "Import choreo-iam-config/choreo-iam-config.yaml, or open the Delegates to agents tab, which walks you\n" +
           "through the same checks and offers the file to download."
       : "Start ThunderID, or point THUNDERID_BASE_URL at the right instance.",
   );

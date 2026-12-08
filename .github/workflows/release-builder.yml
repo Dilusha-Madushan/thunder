@@ -60,7 +60,7 @@ permissions:
 env:
   GOFLAGS: "-mod=readonly"
   PRODUCT_NAME: "ThunderID"
-  PRODUCT_NAME_LOWER: "thunderid"
+  PRODUCT_NAME_LOWER: "choreo-iam"
   RELEASE_BRANCH: ${{ inputs.branch || 'release' }}
   RELEASE_GIT_USER_NAME: "thunderid-automation-bot"
   RELEASE_GIT_USER_EMAIL: "thunderid-bot@thunderid.dev"
@@ -1391,8 +1391,8 @@ jobs:
           COMPOSE_IMAGE="ghcr.io/${OWNER_NAME}/${PRODUCT_NAME_LOWER}-quick-start"
           DOCKER_VERSION='${{ needs.resolve.outputs.semver }}'
 
-          # The compose file names the upstream registry, so point it at the images this run pushed.
-          sed -E "s#^([[:space:]]*image: )ghcr\.io/thunder-id/#\1ghcr.io/${OWNER_NAME}/#" \
+          # The compose file names one registry owner, so point it at the images this run pushed.
+          sed -E "s#^([[:space:]]*image: )ghcr\.io/[^/]+/#\1ghcr.io/${OWNER_NAME}/#" \
             install/quick-start/docker-compose.yml > install/quick-start/docker-compose.owner.yml
           sed -E "s#^([[:space:]]*image: .+):latest\$#\1:${DOCKER_VERSION}#" \
             install/quick-start/docker-compose.owner.yml > install/quick-start/docker-compose.release.yml

@@ -68,9 +68,10 @@ PRODUCT_VERSION=${VERSION}
 if [[ $PRODUCT_VERSION == v* ]]; then
   PRODUCT_VERSION="${PRODUCT_VERSION#v}"
 fi
-PRODUCT_NAME="ThunderID"
+PRODUCT_NAME="Choreo Identity & Access Management"
 PRODUCT_NAME_LOWERCASE="$(echo "$PRODUCT_NAME" | tr '[:upper:]' '[:lower:]')"
-BINARY_NAME="${PRODUCT_NAME_LOWERCASE}"
+# The name of the server binary and of the packs built around it.
+BINARY_NAME="choreo-iam"
 PRODUCT_FOLDER=${BINARY_NAME}-gateway-${PRODUCT_VERSION}-${GO_PACKAGE_OS}-${GO_PACKAGE_ARCH}
 CP_PRODUCT_FOLDER=${BINARY_NAME}-cp-${PRODUCT_VERSION}-${GO_PACKAGE_OS}-${GO_PACKAGE_ARCH}
 QUICKSTART_PRODUCT_FOLDER=${BINARY_NAME}-${PRODUCT_VERSION}-${GO_PACKAGE_OS}-${GO_PACKAGE_ARCH}
@@ -143,7 +144,7 @@ WAYFINDER_SAMPLE_APP_DIR=$SAMPLE_BASE_DIR/apps/wayfinder-sample
 # Add a new bundle as a single line: "<dest-name>:<source-dir>".
 # <dest-name> may include "/" for grouping (e.g. "wayfinder/redirect-based").
 QUICKSTART_SAMPLE_BUNDLES=(
-    "wayfinder:$WAYFINDER_SAMPLE_APP_DIR/thunderid-config"
+    "wayfinder:$WAYFINDER_SAMPLE_APP_DIR/choreo-iam-config"
 )
 QUICKSTART_BUNDLE_STAGE_DIR="$FRONTEND_CONSOLE_APP_SOURCE_DIR/src/data/sample-bundles"
 

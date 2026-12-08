@@ -30,7 +30,7 @@ Because the underlying declarative application has no OAuth 2.0 profile (see bel
 
 ## Configuration Scenarios
 
-Two configuration sets are available under `thunderid-config/`. Each contains a `thunderid-config.yaml` (declarative resources) and a `thunderid.env` (environment values for the YAML templates).
+Two configuration sets are available under `choreo-iam-config/`. Each contains a `choreo-iam-config.yaml` (declarative resources) and a `choreo-iam.env` (environment values for the YAML templates).
 
 ### `basic/`
 
@@ -83,7 +83,7 @@ Required environment values:
   ```
   `$ADMIN_TOKEN` is a bearer token for an admin session (e.g. sign in to the Console and copy the `Authorization` header from any authenticated request in your browser's network tab). The response's `id` (a UUID) is the value to use for `SAMPLE_APP_SMS_SENDER_ID`. When the SMS OTP step runs, the OTP appears in the request body posted to your webhook URL rather than a real phone.
 
-In both scenarios, the application resource declares `type: fullstack` with **no `inboundAuthConfig`**: no OAuth 2.0 profile means it's treated as an embedded application, which is what makes it eligible for a Flow Secret in the first place. See `flowSecret: {{.SAMPLE_APP_FLOW_SECRET}}` in each `thunderid-config.yaml`.
+In both scenarios, the application resource declares `type: fullstack` with **no `inboundAuthConfig`**: no OAuth 2.0 profile means it's treated as an embedded application, which is what makes it eligible for a Flow Secret in the first place. See `flowSecret: {{.SAMPLE_APP_FLOW_SECRET}}` in each `choreo-iam-config.yaml`.
 
 ## Supported Authentication Methods
 

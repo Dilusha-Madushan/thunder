@@ -53,7 +53,7 @@ async function globalSetup() {
   const tag = publishedTag();
   if (tag) {
     // Nothing to build: this run drives the CLI as published, which is the point of the mode.
-    console.log(`📦 Driving the published CLI: npx thunderid@${tag}`);
+    console.log(`📦 Driving the published CLI: npx choreo-iam@${tag}`);
     return async () => {
       for (const stop of teardowns) await stop();
     };

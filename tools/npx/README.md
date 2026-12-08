@@ -7,7 +7,7 @@ Run ThunderID instantly — no manual download or setup required.
 ## Quick Start
 
 ```bash
-npx thunderid
+npx choreo-iam
 ```
 
 On first run this downloads the latest ThunderID release, initializes the platform, and starts it. Later runs reuse
@@ -39,13 +39,13 @@ manifest URL, so you can pin a release or point at your own mirror.
 
 ```bash
 # Install and run a specific release instead of the latest.
-npx thunderid --product-version 1.1.0
+npx choreo-iam --product-version 2.0.0
 
 # Read releases from somewhere other than thunderid.dev, such as an internal mirror.
-npx thunderid --product-version https://releases.example.com/releases.json
+npx choreo-iam --product-version https://releases.example.com/releases.json
 
 # Both: that version, from that mirror.
-npx thunderid --product-version https://releases.example.com/releases.json --product-version 1.1.0
+npx choreo-iam --product-version https://releases.example.com/releases.json --product-version 2.0.0
 ```
 
 The same value can be given as `THUNDERID_PRODUCT_VERSION` for scripted runs. Flags win over the
@@ -77,7 +77,7 @@ A few things worth knowing:
 
 ## About
 
-- **npm:** [`thunderid`](https://www.npmjs.com/package/thunderid)
+- **npm:** [`choreo-iam`](https://www.npmjs.com/package/choreo-iam)
 - **source:** <https://github.com/thunder-id/thunderid>
 - **docs:** <https://thunderid.dev>
 

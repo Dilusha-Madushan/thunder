@@ -41,7 +41,7 @@ concurrency:
 env:
   GOFLAGS: "-mod=readonly"
   PRODUCT_NAME: "ThunderID"
-  PRODUCT_NAME_LOWER: "thunderid"
+  PRODUCT_NAME_LOWER: "choreo-iam"
   # The suite resolves this host to the runner via /etc/hosts and an extra_hosts entry in the
   # container. A dedicated name (rather than localhost) keeps the certificate SAN, the issuer
   # and the URL the container dials all in agreement.

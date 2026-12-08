@@ -13,7 +13,7 @@ App-native sign-in requires the initiating client to authenticate itself to the 
 
 ### 1. Pick a Scenario
 
-Two ready-to-use configurations are provided under `thunderid-config/`:
+Two ready-to-use configurations are provided under `choreo-iam-config/`:
 
 | Folder | What it sets up |
 |--------|-----------------|
@@ -24,12 +24,12 @@ Two ready-to-use configurations are provided under `thunderid-config/`:
 
 Open the `.env` file in your chosen folder and fill in your values:
 
-**`basic/thunderid.env`** only needs one value:
+**`basic/choreo-iam.env`** only needs one value:
 ```dotenv
 SAMPLE_APP_FLOW_SECRET=sample-app-flow-secret
 ```
 
-**`multi-auth/thunderid.env`** also requires social IdP and SMS credentials:
+**`multi-auth/choreo-iam.env`** also requires social IdP and SMS credentials:
 ```dotenv
 SAMPLE_APP_FLOW_SECRET=sample-app-flow-secret
 SAMPLE_APP_GOOGLE_CLIENT_ID=

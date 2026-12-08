@@ -35,9 +35,9 @@ deployment:
   terminationGracePeriodSeconds: 10
   image:
     # -- Container image registry host name
-    registry: "ghcr.io/thunder-id"
+    registry: "ghcr.io/wso2"
     # -- Container image repository name
-    repository: "thunderid-gateway"
+    repository: "choreo-iam-gateway"
     # -- Container image digest
     digest: ""
     # -- Container image tag. Either "tag" or "digest" should be defined
@@ -839,7 +839,7 @@ declarativeResources:
   # Enable mounting declarative resources into ThunderID pods.
   enabled: false
   # Mount path inside ThunderID container.
-  mountPath: /opt/thunderid/config/resources
+  mountPath: /opt/choreo-iam/config/resources
   # Mount resources as read-only.
   readOnly: true
   # Combined file mode.
@@ -869,13 +869,13 @@ declarativeResources:
     # items:
     #   - key: my-web-app
     #     path: applications/my-web-app.yaml
-    #     mountPath: /opt/thunderid/config/resources/applications/my-web-app.yaml
+    #     mountPath: /opt/choreo-iam/config/resources/applications/my-web-app.yaml
     #   - key: google-idp
     #     path: connections/google.yaml
-    #     mountPath: /opt/thunderid/config/resources/connections/google.yaml
+    #     mountPath: /opt/choreo-iam/config/resources/connections/google.yaml
     #   - key: default-org
     #     path: organization_units/default.yaml
-    #     mountPath: /opt/thunderid/config/resources/organization_units/default.yaml
+    #     mountPath: /opt/choreo-iam/config/resources/organization_units/default.yaml
   # Source from an existing Secret.
   # Use this when resource files contain sensitive values (e.g. pre-substituted secrets).
   # Supports the same string/object item formats as configMap above.
@@ -887,10 +887,10 @@ declarativeResources:
     # items:
     #   - key: my-app-with-secrets
     #     path: applications/my-app.yaml
-    #     mountPath: /opt/thunderid/config/resources/applications/my-app.yaml
+    #     mountPath: /opt/choreo-iam/config/resources/applications/my-app.yaml
     #   - key: google-idp
     #     path: connections/google.yaml
-    #     mountPath: /opt/thunderid/config/resources/connections/google.yaml
+    #     mountPath: /opt/choreo-iam/config/resources/connections/google.yaml
 
 # Setup Job configuration
 # Runs setup.sh as a one-time initialization job during Helm install

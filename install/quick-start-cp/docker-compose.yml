@@ -17,11 +17,11 @@
 # One container running the quickstart pack: auth-dp (signs operators into the Control Plane),
 # the managed Data Plane, and the Control Plane, already wired together. The first start runs
 # setup, which generates the keys and, for any password not set below, a password printed in the
-# log. State is kept in the thunderid-quickstart volume; remove it to start from scratch, and
+# log. State is kept in the choreo-iam-quickstart volume; remove it to start from scratch, and
 # after upgrading the image.
 services:
-  thunderid-quickstart:
-    image: ghcr.io/thunder-id/thunderid:latest
+  choreo-iam-quickstart:
+    image: ghcr.io/wso2/choreo-iam:latest
     ports:
       # Data Plane and its Admin Console
       - "8090:8090"
@@ -36,8 +36,8 @@ services:
       SERVICE_DESK_USERNAME: ${SERVICE_DESK_USERNAME:-servicedeskadmin}
       SERVICE_DESK_PASSWORD: ${SERVICE_DESK_PASSWORD:-}
     volumes:
-      - thunderid-quickstart:/opt/thunderid-quickstart
+      - choreo-iam-quickstart:/opt/choreo-iam-quickstart
 
 volumes:
-  thunderid-quickstart:
+  choreo-iam-quickstart:
     driver: local

@@ -35,20 +35,20 @@ import (
 )
 
 func TestPlatformAssetName_Format(t *testing.T) {
-	name, err := release.PlatformAssetName("thunderid", "1.2.3")
+	name, err := release.PlatformAssetName("choreo-iam", "1.2.3")
 	require.NoError(t, err)
-	assert.True(t, strings.HasPrefix(name, "thunderid-1.2.3-"), "got %q", name)
+	assert.True(t, strings.HasPrefix(name, "choreo-iam-1.2.3-"), "got %q", name)
 	assert.True(t, strings.HasSuffix(name, ".zip"), "got %q", name)
 }
 
 func TestPlatformAssetName_UsesTheStem(t *testing.T) {
-	name, err := release.PlatformAssetName("thunderid-gateway", "2.0.0")
+	name, err := release.PlatformAssetName("choreo-iam-gateway", "2.0.0")
 	require.NoError(t, err)
-	assert.True(t, strings.HasPrefix(name, "thunderid-gateway-2.0.0-"), "got %q", name)
+	assert.True(t, strings.HasPrefix(name, "choreo-iam-gateway-2.0.0-"), "got %q", name)
 }
 
 func TestPlatformAssetName_ContainsPlatformAndArch(t *testing.T) {
-	name, err := release.PlatformAssetName("thunderid", "0.5.0")
+	name, err := release.PlatformAssetName("choreo-iam", "0.5.0")
 	require.NoError(t, err)
 
 	// Must contain one of the known platform names.
@@ -93,9 +93,9 @@ func TestSampleAssetName_DifferentSamples(t *testing.T) {
 // that second name.
 func packNames(t *testing.T, version string) (gateway, legacy string) {
 	t.Helper()
-	gateway, err := release.PlatformAssetName("thunderid-gateway", version)
+	gateway, err := release.PlatformAssetName("choreo-iam-gateway", version)
 	require.NoError(t, err)
-	return gateway, "thunderid-" + strings.TrimPrefix(gateway, "thunderid-gateway-")
+	return gateway, "choreo-iam-" + strings.TrimPrefix(gateway, "choreo-iam-gateway-")
 }
 
 // markedZip builds a release zip holding pack.txt with the zip's own name, so a test can tell
@@ -145,8 +145,8 @@ func installedPack(t *testing.T, destDir string) string {
 	return string(data)
 }
 
-// A release that names the Data Plane pack thunderid-gateway-* also lists the quickstart pack as
-// thunderid-<version>-*, which must not be what gets installed when the Data Plane is asked for.
+// A release that names the Data Plane pack choreo-iam-gateway-* also lists the quickstart pack as
+// choreo-iam-<version>-*, which must not be what gets installed when the Data Plane is asked for.
 func TestDownload_InstallsTheGatewayPack(t *testing.T) {
 	gateway, quickstart := packNames(t, "1.2.0")
 	client := serveRelease(t, "1.2.0", quickstart, gateway, "sample-app-wayfinder-1.2.0.zip")
@@ -157,8 +157,8 @@ func TestDownload_InstallsTheGatewayPack(t *testing.T) {
 	assert.Equal(t, gateway, installedPack(t, dest))
 }
 
-// v1.1.0 and older list the Data Plane pack only as thunderid-<version>-*. They are the only
-// releases published, so the CLI has to keep installing them.
+// A release may list the Data Plane pack only as choreo-iam-<version>-*, with no pack under the
+// gateway name. The CLI installs that one as the Data Plane.
 func TestDownload_InstallsTheDataPlanePackOfAReleaseWithoutTheGatewayName(t *testing.T) {
 	_, legacy := packNames(t, "1.1.0")
 	client := serveRelease(t, "1.1.0", legacy, "sample-app-wayfinder-1.1.0.zip")
@@ -168,12 +168,12 @@ func TestDownload_InstallsTheDataPlanePackOfAReleaseWithoutTheGatewayName(t *tes
 	assert.Equal(t, legacy, installedPack(t, dest))
 }
 
-// Once a release carries the gateway name, thunderid-<version>-* is the quickstart pack. A release
+// Once a release carries the gateway name, choreo-iam-<version>-* is the quickstart pack. A release
 // missing this platform's gateway pack has to fail rather than install the quickstart pack, which
 // runs a different product under the name of the one asked for.
 func TestDownload_DoesNotInstallTheQuickstartPackWhenTheGatewayPackIsMissing(t *testing.T) {
 	_, quickstart := packNames(t, "1.2.0")
-	client := serveRelease(t, "1.2.0", quickstart, "thunderid-gateway-1.2.0-other-x64.zip")
+	client := serveRelease(t, "1.2.0", quickstart, "choreo-iam-gateway-1.2.0-other-x64.zip")
 	client.Plane = plane.Data
 	dest := filepath.Join(t.TempDir(), "install")
 

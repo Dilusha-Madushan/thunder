@@ -34,7 +34,7 @@ param(
     [string]$TestPackage
 )
 
-$PRODUCT_NAME = "ThunderID"
+$PRODUCT_NAME = "Choreo Identity & Access Management"
 $PRODUCT_NAME_LOWERCASE = $PRODUCT_NAME.ToLower()
 
 # Check for PowerShell Version Compatibility
@@ -121,7 +121,8 @@ $PRODUCT_VERSION = $VERSION
 if ($PRODUCT_VERSION.StartsWith("v")) {
     $PRODUCT_VERSION = $PRODUCT_VERSION.Substring(1)
 }
-$BINARY_NAME = $PRODUCT_NAME_LOWERCASE
+# The name of the server binary and of the packs built around it.
+$BINARY_NAME = "choreo-iam"
 $PRODUCT_FOLDER = "${BINARY_NAME}-gateway-${PRODUCT_VERSION}-${GO_PACKAGE_OS}-${GO_PACKAGE_ARCH}"
 $CP_PRODUCT_FOLDER = "${BINARY_NAME}-cp-${PRODUCT_VERSION}-${GO_PACKAGE_OS}-${GO_PACKAGE_ARCH}"
 $QUICKSTART_PRODUCT_FOLDER = "${BINARY_NAME}-${PRODUCT_VERSION}-${GO_PACKAGE_OS}-${GO_PACKAGE_ARCH}"
@@ -191,7 +192,7 @@ $WAYFINDER_SAMPLE_APP_DIR = Join-Path $SAMPLE_BASE_DIR "apps/wayfinder-sample"
 # into the console JS bundle at build time.
 # Add a new bundle as a single line. Name may include "/" for grouping.
 $QUICKSTART_SAMPLE_BUNDLES = @(
-    @{ Name = "wayfinder"; Source = (Join-Path $WAYFINDER_SAMPLE_APP_DIR "thunderid-config") }
+    @{ Name = "wayfinder"; Source = (Join-Path $WAYFINDER_SAMPLE_APP_DIR "choreo-iam-config") }
 )
 $QUICKSTART_BUNDLE_STAGE_DIR = Join-Path $FRONTEND_CONSOLE_APP_SOURCE_DIR "src/data/sample-bundles"
 

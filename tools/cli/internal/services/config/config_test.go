@@ -91,5 +91,5 @@ func TestStateDir_UnderHome(t *testing.T) {
 	redirectState(t)
 	dir := config.StateDir()
 	home, _ := os.UserHomeDir()
-	assert.Equal(t, filepath.Join(home, ".thunderid"), dir)
+	assert.Equal(t, filepath.Join(home, ".choreo-iam"), dir)
 }

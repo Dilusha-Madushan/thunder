@@ -2,7 +2,7 @@
 
 name: 🔧 Release Tools
 
-# Tools are versioned on their own, apart from the product: npx thunderid installs whichever product
+# Tools are versioned on their own, apart from the product: npx choreo-iam installs whichever product
 # release the manifest offers, so one line of the CLI serves every product line. Tools release from
 # main only, on one of two channels:
 #
@@ -10,7 +10,7 @@ name: 🔧 Release Tools
 #   next    publishes a prerelease under the 'next' dist-tag (1.1.0-next.0, then -next.1, ...).
 #           The bump picks which release the prereleases lead up to; once a next line is open,
 #           every next release advances it. A CLI with a prerelease version installs product
-#           prereleases too, so `npx thunderid@next` is how milestones are tried.
+#           prereleases too, so `npx choreo-iam@next` is how milestones are tried.
 
 on:
   workflow_dispatch:

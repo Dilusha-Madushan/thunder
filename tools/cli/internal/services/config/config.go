@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-// Package config manages persistent CLI state stored in ~/.thunderid/state.json.
+// Package config manages persistent CLI state stored in ~/.choreo-iam/state.json.
 package config
 
 import (

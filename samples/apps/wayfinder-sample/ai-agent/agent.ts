@@ -242,7 +242,7 @@ const AGENT_ACCESS_SCOPE = process.env.AGENT_ACCESS_SCOPE || "agent:access";
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
 // When "id_token_hint", the scheduler sends the user's OIDC ID token to bc-authorize
 // instead of their email. The CIBA flow on the server must set loginHintAttribute: "userID"
-// so ThunderID resolves the hint as an entity ID (see thunderid-config/thunderid.env).
+// so ThunderID resolves the hint as an entity ID (see choreo-iam-config/choreo-iam.env).
 const CIBA_HINT_TYPE = (
   process.env.CIBA_HINT_TYPE || "login_hint"
 ).toLowerCase();

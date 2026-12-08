@@ -65,10 +65,10 @@ RUN apk add --no-cache \
     unzip
 
 # Create user and group
-RUN addgroup -S thunderid -g 10001 && adduser -S thunderid -u 10001 -G thunderid
+RUN addgroup -S choreo-iam -g 10001 && adduser -S choreo-iam -u 10001 -G choreo-iam
 
 # Create application directory
-WORKDIR /opt/thunderid-cp
+WORKDIR /opt/choreo-iam-cp
 
 # Copy and extract the package from builder stage
 # TARGETARCH is automatically set by Docker during multi-arch builds
@@ -76,24 +76,24 @@ ARG TARGETARCH
 COPY --from=builder /app/target/dist/ /tmp/dist/
 RUN cd /tmp/dist && \
     if [ "$TARGETARCH" = "amd64" ]; then \
-        find . -name "thunderid-cp-*-linux-x64.zip" | xargs -I{} cp {} /tmp/ ; \
+        find . -name "choreo-iam-cp-*-linux-x64.zip" | xargs -I{} cp {} /tmp/ ; \
     else \
-        find . -name "thunderid-cp-*-linux-arm64.zip" | xargs -I{} cp {} /tmp/ ; \
+        find . -name "choreo-iam-cp-*-linux-arm64.zip" | xargs -I{} cp {} /tmp/ ; \
     fi && \
     cd /tmp && \
-    unzip thunderid-cp-*.zip && \
-    cp -r thunderid-cp-*/* /opt/thunderid-cp/ && \
-    rm -rf /tmp/thunderid-cp-* /tmp/dist
+    unzip choreo-iam-cp-*.zip && \
+    cp -r choreo-iam-cp-*/* /opt/choreo-iam-cp/ && \
+    rm -rf /tmp/choreo-iam-cp-* /tmp/dist
 
 # Set ownership and permissions
-RUN chown -R thunderid:thunderid /opt/thunderid-cp && \
-    chmod +x thunderid-cp start-cp.sh setup-cp.sh scripts/init_script.sh
+RUN chown -R choreo-iam:choreo-iam /opt/choreo-iam-cp && \
+    chmod +x choreo-iam-cp start-cp.sh setup-cp.sh scripts/init_script.sh
 
 # Expose the default port
 EXPOSE 8095
 
 # Switch to user
-USER thunderid
+USER choreo-iam
 
 # Set environment variables
 ENV BACKEND_PORT=8095

@@ -30,7 +30,7 @@ concurrency:
 env:
   GOFLAGS: "-mod=readonly"
   PRODUCT_NAME: "ThunderID"
-  PRODUCT_NAME_LOWER: "thunderid"
+  PRODUCT_NAME_LOWER: "choreo-iam"
   NODE_VERSION: "lts/*"
 
 jobs:
@@ -310,7 +310,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: control-plane-binary
-          path: target/out/.build/thunderid-cp
+          path: target/out/.build/choreo-iam-cp
           if-no-files-found: error
 
       - name: 🔨 Build Quickstart Pack with Coverage Instrumentation
@@ -1040,7 +1040,7 @@ jobs:
         run: |
           set -e
           # An artifact does not keep the executable bit.
-          chmod +x target/out/.build/thunderid-cp
+          chmod +x target/out/.build/choreo-iam-cp
           make test_integration_cp
 
       - name: 📦 Archive Integration Coverage Report
@@ -1309,7 +1309,7 @@ jobs:
       - name: 📦 Import Vanilla Sample Resources
         uses: ./.github/actions/import-declarative-config
         with:
-          config-path: samples/apps/vanilla-sample/thunderid-config/basic/thunderid-config.yaml
+          config-path: samples/apps/vanilla-sample/choreo-iam-config/basic/choreo-iam-config.yaml
           api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
           label: Vanilla Sample resources
           variables-json: |
@@ -1328,7 +1328,7 @@ jobs:
       - name: 📦 Import React SDK Sample Resources
         uses: ./.github/actions/import-declarative-config
         with:
-          config-path: samples/apps/react-sdk-sample/thunderid-config/thunderid-config.yaml
+          config-path: samples/apps/react-sdk-sample/choreo-iam-config/choreo-iam-config.yaml
           api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
           label: React SDK Sample resources
           variables-json: |
@@ -1604,7 +1604,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: ./.github/actions/import-declarative-config
         with:
-          config-path: samples/apps/wayfinder-sample/thunderid-config/redirect/thunderid-config.yaml
+          config-path: samples/apps/wayfinder-sample/choreo-iam-config/redirect/choreo-iam-config.yaml
           api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
           label: Wayfinder bundle
           variables-json: |

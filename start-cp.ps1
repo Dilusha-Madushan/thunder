@@ -15,8 +15,8 @@
 # specific language governing permissions and limitations
 # under the License.
 
-$PRODUCT_NAME = "ThunderID Control Plane"
-$BINARY_NAME = "thunderid-cp"
+$PRODUCT_NAME = "Choreo Identity & Access Management Control Plane"
+$BINARY_NAME = "choreo-iam-cp"
 
 # Check for PowerShell Version Compatibility
 if ($PSVersionTable.PSVersion.Major -lt 7) {

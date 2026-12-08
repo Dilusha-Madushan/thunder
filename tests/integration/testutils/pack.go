@@ -245,13 +245,13 @@ func rewritePackPorts(home string, offset int) error {
 // a word before the version.
 func findPackZip() (string, error) {
 	goos, goarch := detectOSAndArchitecture()
-	files, err := filepath.Glob(filepath.Join(TargetDir, fmt.Sprintf("thunderid-[0-9v]*-%s-%s.zip", goos, goarch)))
+	files, err := filepath.Glob(filepath.Join(TargetDir, fmt.Sprintf("choreo-iam-[0-9v]*-%s-%s.zip", goos, goarch)))
 	if err != nil {
 		return "", err
 	}
 	version := func(file string) string {
 		name := strings.TrimSuffix(filepath.Base(file), fmt.Sprintf("-%s-%s.zip", goos, goarch))
-		return strings.TrimPrefix(strings.TrimPrefix(name, "thunderid-"), "v")
+		return strings.TrimPrefix(strings.TrimPrefix(name, "choreo-iam-"), "v")
 	}
 	var newest string
 	for _, file := range files {
@@ -260,7 +260,7 @@ func findPackZip() (string, error) {
 		}
 	}
 	if newest == "" {
-		return "", fmt.Errorf("no quickstart pack matching thunderid-<version>-%s-%s.zip in %s, run build_quickstart first",
+		return "", fmt.Errorf("no quickstart pack matching choreo-iam-<version>-%s-%s.zip in %s, run build_quickstart first",
 			goos, goarch, TargetDir)
 	}
 	return newest, nil

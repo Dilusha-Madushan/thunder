@@ -46,7 +46,7 @@ Two environment variables select the mode:
 | Variable                   | Effect                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------- |
 | `E2E_PRODUCT_DIST`         | Serve this directory of release zips (the shape of `target/dist`) and point the CLI at it |
-| `E2E_CLI_SOURCE=published` | Run `npx thunderid@<tag>` instead of building from source; `E2E_CLI_TAG` picks the tag    |
+| `E2E_CLI_SOURCE=published` | Run `npx choreo-iam@<tag>` instead of building from source; `E2E_CLI_TAG` picks the tag    |
 
 Neither is a test-only backdoor. `E2E_PRODUCT_DIST` works through `--product-version`, the shipped
 flag an operator uses for a mirror or to pin a release.

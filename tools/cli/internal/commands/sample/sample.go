@@ -463,7 +463,7 @@ func writeResources(yamlPath string, vars map[string]string, thunderRoot string)
 	return nil
 }
 
-// setSkyPassIssuerCertificate fills SKYPASS_ISSUER_CERTIFICATE, which the Wayfinder thunderid.env
+// setSkyPassIssuerCertificate fills SKYPASS_ISSUER_CERTIFICATE, which the Wayfinder choreo-iam.env
 // ships empty, with the server's credential signing certificate, so the Sky Pass presentation
 // definition trusts the passes this server issues. The bundle reads the value inside a
 // double-quoted YAML string, so the PEM line breaks are written as \n escapes.
@@ -560,7 +560,7 @@ func writeBaseURLEnvs(sampleDir, baseURL string) error {
 }
 
 // writeServiceEnv updates <opts.EnvTarget>/.env with the ThunderID credentials from
-// the thunderid.env vars map plus every key/value in opts.Config. Keys are written
+// the choreo-iam.env vars map plus every key/value in opts.Config. Keys are written
 // under the names the sample reads; keys already in the file that the CLI has no
 // value for (MCP_SERVER_URL, UPGRADE_SCHEDULER_ENABLED, ...) are preserved.
 func writeServiceEnv(sampleDir, baseURL string, vars map[string]string, opts Options) error {
@@ -592,7 +592,7 @@ func writeServiceEnv(sampleDir, baseURL string, vars map[string]string, opts Opt
 }
 
 // setIfNotEmpty assigns value to key only when the source variable was populated,
-// so a missing entry in thunderid.env leaves any existing value alone.
+// so a missing entry in choreo-iam.env leaves any existing value alone.
 func setIfNotEmpty(env map[string]string, key, value string) {
 	if value != "" {
 		env[key] = value

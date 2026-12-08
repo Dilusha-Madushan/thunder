@@ -78,7 +78,7 @@ def extract_distribution(zip_path, target_dir):
     print(f">>> Extracted distribution to: {product_home}")
 
     # The zip does not preserve the executable bit on every platform.
-    for script in ("setup.sh", "start.sh", "thunderid"):
+    for script in ("setup.sh", "start.sh", "choreo-iam"):
         script_path = os.path.join(product_home, script)
         if os.path.isfile(script_path):
             os.chmod(script_path, 0o755)

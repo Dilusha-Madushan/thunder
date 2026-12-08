@@ -13,10 +13,10 @@ Both variants cover the same B2C flows: sign-in, registration (with automatic si
 
 ## ThunderID Setup
 
-The app-native config is in `thunderid-config/app-native/`. Use it **instead of** the redirect config.
+The app-native config is in `choreo-iam-config/app-native/`. Use it **instead of** the redirect config.
 
 1. Start ThunderID and open the Console.
-2. On the **welcome screen**, choose **Open** and upload `thunderid-config/app-native/thunderid-config.yaml`. For environment variables, upload `thunderid-config/app-native/thunderid.env`.
+2. On the **welcome screen**, choose **Open** and upload `choreo-iam-config/app-native/choreo-iam-config.yaml`. For environment variables, upload `choreo-iam-config/app-native/choreo-iam.env`.
 
 Key differences from the redirect config:
 

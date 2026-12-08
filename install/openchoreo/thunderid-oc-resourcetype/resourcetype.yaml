@@ -38,7 +38,7 @@ spec:
       properties:
         image:
           type: string
-          default: "ghcr.io/thunder-id/thunderid-gateway:latest"
+          default: "ghcr.io/wso2/choreo-iam-gateway:latest"
         # Platform secret store location of the environment values. An
         # ExternalSecret is rendered that extracts every property stored at
         # the remote key into a Secret on the data plane, injected into the
@@ -79,7 +79,7 @@ spec:
         # the same format `./start.sh resources.yaml` accepts (e.g. an
         # export from the /export API): documents separated by ---, each
         # with a "# resource_type: <type>" header and camelCase attributes.
-        # Mounted at /opt/thunderid/config/resources.yaml and passed to the
+        # Mounted at /opt/choreo-iam/config/resources.yaml and passed to the
         # server via --resources at startup. This is the sole provisioning
         # mechanism — the file must carry everything the deployment needs
         # (organization units, user types, applications, flows, and users
@@ -186,7 +186,7 @@ spec:
                 # certificate.
                 verifyBackend: { type: boolean, default: false }
             # Certificate/key material projected under
-            # /opt/thunderid/config/certs/. The image ships NO key material,
+            # /opt/choreo-iam/config/certs/. The image ships NO key material,
             # so the JWT signing pairs must be supplied as properties of a
             # platform secret store entry (the same way crypto.key
             # is). By default they are read from secretStore.key alongside the
@@ -960,9 +960,9 @@ spec:
                   image: "${parameters.image}"
                   imagePullPolicy: "${parameters.runtime.imagePullPolicy}"
                   command:
-                    - /opt/thunderid/thunderid
+                    - /opt/choreo-iam/choreo-iam
                     - --resources
-                    - /opt/thunderid/config/resources.yaml
+                    - /opt/choreo-iam/config/resources.yaml
                   ports:
                     - containerPort: ${parameters.runtime.port}
                   env: ${parameters.env}
@@ -987,10 +987,10 @@ spec:
                   # plus any runtime.certs.extraFiles.
                   volumeMounts: |
                     ${[
-                      {"name": "thunderid-config", "mountPath": "/opt/thunderid/deployment.yaml", "subPath": "deployment.yaml"},
-                      {"name": "gate-config", "mountPath": "/opt/thunderid/apps/gate/config.js", "subPath": "config.js"},
-                      {"name": "console-config", "mountPath": "/opt/thunderid/apps/console/config.js", "subPath": "config.js"},
-                      {"name": "declarative-resources", "mountPath": "/opt/thunderid/config/resources.yaml", "subPath": "resources.yaml"}
+                      {"name": "thunderid-config", "mountPath": "/opt/choreo-iam/deployment.yaml", "subPath": "deployment.yaml"},
+                      {"name": "gate-config", "mountPath": "/opt/choreo-iam/apps/gate/config.js", "subPath": "config.js"},
+                      {"name": "console-config", "mountPath": "/opt/choreo-iam/apps/console/config.js", "subPath": "config.js"},
+                      {"name": "declarative-resources", "mountPath": "/opt/choreo-iam/config/resources.yaml", "subPath": "resources.yaml"}
                     ] + (["crypto.key", "signing.cert", "signing.key", "ecdsa-signing.cert", "ecdsa-signing.key"]
                       + (parameters.runtime.tls.enabled ? ["server.cert", "server.key"] : [])
                       + (parameters.runtime.dbType == "postgres-redis" && parameters.runtime.redis.tls.enabled
@@ -998,7 +998,7 @@ spec:
                             + (parameters.runtime.redis.tls.clientAuth ? ["redis-client.cert", "redis-client.key"] : [])
                           : [])
                       + parameters.runtime.certs.extraFiles)
-                      .map(f, {"name": "certs-override", "mountPath": "/opt/thunderid/config/certs/" + f, "subPath": f, "readOnly": true})}
+                      .map(f, {"name": "certs-override", "mountPath": "/opt/choreo-iam/config/certs/" + f, "subPath": f, "readOnly": true})}
                   resources:
                     requests:
                       cpu: "${environmentConfigs.resourceRequestsCpu}"

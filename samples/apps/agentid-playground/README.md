@@ -120,7 +120,7 @@ scoped to its own request agent (localhost only), so there is no global TLS warn
 ## Configure
 
 `config.json` holds where the app serves itself, the scopes, and the agent credentials, which must
-match `thunderid-config/thunderid-config.yaml`:
+match `choreo-iam-config/choreo-iam-config.yaml`:
 
 ```json
 {
@@ -153,7 +153,7 @@ The environment (`.env`, loaded automatically) overrides parts of it:
 `openid` in `scopes` is what makes ThunderID issue an ID token.
 
 Changing the port while the `obo` tab is enabled means also changing the agent's registered
-`redirectUris` in `thunderid-config/thunderid-config.yaml`, since the callback must match exactly.
+`redirectUris` in `choreo-iam-config/choreo-iam-config.yaml`, since the callback must match exactly.
 Port 8082 is the default precisely so that no change is needed.
 
 ## What each tab shows
@@ -237,7 +237,7 @@ lib/render.mjs                         the page shell, stylesheet, and shared bu
 scenarios/self.mjs                     acts as itself
 scenarios/obo.mjs                      acts for a user, plus the login and callback routes
 scenarios/chain.mjs                    delegates to agents
-thunderid-config/thunderid-config.yaml the declarative resources to import into ThunderID
+choreo-iam-config/choreo-iam-config.yaml the declarative resources to import into ThunderID
 ```
 
 A scenario is one module exporting its tab metadata, an `explain` function for the top of the page,
@@ -245,6 +245,6 @@ a `render` function for the results, the agents it `requires`, and optionally ex
 `check` for prerequisites only it can verify. Adding a fourth posture means adding one file and
 listing it in `server.mjs`.
 
-The per-tab downloads are sliced out of the single `thunderid-config/thunderid-config.yaml` at
+The per-tab downloads are sliced out of the single `choreo-iam-config/choreo-iam-config.yaml` at
 request time by matching each document's `id`, so there is one source of truth for the agent
 definitions and no duplicated YAML.
