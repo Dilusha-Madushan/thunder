@@ -35,10 +35,6 @@ vi.mock('@thunderid/design', async (importOriginal) => {
     AuthCardLayout: ({children}: {children: React.ReactNode}) => <div data-testid="auth-card-layout">{children}</div>,
     FontImporter: () => null,
     getFontImportURL: () => undefined,
-<<<<<<< 832b404f1201d8474f5c02f68d0fc8b5edb4bbcc
-    OxygenTheme: {},
-=======
->>>>>>> b2d56da7c4beb21171fd99dda457f4a485361255
     getCspNonce: () => document.querySelector('meta[property="csp-nonce"]')?.getAttribute('content') ?? undefined,
   };
 });
