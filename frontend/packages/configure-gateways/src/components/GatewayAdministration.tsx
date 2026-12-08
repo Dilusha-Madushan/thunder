@@ -133,7 +133,7 @@ export default function GatewayAdministration({
             target="_blank"
             rel="noopener noreferrer"
             endIcon={<ExternalLink size={14} aria-hidden />}
-            sx={{alignSelf: 'flex-start', borderRadius: 100, mt: 'auto'}}
+            sx={{alignSelf: 'flex-start', mt: 'auto'}}
             data-testid="gateway-open-admin-portal"
           >
             {t('gateway.openAdminPortal', 'Open admin portal')}

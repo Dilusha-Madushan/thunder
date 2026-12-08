@@ -87,13 +87,7 @@ export default function PathConnector({
         </Box>
       </Box>
       {variant === 'promote' && (
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={onClick}
-          disabled={disabled}
-          sx={{borderRadius: 100, whiteSpace: 'nowrap'}}
-        >
+        <Button variant="outlined" size="small" onClick={onClick} disabled={disabled} sx={{whiteSpace: 'nowrap'}}>
           {label}
         </Button>
       )}

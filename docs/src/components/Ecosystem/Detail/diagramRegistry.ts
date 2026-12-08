@@ -15,7 +15,7 @@
 // under the License.
 
 import type {ComponentType} from 'react';
-import {BackendForFrontendDiagram} from './diagrams';
+import {BackendForFrontendDiagram, GenericOidcProviderDiagram} from './diagrams';
 import type {EcosystemDiagramName} from '@site/src/types/ecosystem';
 
 /**
@@ -25,6 +25,7 @@ import type {EcosystemDiagramName} from '@site/src/types/ecosystem';
  */
 const DIAGRAMS: Record<EcosystemDiagramName, ComponentType<{accent: string}>> = {
   'backend-for-frontend': BackendForFrontendDiagram,
+  'generic-oidc-provider': GenericOidcProviderDiagram,
 };
 
 export default DIAGRAMS;

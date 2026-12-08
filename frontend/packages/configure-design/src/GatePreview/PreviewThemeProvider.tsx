@@ -14,8 +14,13 @@
 // specific language governing permissions and limitations
 // under the License.
 
+<<<<<<< 832b404f1201d8474f5c02f68d0fc8b5edb4bbcc
 import {useDesign, type Theme} from '@thunderid/design';
 import {OxygenTheme, ThemeProvider} from '@wso2/oxygen-ui';
+=======
+import {DefaultTheme, useDesign, type Theme} from '@thunderid/design';
+import {ThemeProvider} from '@wso2/oxygen-ui';
+>>>>>>> b2d56da7c4beb21171fd99dda457f4a485361255
 import type {JSX, ReactNode} from 'react';
 import ColorSchemeSync from './ColorSchemeSync';
 
@@ -35,11 +40,19 @@ export default function PreviewThemeProvider({
 }: {
   colorScheme: 'light' | 'dark';
   colorSchemeNode?: HTMLElement | null;
+<<<<<<< 832b404f1201d8474f5c02f68d0fc8b5edb4bbcc
   /** Base theme the resolved design is merged over. Defaults to the Oxygen UI default theme. */
   baseTheme?: Theme;
   children: ReactNode;
 }): JSX.Element {
   const effectiveBaseTheme = baseTheme ?? (OxygenTheme as Theme);
+=======
+  /** Base theme the resolved design is merged over. Defaults to the gate's own default theme. */
+  baseTheme?: Theme;
+  children: ReactNode;
+}): JSX.Element {
+  const effectiveBaseTheme = baseTheme ?? (DefaultTheme as Theme);
+>>>>>>> b2d56da7c4beb21171fd99dda457f4a485361255
   const {theme} = useDesign(effectiveBaseTheme);
 
   // MUI's ThemeProvider supports CSS-vars-specific props (colorSchemeNode,
