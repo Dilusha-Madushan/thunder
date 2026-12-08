@@ -59,7 +59,7 @@ func TestVersionLineUsesInjectedVersion(t *testing.T) {
 
 	version = "1.2.3"
 
-	if got, want := versionLine(), "thunderid 1.2.3"; got != want {
+	if got, want := versionLine(), "choreo-iam 1.2.3"; got != want {
 		t.Errorf("versionLine() = %q, want %q", got, want)
 	}
 }

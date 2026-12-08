@@ -20,7 +20,7 @@
  * An isolated pair of directories standing in for a user's machine.
  *
  * `home` redirects the CLI's state file (config.StateDir reads $HOME) and `dir` is the working
- * directory the CLI installs into (cli.BaseDir is "./thunderid"). Together they keep a test run
+ * directory the CLI installs into (cli.BaseDir is "./choreo-iam"). Together they keep a test run
  * from seeing, or disturbing, a real install on the developer's machine.
  */
 
@@ -66,14 +66,14 @@ export class Workspace {
 
   /** The CLI's persisted state, or an empty object when it has not written one yet. */
   state(): CliState {
-    const file = path.join(this.home, ".thunderid", "state.json");
+    const file = path.join(this.home, ".choreo-iam", "state.json");
     if (!fs.existsSync(file)) return {};
     return JSON.parse(fs.readFileSync(file, "utf8")) as CliState;
   }
 
   /** The install directory the CLI extracts into, relative to its working directory. */
   installDir(version: string): string {
-    return path.join(this.dir, "thunderid", `v${version}`);
+    return path.join(this.dir, "choreo-iam", `v${version}`);
   }
 
   /** Removes the workspace. Registered as test cleanup. */

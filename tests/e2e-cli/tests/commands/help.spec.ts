@@ -40,7 +40,7 @@ test.describe("thunderid --help", () => {
       expect(await session.waitForExit()).toBe(0);
 
       for (const phrase of [
-        "Usage: thunderid [command] [flags]",
+        "Usage: choreo-iam [command] [flags]",
         "upgrade Upgrade to the latest release",
         "try <usecase> Download and launch a use-case sample app",
         "--verbose, -v",

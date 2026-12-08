@@ -166,8 +166,8 @@ The following table lists the configurable parameters of the ThunderID chart and
 | `deployment.replicaCount`               | Number of ThunderID replicas                                                              | `2`                            |
 | `deployment.strategy.rollingUpdate.maxSurge` | Maximum number of pods that can be created over the desired number during an update | `1`                           |
 | `deployment.strategy.rollingUpdate.maxUnavailable` | Maximum number of pods that can be unavailable during an update              | `0`                           |
-| `deployment.image.registry`             | ThunderID image registry                                                                  | `ghcr.io/thunder-id`             |
-| `deployment.image.repository`           | ThunderID image repository                                                                | `thunderid-gateway`                      |
+| `deployment.image.registry`             | ThunderID image registry                                                                  | `ghcr.io/wso2`             |
+| `deployment.image.repository`           | ThunderID image repository                                                                | `choreo-iam-gateway`                      |
 | `deployment.image.tag`                  | ThunderID image tag                                                                       | `latest`                       |
 | `deployment.image.digest`               | ThunderID image digest (use either tag or digest)                                         | `""`                           |
 | `deployment.image.pullPolicy`           | ThunderID image pull policy                                                               | `Always`                       |
@@ -645,7 +645,7 @@ Declarative resources can be mounted into ThunderID's `config/resources` directo
 | Name                                   | Description                                                     | Default                      |
 | -------------------------------------- | --------------------------------------------------------------- | ---------------------------- |
 | `declarativeResources.enabled`         | Enable declarative resources mount                              | `false`                      |
-| `declarativeResources.mountPath`       | Mount path inside container                                     | `/opt/thunderid/config/resources` |
+| `declarativeResources.mountPath`       | Mount path inside container                                     | `/opt/choreo-iam/config/resources` |
 | `declarativeResources.readOnly`        | Mount declarative resources as read-only                        | `true`                       |
 | `declarativeResources.configMap.name`  | Existing ConfigMap name containing declarative resources        | `""`                        |
 | `declarativeResources.configMap.items` | ConfigMap items to mount (string or `{key,path}`; empty = all keys) | `[]`                    |
@@ -668,7 +668,7 @@ Example using a ConfigMap:
 ```yaml
 declarativeResources:
   enabled: true
-  mountPath: /opt/thunderid/config/resources
+  mountPath: /opt/choreo-iam/config/resources
   configMap:
     name: thunderid-declarative-resources
     items:
@@ -698,7 +698,7 @@ Use object format when you need to mount a source key to a different directory/f
 When `items` are provided, the chart mounts declarative resources file-by-file using `subPath`. This preserves existing files already present in ThunderID's `config/resources` directory.
 
 Resulting file path example:
-- With `path: applications/application1.yaml`, file is mounted at `/opt/thunderid/config/resources/applications/application1.yaml`
+- With `path: applications/application1.yaml`, file is mounted at `/opt/choreo-iam/config/resources/applications/application1.yaml`
 
 #### End-to-end example with ConfigMap
 
@@ -716,7 +716,7 @@ Configure Helm values:
 ```yaml
 declarativeResources:
   enabled: true
-  mountPath: /opt/thunderid/config/resources
+  mountPath: /opt/choreo-iam/config/resources
   readOnly: true
   configMap:
     name: thunderid-declarative-resources
@@ -789,10 +789,10 @@ declarative_resources:
 
 ```bash
 # Check mounted files inside ThunderID pod
-kubectl exec -it deploy/my-thunderid -- ls -R /opt/thunderid/config/resources
+kubectl exec -it deploy/my-thunderid -- ls -R /opt/choreo-iam/config/resources
 
 # Confirm declarative_resources.enabled in generated deployment config
-kubectl exec -it deploy/my-thunderid -- grep -n "declarative_resources\|enabled" /opt/thunderid/conf/deployment.yaml
+kubectl exec -it deploy/my-thunderid -- grep -n "declarative_resources\|enabled" /opt/choreo-iam/conf/deployment.yaml
 ```
 
 #### Common configuration errors
@@ -938,11 +938,11 @@ Behavior depends on your values:
 
 ### Bootstrap Resource Parameters
 
-Custom bootstrap resources extend ThunderID's setup process. Files are mounted into the bootstrap directory (`/opt/thunderid/bootstrap/`) and applied by the in-process bootstrap (`thunderid bootstrap`) through the import service. Each file is a YAML/JSON **resource definition** (the same format as the shipped defaults) — not a shell script.
+Custom bootstrap resources extend ThunderID's setup process. Files are mounted into the bootstrap directory (`/opt/choreo-iam/bootstrap/`) and applied by the in-process bootstrap (`thunderid bootstrap`) through the import service. Each file is a YAML/JSON **resource definition** (the same format as the shipped defaults) — not a shell script.
 
 #### Understanding Default Bootstrap Resources
 
-ThunderID ships its default resource definitions in `/opt/thunderid/bootstrap/01-default-resources.yaml` (organization unit, user/agent types, admin user, system resource server, Administrators group/role, the Console application, flows, themes, and translations). Each document is typed via a `# resource_type: <type>` comment (or inferred from its keys).
+ThunderID ships its default resource definitions in `/opt/choreo-iam/bootstrap/01-default-resources.yaml` (organization unit, user/agent types, admin user, system resource server, Administrators group/role, the Console application, flows, themes, and translations). Each document is typed via a `# resource_type: <type>` comment (or inferred from its keys).
 
 #### Configuration Parameters
 

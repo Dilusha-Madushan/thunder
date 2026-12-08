@@ -12,7 +12,7 @@ permissions:
 env:
   GOFLAGS: "-mod=readonly"
   PRODUCT_NAME: "ThunderID"
-  PRODUCT_NAME_LOWER: "thunderid"
+  PRODUCT_NAME_LOWER: "choreo-iam"
 
 jobs:
   build-windows:

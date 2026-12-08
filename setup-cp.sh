@@ -44,7 +44,7 @@ cd "$SCRIPT_DIR"
 set -e
 
 # Default settings
-PRODUCT_NAME="ThunderID Control Plane"
+PRODUCT_NAME="Choreo Identity & Access Management Control Plane"
 VERBOSE_MODE=${VERBOSE_MODE:-false}
 SILENT_MODE=true
 ADMIN_USERNAME_PROVIDED=false

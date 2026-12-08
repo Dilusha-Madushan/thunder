@@ -98,7 +98,7 @@ spec:
             - |
               if [ ! -f /data/.initialized ]; then
                 echo "Copying database directory from image..."
-                cp -r /opt/thunderid/database/* /data/
+                cp -r /opt/choreo-iam/database/* /data/
                 touch /data/.initialized
                 echo "Database initialization complete"
               else
@@ -196,23 +196,23 @@ spec:
               mountPath: /tmp
             {{- if or .Values.persistence.enabled $usingSqlite }}
             - name: database-storage
-              mountPath: /opt/thunderid/database
+              mountPath: /opt/choreo-iam/database
             {{- end }}
             # Per-deployment key material is generated here by setup.sh and shared with the server.
             - name: certs-storage
-              mountPath: /opt/thunderid/config/certs
+              mountPath: /opt/choreo-iam/config/certs
             # Runtime secrets (e.g. the Direct Auth Secret) are written here by setup.sh and shared with
             # the server. Writable so setup.sh can persist the secret even though deployment.yaml is
             # mounted read-only.
             - name: secrets-storage
-              mountPath: /opt/thunderid/config/secrets
+              mountPath: /opt/choreo-iam/config/secrets
             - name: deployment-yaml-volume
-              mountPath: /opt/thunderid/deployment.yaml
+              mountPath: /opt/choreo-iam/deployment.yaml
               subPath: deployment.yaml
             {{- if (dig "server" "security" "trustedIssuer" "userLookup" "clientSecretRef" "name" "" .Values.configuration) }}
             # The trusted issuer's user lookup client secret, from the Secret the values name.
             - name: user-lookup-client-secret
-              mountPath: /opt/thunderid/config/secrets/user-lookup
+              mountPath: /opt/choreo-iam/config/secrets/user-lookup
               readOnly: true
             {{- end }}
             {{- include "thunderid.redisTLSVolumeMounts" . | nindent 12 }}
@@ -224,7 +224,7 @@ spec:
             {{- if and .Values.bootstrap.configMap.name (not .Values.bootstrap.configMap.files) }}
             # Pattern 3: Replace the entire default resource bundle (configMap without files list)
             - name: bootstrap-scripts
-              mountPath: /opt/thunderid/bootstrap
+              mountPath: /opt/choreo-iam/bootstrap
             {{- else }}
             # Pattern 1 & 2: Mount individual resource definitions alongside the shipped defaults
 
@@ -232,7 +232,7 @@ spec:
             {{- if .Values.bootstrap.scripts }}
             {{- range $filename, $content := .Values.bootstrap.scripts }}
             - name: bootstrap-scripts
-              mountPath: /opt/thunderid/bootstrap/{{ $filename }}
+              mountPath: /opt/choreo-iam/bootstrap/{{ $filename }}
               subPath: {{ $filename }}
             {{- end }}
             {{- end }}
@@ -241,7 +241,7 @@ spec:
             {{- if and .Values.bootstrap.configMap.name .Values.bootstrap.configMap.files }}
             {{- range .Values.bootstrap.configMap.files }}
             - name: bootstrap-scripts
-              mountPath: /opt/thunderid/bootstrap/{{ . }}
+              mountPath: /opt/choreo-iam/bootstrap/{{ . }}
               subPath: {{ . }}
             {{- end }}
             {{- end }}

@@ -65,10 +65,10 @@ RUN apk add --no-cache --upgrade \
     unzip
 
 # Create user and group
-RUN addgroup -S thunderid -g 10001 && adduser -S thunderid -u 10001 -G thunderid
+RUN addgroup -S choreo-iam -g 10001 && adduser -S choreo-iam -u 10001 -G choreo-iam
 
 # Create application directory
-WORKDIR /opt/thunderid
+WORKDIR /opt/choreo-iam
 
 # Copy and extract the package from builder stage
 # TARGETARCH is automatically set by Docker during multi-arch builds
@@ -76,25 +76,25 @@ ARG TARGETARCH
 COPY --from=builder /app/target/dist/ /tmp/dist/
 RUN cd /tmp/dist && \
     if [ "$TARGETARCH" = "amd64" ]; then \
-        find . -name "thunderid-gateway-*-linux-x64.zip" | grep -E '^.*/thunderid-gateway-v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+(-[A-Z]+)?)?-linux-x64\.zip$' | xargs -I{} cp {} /tmp/ ; \
+        find . -name "choreo-iam-gateway-*-linux-x64.zip" | grep -E '^.*/choreo-iam-gateway-v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+(-[A-Z]+)?)?-linux-x64\.zip$' | xargs -I{} cp {} /tmp/ ; \
     else \
-        find . -name "thunderid-gateway-*-linux-arm64.zip" | grep -E '^.*/thunderid-gateway-v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+(-[A-Z]+)?)?-linux-arm64\.zip$' | xargs -I{} cp {} /tmp/ ; \
+        find . -name "choreo-iam-gateway-*-linux-arm64.zip" | grep -E '^.*/choreo-iam-gateway-v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+(-[A-Z]+)?)?-linux-arm64\.zip$' | xargs -I{} cp {} /tmp/ ; \
     fi && \
     cd /tmp && \
-    unzip thunderid-*.zip && \
-    cp -r thunderid-*/* /opt/thunderid/ && \
-    rm -rf /tmp/thunderid-* /tmp/dist
+    unzip choreo-iam-*.zip && \
+    cp -r choreo-iam-*/* /opt/choreo-iam/ && \
+    rm -rf /tmp/choreo-iam-* /tmp/dist
 
 # Set ownership and permissions
-RUN chown -R thunderid:thunderid /opt/thunderid && \
-    chmod +x thunderid start.sh setup.sh scripts/init_script.sh && \
+RUN chown -R choreo-iam:choreo-iam /opt/choreo-iam && \
+    chmod +x choreo-iam start.sh setup.sh scripts/init_script.sh && \
     (find bootstrap -name "*.sh" -type f -exec chmod +x {} \; 2>/dev/null || true)
 
 # Expose the default port
 EXPOSE 8090
 
 # Switch to user
-USER thunderid
+USER choreo-iam
 
 # Set environment variables
 ENV BACKEND_PORT=8090

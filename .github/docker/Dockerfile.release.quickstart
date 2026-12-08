@@ -29,7 +29,7 @@ RUN apk add --no-cache unzip
 
 WORKDIR /dist
 
-COPY thunderid-[0-9]*-linux-*.zip ./
+COPY choreo-iam-[0-9]*-linux-*.zip ./
 
 RUN set -eux; \
     case "$TARGETARCH" in \
@@ -37,15 +37,15 @@ RUN set -eux; \
       arm64) archive_arch=arm64 ;; \
       *) echo "unsupported target architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac; \
-    archive="$(ls thunderid-[0-9]*-linux-"$archive_arch".zip)"; \
+    archive="$(ls choreo-iam-[0-9]*-linux-"$archive_arch".zip)"; \
     unzip -q "$archive" -d /extracted; \
-    mkdir -p /opt/thunderid-quickstart; \
-    cp -r /extracted/thunderid-[0-9]*/. /opt/thunderid-quickstart/
+    mkdir -p /opt/choreo-iam-quickstart; \
+    cp -r /extracted/choreo-iam-[0-9]*/. /opt/choreo-iam-quickstart/
 
 # Listen on every interface so the published ports reach the planes. The pack's own URLs, and the
 # certificate it generates, stay on localhost, which is where the published ports are reached from.
 RUN set -eux; \
-    cd /opt/thunderid-quickstart; \
+    cd /opt/choreo-iam-quickstart; \
     for plane in auth-dp:8091 dp:8090 cp:8095; do \
       dir="${plane%%:*}"; port="${plane##*:}"; \
       sed -i 's/hostname: "localhost"/hostname: "0.0.0.0"/' "$dir/deployment.yaml"; \
@@ -67,24 +67,24 @@ RUN apk add --no-cache --upgrade \
     openssl \
     unzip
 
-RUN addgroup -S thunderid -g 10001 && adduser -S thunderid -u 10001 -G thunderid
+RUN addgroup -S choreo-iam -g 10001 && adduser -S choreo-iam -u 10001 -G choreo-iam
 
-WORKDIR /opt/thunderid-quickstart
+WORKDIR /opt/choreo-iam-quickstart
 
 # The pack root holds the setup marker, which the non-root user writes.
-RUN chown thunderid:thunderid /opt/thunderid-quickstart
+RUN chown choreo-iam:choreo-iam /opt/choreo-iam-quickstart
 
-COPY --from=dist --chown=thunderid:thunderid /opt/thunderid-quickstart /opt/thunderid-quickstart
-COPY --chown=thunderid:thunderid quickstart-entrypoint.sh /usr/local/bin/quickstart-entrypoint.sh
+COPY --from=dist --chown=choreo-iam:choreo-iam /opt/choreo-iam-quickstart /opt/choreo-iam-quickstart
+COPY --chown=choreo-iam:choreo-iam quickstart-entrypoint.sh /usr/local/bin/quickstart-entrypoint.sh
 
 RUN chmod +x /usr/local/bin/quickstart-entrypoint.sh setup.sh start.sh quickstart-bootstrap.sh \
-      auth-dp/thunderid auth-dp/start.sh auth-dp/setup.sh auth-dp/scripts/init_script.sh \
-      dp/thunderid dp/start.sh dp/setup.sh dp/scripts/init_script.sh \
-      cp/thunderid-cp cp/start-cp.sh cp/setup-cp.sh cp/scripts/init_script.sh && \
+      auth-dp/choreo-iam auth-dp/start.sh auth-dp/setup.sh auth-dp/scripts/init_script.sh \
+      dp/choreo-iam dp/start.sh dp/setup.sh dp/scripts/init_script.sh \
+      cp/choreo-iam-cp cp/start-cp.sh cp/setup-cp.sh cp/scripts/init_script.sh && \
     (find . -path '*/bootstrap/*.sh' -type f -exec chmod +x {} \; 2>/dev/null || true)
 
 EXPOSE 8090 8091 8095
 
-USER thunderid
+USER choreo-iam
 
 ENTRYPOINT ["quickstart-entrypoint.sh"]

@@ -38,7 +38,7 @@ test.describe("thunderid try", () => {
   test("without an install it directs the user to install first", async () => {
     session = new CliSession(workspace, ["try", "consumer"]);
 
-    await session.expect("No active ThunderID install found. Run `npx thunderid` first.");
+    await session.expect("No active ThunderID install found. Run `npx choreo-iam` first.");
     expect(await session.waitForExit()).toBe(1);
     expect(workspace.state().active, "a failed try must not record state").toBeUndefined();
   });

@@ -16,9 +16,9 @@
 # under the License.
 
 # Default settings
-PRODUCT_NAME="ThunderID"
+PRODUCT_NAME="Choreo Identity & Access Management"
 PRODUCT_NAME_LOWERCASE="$(echo "$PRODUCT_NAME" | tr '[:upper:]' '[:lower:]')"
-BINARY_NAME="${PRODUCT_NAME_LOWERCASE}"
+BINARY_NAME="choreo-iam"
 BACKEND_PORT=${BACKEND_PORT:-8090}
 DEBUG_PORT=${DEBUG_PORT:-2345}
 DEBUG_MODE=${DEBUG_MODE:-false}

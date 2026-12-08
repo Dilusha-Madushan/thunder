@@ -40,7 +40,7 @@ for platform in "${PLATFORMS[@]}"; do
   fi
 
   # Build the expected file pattern with specific architecture
-  EXPECTED_PATTERN="target/dist/${PRODUCT_NAME_LOWERCASE}-*-${PACKAGE_OS}-${PACKAGE_ARCH}.zip"
+  EXPECTED_PATTERN="target/dist/choreo-iam-*-${PACKAGE_OS}-${PACKAGE_ARCH}.zip"
 
   # Expand glob once into an array (nullglob ensures empty array if no match)
   shopt -s nullglob

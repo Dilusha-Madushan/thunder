@@ -89,7 +89,7 @@ if (scenarios.includes(obo) && configuredPort && PORT !== configuredPort) {
 const configuredIds = new Set(allResourceIds());
 const wiring = scenarios.flatMap((s) => [
   ...s.requires.filter((r) => !config.agents[r.key]).map((r) => `${s.id}: no "${r.key}" in config.json agents`),
-  ...s.resourceIds.filter((id) => !configuredIds.has(id)).map((id) => `${s.id}: no "${id}" in thunderid-config/thunderid-config.yaml`),
+  ...s.resourceIds.filter((id) => !configuredIds.has(id)).map((id) => `${s.id}: no "${id}" in choreo-iam-config/choreo-iam-config.yaml`),
 ]);
 if (wiring.length) {
   console.error(`[agentid-playground] configuration is out of sync:\n  ${wiring.join("\n  ")}`);
@@ -322,7 +322,7 @@ function overviewPage(backend) {
       state: "active",
       title: "Import everything at once",
       note: "Declares all five agents the three tabs use. Import it into ThunderID (Console -> Import, or <code>POST /import</code>), then pick a tab.",
-      actions: `<a class="btn" href="/resources/all.yaml" download>Download thunderid-config.yaml</a>`,
+      actions: `<a class="btn" href="/resources/all.yaml" download>Download choreo-iam-config.yaml</a>`,
     },
   ])}
 </section>
@@ -341,7 +341,7 @@ function resourceDownload(res, name) {
           note: "All agents used by the self, obo, and chain tabs.",
         })
       : resourceSlice(scenario.resourceIds, scenario.resource);
-  const filename = name === "all" ? "thunderid-config.yaml" : `${name}.yaml`;
+  const filename = name === "all" ? "choreo-iam-config.yaml" : `${name}.yaml`;
   res.writeHead(200, {
     "Content-Type": "application/yaml; charset=utf-8",
     "Content-Disposition": `attachment; filename="${filename}"`,

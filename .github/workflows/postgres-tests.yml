@@ -31,7 +31,7 @@ permissions:
 env:
   GOFLAGS: "-mod=readonly"
   PRODUCT_NAME: "ThunderID"
-  PRODUCT_NAME_LOWER: "thunderid"
+  PRODUCT_NAME_LOWER: "choreo-iam"
 
 jobs:
   build-if-needed:
@@ -97,7 +97,7 @@ jobs:
         env:
           DIST_URL: ${{ github.event.inputs.distribution-url }}
         run: |
-          # Keep the URL's file name: the integration tests look for thunderid-*-<os>-<arch>.zip.
+          # Keep the URL's file name: the integration tests look for choreo-iam-*-<os>-<arch>.zip.
           DIST_FILENAME=$(basename "${DIST_URL%%\?*}")
           
           echo "Downloading distribution from: $DIST_URL"

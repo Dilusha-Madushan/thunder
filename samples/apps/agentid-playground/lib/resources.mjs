@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-// Serves slices of ../thunderid-config/thunderid-config.yaml so each tab can offer exactly the
+// Serves slices of ../choreo-iam-config/choreo-iam-config.yaml so each tab can offer exactly the
 // agents it needs.
 //
 // The file is multi-document YAML separated by `---`, and every document declares a top-level
@@ -25,7 +25,7 @@ import {readFileSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
-const FILE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "thunderid-config", "thunderid-config.yaml");
+const FILE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "choreo-iam-config", "choreo-iam-config.yaml");
 
 // Each document keeps its own explanatory comment block, which starts with a `# --- ` marker. Drop
 // anything before that so a slice does not carry the whole file's header.

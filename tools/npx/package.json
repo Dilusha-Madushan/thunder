@@ -1,6 +1,6 @@
 {
   "private": false,
-  "name": "thunderid",
+  "name": "choreo-iam",
   "version": "1.1.1-next.0",
   "description": "ThunderID: Auth for Modern Apps and Agents — instantly via npx",
   "keywords": [
@@ -15,7 +15,7 @@
   "author": "The ThunderID Authors",
   "license": "Apache-2.0",
   "bin": {
-    "thunderid": "./bin/thunderid.js"
+    "choreo-iam": "./bin/thunderid.js"
   },
   "engines": {
     "node": ">=22.23.1"

@@ -263,7 +263,7 @@ func readEnv(t *testing.T, path string) map[string]string {
 	return vals
 }
 
-// sampleVars mirrors the variables the wayfinder thunderid.env supplies.
+// sampleVars mirrors the variables the wayfinder choreo-iam.env supplies.
 var sampleVars = map[string]string{
 	"WAYFINDER_CLIENT_ID":         "WAYFINDER",
 	"AGENT_CLIENT_ID":             "WAYFINDER-CONCIERGE",
@@ -407,7 +407,7 @@ func TestWriteFrontendEnv(t *testing.T) {
 
 	env := readEnv(t, envPath)
 	if env["VITE_THUNDER_CLIENT_ID"] != "WAYFINDER" {
-		t.Errorf("client id: got %q, want the id from thunderid.env", env["VITE_THUNDER_CLIENT_ID"])
+		t.Errorf("client id: got %q, want the id from choreo-iam.env", env["VITE_THUNDER_CLIENT_ID"])
 	}
 	if env["VITE_THUNDER_BASE_URL"] != "https://localhost:9443" {
 		t.Errorf("base URL: got %q", env["VITE_THUNDER_BASE_URL"])

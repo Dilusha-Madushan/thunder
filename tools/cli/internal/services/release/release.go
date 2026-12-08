@@ -254,7 +254,7 @@ type planeAsset struct {
 
 // planeAssets returns the packs version ships for the current platform, by plane. The product's own
 // name carries a different pack depending on the release: from 2.0 the Data Plane is named
-// thunderid-gateway and the product's name goes to the quickstart, while a 1.x release ships only
+// choreo-iam-gateway and the product's name goes to the quickstart, while a 1.x release ships only
 // the Data Plane, under the product's name. A gateway pack, for any platform, is what tells the two
 // apart, so a 2.x release missing this platform's Data Plane never offers its quickstart as one.
 func planeAssets(data *releasesData, version string) (map[plane.Plane]planeAsset, string, error) {

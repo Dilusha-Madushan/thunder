@@ -83,7 +83,7 @@ wayfinder-sample/
 ├── ai-agent/          HTTP Wayfinder Concierge API (LangChain + Claude/Gemini).
 ├── lounge/            Skyline Lounge kiosk. Verifies the Sky Pass via OID4VP
 │                      and grants access based on the disclosed tier claim.
-├── thunderid-config/  Importable YAML config for ThunderID setup.
+├── choreo-iam-config/  Importable YAML config for ThunderID setup.
 └── README.md
 ```
 
@@ -101,13 +101,13 @@ Each subdirectory has its own README with the environment variables it reads.
 
 The Wayfinder web app runs on `http://localhost:5173` and calls ThunderID directly for `/oauth2/authorize`, `/oauth2/token`, and `/users/me`. Browsers block these calls unless the CORS allow-list includes the frontend origin.
 
-The importable bundle sets the server-config `cors` section to `http://localhost:5173`. An import replaces the section's runtime layer, so origins added earlier with `PUT /server-config/cors` are dropped. Origins from a declarative `server_configs/cors.yaml` file stay. If you serve the frontend from a different host or port, update the `cors` server-config document in `thunderid-config/<mode>/thunderid-config.yaml` before importing, or use `PUT /server-config/cors` after startup.
+The importable bundle sets the server-config `cors` section to `http://localhost:5173`. An import replaces the section's runtime layer, so origins added earlier with `PUT /server-config/cors` are dropped. Origins from a declarative `server_configs/cors.yaml` file stay. If you serve the frontend from a different host or port, update the `cors` server-config document in `choreo-iam-config/<mode>/choreo-iam-config.yaml` before importing, or use `PUT /server-config/cors` after startup.
 
 The bundle's `flow` server-config document makes `wayfinder-onboarding-flow` the user onboarding flow. It repeats every other default flow handle the server ships with, because an import replaces the whole section. Importing the bundle therefore resets any flow defaults you changed before the import.
 
 ## ThunderID Setup
 
-The `thunderid-config/redirect/` directory contains an importable YAML that creates all required ThunderID resources, including resource servers, roles, users, the OAuth application, and the AI agent. This is the config for the default redirect-based authentication mode.
+The `choreo-iam-config/redirect/` directory contains an importable YAML that creates all required ThunderID resources, including resource servers, roles, users, the OAuth application, and the AI agent. This is the config for the default redirect-based authentication mode.
 
 > **App-native mode** (embedded sign-in without a Login Gate redirect) is also supported. See [APP_NATIVE.md](APP_NATIVE.md) for setup and try-out instructions.
 
@@ -116,7 +116,7 @@ The `thunderid-config/redirect/` directory contains an importable YAML that crea
 Import the bundle:
 
 1. Start ThunderID and open the Console.
-2. Set `SKYPASS_ISSUER_CERTIFICATE` in `thunderid-config/redirect/thunderid.env`. The Skyline Lounge only accepts a Sky Pass signed by a certificate it trusts, and setup generates a signing certificate for each ThunderID deployment. Paste the certificate after `SKYPASS_ISSUER_CERTIFICATE=` on one line, with `\n` between its lines. To print it that way, run this from the extracted ThunderID directory on Linux or macOS:
+2. Set `SKYPASS_ISSUER_CERTIFICATE` in `choreo-iam-config/redirect/choreo-iam.env`. The Skyline Lounge only accepts a Sky Pass signed by a certificate it trusts, and setup generates a signing certificate for each ThunderID deployment. Paste the certificate after `SKYPASS_ISSUER_CERTIFICATE=` on one line, with `\n` between its lines. To print it that way, run this from the extracted ThunderID directory on Linux or macOS:
 
    ```bash
    awk '{printf "%s\\n", $0}' dp/config/certs/ecdsa-signing.cert
@@ -131,11 +131,11 @@ Import the bundle:
    With Docker Compose, the certificate is in a volume. Copy it out first, from the directory you started ThunderID in, then run the command for your system on `ecdsa-signing.cert`:
 
    ```bash
-   docker compose -f oci://ghcr.io/thunder-id/thunderid-quick-start:latest cp thunderid:/opt/thunderid/config/certs/ecdsa-signing.cert .
+   docker compose -f oci://ghcr.io/wso2/choreo-iam-quick-start:latest cp choreo-iam:/opt/choreo-iam/config/certs/ecdsa-signing.cert .
    ```
 
-   A gateway distribution keeps the certificate at `config/certs/ecdsa-signing.cert` instead. Running the sample with `npx thunderid try wayfinder` fills the value for you.
-3. On the **welcome screen** (shown on first login, or accessible from the user profile menu), choose **Open** and upload `thunderid-config/redirect/thunderid-config.yaml`. Then for environment variables, upload `thunderid-config/redirect/thunderid.env`.
+   A gateway distribution keeps the certificate at `config/certs/ecdsa-signing.cert` instead. Running the sample with `npx choreo-iam try wayfinder` fills the value for you.
+3. On the **welcome screen** (shown on first login, or accessible from the user profile menu), choose **Open** and upload `choreo-iam-config/redirect/choreo-iam-config.yaml`. Then for environment variables, upload `choreo-iam-config/redirect/choreo-iam.env`.
 
 The import creates:
 
@@ -165,14 +165,14 @@ The import creates:
 | `jane.smith` / `jane.smith` | User | Demo user with booking permissions but **no** Concierge access |
 | `alex.carter` / `alex.carter` | User | Staff with the `OpsAdmin` role for inviting other staff |
 
-The agent's client secret defaults to `wayfinder-agent-secret` (set in `thunderid.env`). Change it in the environment file before importing if you prefer a different value.
+The agent's client secret defaults to `wayfinder-agent-secret` (set in `choreo-iam.env`). Change it in the environment file before importing if you prefer a different value.
 
-### Environment variables in `redirect/thunderid.env`
+### Environment variables in `redirect/choreo-iam.env`
 
 | Variable | Required | Description |
 |---|---|---|
 | `WAYFINDER_CLIENT_ID` | Yes | Client ID for the `WAYFINDER` application |
-| `AGENT_OWNER_ID` | Yes | ID of the user that owns both agents. It must exist on the server you import into and, on the quickstart pack, on the Data Plane it syncs to; otherwise the import or the sync fails with `Owner not found`. The default is the quickstart pack's Service Desk Admin (`01900000-0000-7000-8000-0000000000f3`). On a standalone Data Plane, set it to the default admin (`01900000-0000-7000-8000-000000000030`). `app-native/thunderid.env` sets the same variable. |
+| `AGENT_OWNER_ID` | Yes | ID of the user that owns both agents. It must exist on the server you import into and, on the quickstart pack, on the Data Plane it syncs to; otherwise the import or the sync fails with `Owner not found`. The default is the quickstart pack's Service Desk Admin (`01900000-0000-7000-8000-0000000000f3`). On a standalone Data Plane, set it to the default admin (`01900000-0000-7000-8000-000000000030`). `app-native/choreo-iam.env` sets the same variable. |
 | `AGENT_CLIENT_ID` | Yes | Client ID for the `WAYFINDER-CONCIERGE` agent |
 | `AGENT_CLIENT_SECRET` | Yes | Client secret for the Wayfinder Concierge |
 | `UPGRADE_AGENT_CLIENT_ID` | Yes | Client ID for the `WAYFINDER-UPGRADE-AGENT` |
@@ -225,13 +225,13 @@ ThunderID can deliver notifications, including CIBA upgrade approvals, via SMS i
    POST https://localhost:8090/connections/{vendor}
    ```
 
-   Where `{vendor}` is `twilio`, `vonage`, or `sms-gateway` (custom webhook). Pass your SMS provider credentials in the request body. Copy the returned sender `id` into `thunderid-config/thunderid.env`:
+   Where `{vendor}` is `twilio`, `vonage`, or `sms-gateway` (custom webhook). Pass your SMS provider credentials in the request body. Copy the returned sender `id` into `choreo-iam-config/choreo-iam.env`:
 
    ```env
    SMS_SENDER_ID=<sender-id-from-api>
    ```
 
-   Re-import `thunderid-config/redirect/thunderid-config.yaml` so the CIBA SMS flow picks up the new sender.
+   Re-import `choreo-iam-config/redirect/choreo-iam-config.yaml` so the CIBA SMS flow picks up the new sender.
 
 2. In the ThunderID Console, go to **Applications → WAYFINDER-UPGRADE-AGENT** and change the Authentication Flow to `wayfinder-ciba-sms-flow`. Save.
 
@@ -247,7 +247,7 @@ The only placeholder you must replace is in `ai-agent/.env`:
 
 - `ANTHROPIC_API_KEY=` (or `GOOGLE_API_KEY=`), your LLM API key.
 
-The agent secret defaults to `wayfinder-agent-secret` (matching `thunderid.env`). Everything else in the examples is local development defaults that match the run instructions below.
+The agent secret defaults to `wayfinder-agent-secret` (matching `choreo-iam.env`). Everything else in the examples is local development defaults that match the run instructions below.
 
 The imported ThunderID bundle configures `defaultResourceServer` to `wayfinder-booking-rs`. That lets the Wayfinder web app obtain its normal sign-in token without sending a `resource` parameter; the resulting access token is bound to the booking API audience (`http://localhost:8787/mcp`) and can carry `booking:*` permissions. The chat widget obtains a separate token with `resource=http://localhost:8790/chat` so `agent:access` is bound to the chat API audience. Tokens used by the AI agent to call the Wayfinder MCP server also send `resource=http://localhost:8787/mcp` explicitly.
 
@@ -302,7 +302,7 @@ The background scheduler that processes CIBA upgrade requests is **disabled by d
 | Variable | Default | Description |
 |---|---|---|
 | `UPGRADE_SCHEDULER_ENABLED` | `false` | Set to `true` to start the scheduler. When disabled the agent starts normally but no CIBA polls are made. |
-| `CIBA_HINT_TYPE` | `login_hint` | Hint type sent to `bc-authorize`. `login_hint` uses the user's email address; `id_token_hint` uses the user's OIDC ID token stored at upgrade-request time. Changing this also requires updating `CIBA_LOGIN_HINT_ATTRIBUTE` in `thunderid-config/thunderid.env` and re-importing the ThunderID config. |
+| `CIBA_HINT_TYPE` | `login_hint` | Hint type sent to `bc-authorize`. `login_hint` uses the user's email address; `id_token_hint` uses the user's OIDC ID token stored at upgrade-request time. Changing this also requires updating `CIBA_LOGIN_HINT_ATTRIBUTE` in `choreo-iam-config/choreo-iam.env` and re-importing the ThunderID config. |
 
 ## Run
 

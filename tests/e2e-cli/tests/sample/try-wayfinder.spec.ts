@@ -35,7 +35,7 @@ import { SAMPLE_PORTS, stopSample } from "../../utils/sample-ports";
 import { DEFAULT_PORT, isPortAccepting, waitForReady } from "../../utils/ports";
 import { Timeouts } from "../../constants/timeouts";
 
-/** Seeded in the sample bundle's thunderid-config.yaml, password equal to the username. */
+/** Seeded in the sample bundle's choreo-iam-config.yaml, password equal to the username. */
 const SEEDED_USER = "john.doe";
 
 test.describe("thunderid try wayfinder", () => {

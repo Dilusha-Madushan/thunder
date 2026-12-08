@@ -35,7 +35,7 @@ import (
 // differ.
 const (
 	// ControlPlaneBinaryPath is where build_cp_backend leaves the Control Plane binary.
-	ControlPlaneBinaryPath = "../../target/out/.build/thunderid-cp"
+	ControlPlaneBinaryPath = "../../target/out/.build/choreo-iam-cp"
 	// ControlPlaneDeploymentYamlPath is the configuration the Control Plane suite runs with.
 	ControlPlaneDeploymentYamlPath = "./resources/controlplane/deployment.yaml"
 

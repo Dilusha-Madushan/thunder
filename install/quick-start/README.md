@@ -29,9 +29,9 @@ Once running, ThunderID is available at:
 | `https://localhost:8090` | ThunderID Server |
 | `https://localhost:8090/console` | ThunderID Admin Console (users, agents, groups, roles) |
 
-> **Admin credentials:** the username is `admin`; the password is randomly generated during setup and printed to the console output of the `thunderid-setup` service. If you ran `docker compose up` in the foreground, look for the "Admin credentials" block in the terminal output. If you ran it detached (`-d`), retrieve it with:
+> **Admin credentials:** the username is `admin`; the password is randomly generated during setup and printed to the console output of the `choreo-iam-setup` service. If you ran `docker compose up` in the foreground, look for the "Admin credentials" block in the terminal output. If you ran it detached (`-d`), retrieve it with:
 > ```bash
-> docker compose logs thunderid-setup
+> docker compose logs choreo-iam-setup
 > ```
 
 ---
@@ -42,13 +42,13 @@ The Compose file defines three services:
 
 | Service | Description |
 |---|---|
-| `thunderid-db-init` | One-shot container that copies the initial database files to a shared volume |
-| `thunderid-setup` | One-shot container that bootstraps default resources and generates this deployment's key material via `setup.sh` |
-| `thunderid` | The ThunderID server — starts after setup completes |
+| `choreo-iam-db-init` | One-shot container that copies the initial database files to a shared volume |
+| `choreo-iam-setup` | One-shot container that bootstraps default resources and generates this deployment's key material via `setup.sh` |
+| `choreo-iam` | The ThunderID server — starts after setup completes |
 
-The `thunderid-db-init` and `thunderid-setup` services run once and exit. Only `thunderid` stays running.
+The `choreo-iam-db-init` and `choreo-iam-setup` services run once and exit. Only `choreo-iam` stays running.
 
-The setup step generates unique TLS, JWT signing, and encryption keys into a shared `thunderid-certs` volume that the server reads. They are generated once and reused on later runs. `docker compose down` keeps them; `docker compose down -v` removes them, so the next start generates fresh keys (invalidating any previously issued tokens and encrypted data).
+The setup step generates unique TLS, JWT signing, and encryption keys into a shared `choreo-iam-certs` volume that the server reads. They are generated once and reused on later runs. `docker compose down` keeps them; `docker compose down -v` removes them, so the next start generates fresh keys (invalidating any previously issued tokens and encrypted data).
 
 ---
 
@@ -74,9 +74,9 @@ The Docker image bakes in default configuration files. You can override them wit
 
 | File in container | Purpose |
 |---|---|
-| `/opt/thunderid/deployment.yaml` | Backend server — bind address, public URL, Gate client redirect |
-| `/opt/thunderid/apps/console/config.js` | Admin Console frontend |
-| `/opt/thunderid/apps/gate/config.js` | Gate login app frontend |
+| `/opt/choreo-iam/deployment.yaml` | Backend server — bind address, public URL, Gate client redirect |
+| `/opt/choreo-iam/apps/console/config.js` | Admin Console frontend |
+| `/opt/choreo-iam/apps/gate/config.js` | Gate login app frontend |
 
 ### Step 1: Create Your Configuration Files
 
@@ -153,28 +153,28 @@ window.__IAM_RUNTIME_CONFIG__ = {
 
 ### Step 2: Add Volume Mounts to `docker-compose.yml`
 
-Add the following volume mounts to the `thunderid-setup` and `thunderid` services:
+Add the following volume mounts to the `choreo-iam-setup` and `choreo-iam` services:
 
 ```yaml
 services:
-  thunderid-setup:
+  choreo-iam-setup:
     # ...
     volumes:
       # ...
-      - ./deployment.yaml:/opt/thunderid/deployment.yaml:ro
+      - ./deployment.yaml:/opt/choreo-iam/deployment.yaml:ro
 
-  thunderid:
+  choreo-iam:
     # ...
     ports:
       - "<your-port>:<your-port>"  # Update if changing the port, e.g. 9090:9090
     volumes:
       # ...
-      - ./deployment.yaml:/opt/thunderid/deployment.yaml:ro
-      - ./console-config.js:/opt/thunderid/apps/console/config.js:ro
-      - ./gate-config.js:/opt/thunderid/apps/gate/config.js:ro
+      - ./deployment.yaml:/opt/choreo-iam/deployment.yaml:ro
+      - ./console-config.js:/opt/choreo-iam/apps/console/config.js:ro
+      - ./gate-config.js:/opt/choreo-iam/apps/gate/config.js:ro
 ```
 
-> **Note:** `deployment.yaml` must be mounted into `thunderid-setup` too, because the setup process starts a temporary server to bootstrap resources. The frontend `config.js` files only need to be in the `thunderid` service.
+> **Note:** `deployment.yaml` must be mounted into `choreo-iam-setup` too, because the setup process starts a temporary server to bootstrap resources. The frontend `config.js` files only need to be in the `choreo-iam` service.
 >
 > The `ports` mapping only needs updating if you change the port number. If you are only changing the hostname, leave it as `8090:8090`.
 

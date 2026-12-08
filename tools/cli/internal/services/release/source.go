@@ -48,7 +48,7 @@ type Client struct {
 	// GitHub release page given as the source resolves to, rather than a releases manifest.
 	GitHubRelease bool
 	// Prereleases makes the newest release the latest even when it is a prerelease. A CLI
-	// published on the next channel sets it, so `npx thunderid@next` installs milestones.
+	// published on the next channel sets it, so `npx choreo-iam@next` installs milestones.
 	Prereleases bool
 }
 

@@ -23,9 +23,9 @@ If you have the pre-built distribution, you can run it directly:
 
 ### 1. Import ThunderID Resources
 
-The sample ships with a `thunderid-config/` directory containing a declarative YAML file that creates the required user type and application (referencing the default OU by handle) in one step.
+The sample ships with a `choreo-iam-config/` directory containing a declarative YAML file that creates the required user type and application (referencing the default OU by handle) in one step.
 
-1. Open `thunderid-config/thunderid.env` and set your preferred credentials:
+1. Open `choreo-iam-config/choreo-iam.env` and set your preferred credentials:
 
     ```bash
     REACT_SDK_SAMPLE_CLIENT_ID=REACT_SDK_SAMPLE
@@ -43,7 +43,7 @@ This creates the `Customer` user type and the `React SDK Sample` application und
 
 ### 2. Configure the Application
 
-Open `public/runtime.json` and set the `clientId` to the value you used in `thunderid-config/thunderid.env`:
+Open `public/runtime.json` and set the `clientId` to the value you used in `choreo-iam-config/choreo-iam.env`:
 
 ```json
 {
@@ -55,7 +55,7 @@ Open `public/runtime.json` and set the `clientId` to the value you used in `thun
 
 | Property | Description |
 |----------|-------------|
-| `clientId` | The OAuth client ID configured in `thunderid.env` |
+| `clientId` | The OAuth client ID configured in `choreo-iam.env` |
 | `baseUrl` | The base URL of your server |
 | `scopes` | Optional OAuth scopes as a string array or a space/comma-delimited string |
 

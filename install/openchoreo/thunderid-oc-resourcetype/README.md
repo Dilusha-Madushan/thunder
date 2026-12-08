@@ -39,7 +39,7 @@ ResourceReleaseBinding (created by you, one per environment)
 ```
 
 No setup Job, PVC, or bootstrap step is rendered: the server starts with
-`--resources /opt/thunderid/config/resources.yaml` and loads every resource
+`--resources /opt/choreo-iam/config/resources.yaml` and loads every resource
 from the file. The database only holds runtime data (sessions, tokens) and
 resources for services explicitly opted into `mutable`/`composite` stores.
 
@@ -199,7 +199,7 @@ Secret) pinned to the same release.
 
 `parameters.declarativeResources` (**required**) carries a single multi-doc
 YAML file — the same format `./start.sh resources.yaml` accepts. It is
-mounted at `/opt/thunderid/config/resources.yaml` and passed to the server
+mounted at `/opt/choreo-iam/config/resources.yaml` and passed to the server
 via the `--resources` flag at startup. It is the sole provisioning
 mechanism: the file must carry everything the deployment needs
 (organization units, user types, applications, flows, themes, and users).
@@ -294,7 +294,7 @@ mode for a self-signed serving certificate.
 Certificate files (the always-required JWT signing pairs, plus
 `server.cert` / `server.key` when TLS is enabled) are read from
 `secretStore.key` by default, alongside the environment values, and mounted
-over `/opt/thunderid/config/certs/`. See the
+over `/opt/choreo-iam/config/certs/`. See the
 [Secret Store Contract](#secret-store-contract) for how to generate and
 push them. To keep them in a **separate** store entry (different rotation
 or access), set `runtime.certs.storeKey`; the files are then materialized
@@ -338,7 +338,7 @@ A second `HTTPRoute` is rendered for that hostname and the Console's
 | `secretStore.name` | External Secrets Operator store to resolve against | `default` |
 | `secretStore.kind` | Store scope — `ClusterSecretStore` (cluster-scoped) or `SecretStore` (namespaced, in the data-plane namespace) | `ClusterSecretStore` |
 | `secretStore.key` | Remote path whose properties become the container environment (**required**) | — |
-| `image` | ThunderID container image | `ghcr.io/thunder-id/thunderid-gateway:latest` |
+| `image` | ThunderID container image | `ghcr.io/wso2/choreo-iam-gateway:latest` |
 | `declarativeResources` | Multi-doc declarative resources YAML, loaded at startup via `--resources` (**required**) | — |
 | `configOverrides.deploymentYaml` | Full-content override for the rendered `deployment.yaml`; empty uses the built-in default driven by `runtime.*`/environment configurations. Used verbatim (no CEL interpolation); `{{.VAR}}` environment variable placeholders still resolve at startup | `""` |
 | `configOverrides.gateConfigJs` | Full-content override for the Gate `config.js` | `""` |

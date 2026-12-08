@@ -80,9 +80,9 @@ var ServerBinary string
 
 func init() {
 	if runtime.GOOS == "windows" {
-		ServerBinary = "thunderid.exe"
+		ServerBinary = "choreo-iam.exe"
 	} else {
-		ServerBinary = "thunderid"
+		ServerBinary = "choreo-iam"
 	}
 }
 
@@ -291,15 +291,15 @@ func findMatchingZipFile(zipFilePattern string) ([]string, error) {
 		return nil, err
 	}
 
-	// Filter the files to only include those that have a version number or 'v' after 'thunderid-gateway-'
+	// Filter the files to only include those that have a version number or 'v' after 'choreo-iam-gateway-'
 	var matchingFiles []string
 	for _, file := range files {
 		baseName := filepath.Base(file)
 		parts := strings.Split(baseName, "-")
-		if len(parts) >= 4 {
-			// Check if the third part starts with a number or 'v'
-			thirdPart := parts[2]
-			if len(thirdPart) > 0 && (thirdPart[0] == 'v' || (thirdPart[0] >= '0' && thirdPart[0] <= '9')) {
+		if len(parts) >= 5 {
+			// Check if the fourth part starts with a number or 'v'
+			versionPart := parts[3]
+			if len(versionPart) > 0 && (versionPart[0] == 'v' || (versionPart[0] >= '0' && versionPart[0] <= '9')) {
 				matchingFiles = append(matchingFiles, file)
 			}
 		}
@@ -329,10 +329,10 @@ func findMatchingZipFile(zipFilePattern string) ([]string, error) {
 
 func extractVersionFromZipName(zipName string) string {
 	parts := strings.Split(zipName, "-")
-	if len(parts) < 4 {
+	if len(parts) < 5 {
 		return ""
 	}
-	return strings.TrimPrefix(parts[2], "v")
+	return strings.TrimPrefix(parts[3], "v")
 }
 
 // parseVersionSegment splits a segment like "0-rc1" into its numeric value and optional
@@ -1481,7 +1481,7 @@ func waitForSetupPortFree(timeout time.Duration) error {
 func GetZipFilePattern() string {
 	goos, goarch := detectOSAndArchitecture()
 	// Use a more general pattern, the filtering will happen in findMatchingZipFile
-	return fmt.Sprintf("thunderid-gateway-*-%s-%s.zip", goos, goarch)
+	return fmt.Sprintf("choreo-iam-gateway-*-%s-%s.zip", goos, goarch)
 }
 
 // GetDBType returns the configured database type ("sqlite" or "postgres").

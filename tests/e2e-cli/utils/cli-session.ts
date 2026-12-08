@@ -17,7 +17,7 @@
 /**
  * CLI Session
  *
- * Drives one `npx thunderid ...` invocation attached to a pseudo terminal.
+ * Drives one `npx choreo-iam ...` invocation attached to a pseudo terminal.
  *
  * A pty is required rather than a pipe. The CLI branches on `ui.Interactive()`, a terminal check
  * on stdin, to decide whether to prompt at all: over a pipe it takes the scripted fallbacks (see
@@ -299,7 +299,7 @@ export function cliCommand(): { command: string; args: string[] } {
   const tag = publishedTag();
   if (tag) {
     // --yes so a cold runner does not stop on the install prompt.
-    return { command: "npx", args: ["--yes", `thunderid@${tag}`] };
+    return { command: "npx", args: ["--yes", `choreo-iam@${tag}`] };
   }
   return { command: "node", args: [npxEntry()] };
 }

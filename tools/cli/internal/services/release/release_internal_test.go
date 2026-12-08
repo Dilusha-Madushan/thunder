@@ -187,7 +187,7 @@ func jsonServer(t *testing.T, body string) *httptest.Server {
 func TestFetchReleasesData_FallsBackWhenPrimaryUnreachable(t *testing.T) {
 	fallback := jsonServer(t, `{
 		"tag_name": "v1.2.3",
-		"assets": [{"name": "thunderid-1.2.3-linux-x64.zip", "browser_download_url": "https://example.test/a.zip"}]
+		"assets": [{"name": "choreo-iam-1.2.3-linux-x64.zip", "browser_download_url": "https://example.test/a.zip"}]
 	}`)
 
 	data, err := fetchReleasesDataFrom(unreachableURL(t), fallback.URL)
@@ -196,7 +196,7 @@ func TestFetchReleasesData_FallsBackWhenPrimaryUnreachable(t *testing.T) {
 	assert.Equal(t, "v1.2.3", data.LatestRelease.TagName)
 	assert.True(t, data.LatestRelease.IsLatest)
 	require.Len(t, data.LatestRelease.Assets, 1)
-	assert.Equal(t, "thunderid-1.2.3-linux-x64.zip", data.LatestRelease.Assets[0].Name)
+	assert.Equal(t, "choreo-iam-1.2.3-linux-x64.zip", data.LatestRelease.Assets[0].Name)
 	assert.Equal(t, "https://example.test/a.zip", data.LatestRelease.Assets[0].DownloadURL,
 		"browser_download_url must be mapped onto the asset download URL")
 	assert.Equal(t, []releaseEntry{data.LatestRelease}, data.Releases,
@@ -324,21 +324,21 @@ func TestFindAsset_DoesNotSubstituteAnotherRelease(t *testing.T) {
 	data := &releasesData{
 		LatestRelease: releaseEntry{
 			TagName: "v2.0.0",
-			Assets:  []releaseAsset{{Name: "thunderid-2.0.0-linux-x64.zip", DownloadURL: "https://example.com/2.0.0"}},
+			Assets:  []releaseAsset{{Name: "choreo-iam-2.0.0-linux-x64.zip", DownloadURL: "https://example.com/2.0.0"}},
 		},
 		Releases: []releaseEntry{
 			{
 				TagName: "v1.0.0",
-				Assets:  []releaseAsset{{Name: "thunderid-1.0.0-linux-x64.zip", DownloadURL: "https://example.com/1.0.0"}},
+				Assets:  []releaseAsset{{Name: "choreo-iam-1.0.0-linux-x64.zip", DownloadURL: "https://example.com/1.0.0"}},
 			},
 		},
 	}
 
-	found := findAsset(data, "1.0.0", "thunderid-1.0.0-linux-x64.zip")
+	found := findAsset(data, "1.0.0", "choreo-iam-1.0.0-linux-x64.zip")
 	require.NotNil(t, found, "an asset that exists should be found")
 	assert.Equal(t, "https://example.com/1.0.0", found.DownloadURL)
 
-	assert.Nil(t, findAsset(data, "9.9.9", "thunderid-9.9.9-linux-x64.zip"),
+	assert.Nil(t, findAsset(data, "9.9.9", "choreo-iam-9.9.9-linux-x64.zip"),
 		"a version the manifest does not carry must not resolve to another release")
 }
 
@@ -348,11 +348,11 @@ func TestFindAsset_MatchesTheLatestReleaseByVersion(t *testing.T) {
 	data := &releasesData{
 		LatestRelease: releaseEntry{
 			TagName: "v2.0.0",
-			Assets:  []releaseAsset{{Name: "thunderid-2.0.0-linux-x64.zip", DownloadURL: "https://example.com/2.0.0"}},
+			Assets:  []releaseAsset{{Name: "choreo-iam-2.0.0-linux-x64.zip", DownloadURL: "https://example.com/2.0.0"}},
 		},
 	}
 
-	found := findAsset(data, "2.0.0", "thunderid-2.0.0-linux-x64.zip")
+	found := findAsset(data, "2.0.0", "choreo-iam-2.0.0-linux-x64.zip")
 	require.NotNil(t, found)
 	assert.Equal(t, "https://example.com/2.0.0", found.DownloadURL)
 }
@@ -363,15 +363,15 @@ func TestFindPlaneAsset_DecidesTheNamePerRelease(t *testing.T) {
 	latest := releaseEntry{
 		TagName: "v1.2.0",
 		Assets: []releaseAsset{
-			{Name: assetName(t, "thunderid", "1.2.0"), DownloadURL: "https://example.com/1.2.0/quickstart"},
-			{Name: assetName(t, "thunderid-gateway", "1.2.0"), DownloadURL: "https://example.com/1.2.0/gateway"},
+			{Name: assetName(t, "choreo-iam", "1.2.0"), DownloadURL: "https://example.com/1.2.0/quickstart"},
+			{Name: assetName(t, "choreo-iam-gateway", "1.2.0"), DownloadURL: "https://example.com/1.2.0/gateway"},
 		},
 	}
 	data := &releasesData{
 		LatestRelease: latest,
 		Releases: []releaseEntry{latest, {
 			TagName: "v1.1.0",
-			Assets:  []releaseAsset{{Name: assetName(t, "thunderid", "1.1.0"), DownloadURL: "https://example.com/1.1.0"}},
+			Assets:  []releaseAsset{{Name: assetName(t, "choreo-iam", "1.1.0"), DownloadURL: "https://example.com/1.1.0"}},
 		}},
 	}
 
@@ -379,12 +379,12 @@ func TestFindPlaneAsset_DecidesTheNamePerRelease(t *testing.T) {
 	found, name, err := c.findPlaneAsset(data, "1.2.0")
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/1.2.0/gateway", found.DownloadURL)
-	assert.Equal(t, assetName(t, "thunderid-gateway", "1.2.0"), name)
+	assert.Equal(t, assetName(t, "choreo-iam-gateway", "1.2.0"), name)
 
 	found, name, err = c.findPlaneAsset(data, "1.1.0")
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/1.1.0", found.DownloadURL)
-	assert.Equal(t, assetName(t, "thunderid", "1.1.0"), name)
+	assert.Equal(t, assetName(t, "choreo-iam", "1.1.0"), name)
 }
 
 // A custom source is authoritative: reaching for the public GitHub API behind the operator's back
@@ -415,19 +415,19 @@ func assetName(t *testing.T, stem, version string) string {
 	return name
 }
 
-// A 2.x release names its Data Plane pack thunderid-gateway and gives the product's name to the
+// A 2.x release names its Data Plane pack choreo-iam-gateway and gives the product's name to the
 // quickstart, which is what a run without --plane installs.
 func TestFindPlaneAsset_AutoPrefersTheQuickstart(t *testing.T) {
-	data := releaseWithPacks(t, "2.0.0", gatewayStem, "thunderid")
+	data := releaseWithPacks(t, "2.0.0", gatewayStem, "choreo-iam")
 
 	found, name, err := (&Client{}).findPlaneAsset(data, "2.0.0")
 	require.NoError(t, err)
-	assert.Equal(t, assetName(t, "thunderid", "2.0.0"), name)
+	assert.Equal(t, assetName(t, "choreo-iam", "2.0.0"), name)
 	assert.Equal(t, "https://example.com/"+name, found.DownloadURL)
 }
 
 func TestFindPlaneAsset_DataPlaneOfA2xReleaseIsTheGateway(t *testing.T) {
-	data := releaseWithPacks(t, "2.0.0", gatewayStem, "thunderid")
+	data := releaseWithPacks(t, "2.0.0", gatewayStem, "choreo-iam")
 
 	_, name, err := (&Client{Plane: plane.Data}).findPlaneAsset(data, "2.0.0")
 	require.NoError(t, err)
@@ -437,19 +437,19 @@ func TestFindPlaneAsset_DataPlaneOfA2xReleaseIsTheGateway(t *testing.T) {
 // A 1.x release ships only the Data Plane, under the product's name, so the same name that is the
 // quickstart in 2.x is the Data Plane here.
 func TestFindPlaneAsset_A1xReleaseIsTheDataPlane(t *testing.T) {
-	data := releaseWithPacks(t, "1.1.0", "thunderid")
+	data := releaseWithPacks(t, "1.1.0", "choreo-iam")
 
 	for _, c := range []*Client{{}, {Plane: plane.Data}} {
 		_, name, err := c.findPlaneAsset(data, "1.1.0")
 		require.NoError(t, err)
-		assert.Equal(t, assetName(t, "thunderid", "1.1.0"), name)
+		assert.Equal(t, assetName(t, "choreo-iam", "1.1.0"), name)
 	}
 }
 
 // Asking for a plane the release does not ship names the ones it does, rather than installing
 // another plane under the name of the one asked for.
 func TestFindPlaneAsset_MissingPlaneListsTheAvailableOnes(t *testing.T) {
-	data := releaseWithPacks(t, "1.1.0", "thunderid")
+	data := releaseWithPacks(t, "1.1.0", "choreo-iam")
 
 	_, _, err := (&Client{Plane: plane.Quickstart}).findPlaneAsset(data, "1.1.0")
 	require.Error(t, err)
@@ -458,7 +458,7 @@ func TestFindPlaneAsset_MissingPlaneListsTheAvailableOnes(t *testing.T) {
 }
 
 func TestFindPlaneAsset_MissingReleaseNamesTheVersions(t *testing.T) {
-	data := releaseWithPacks(t, "1.1.0", "thunderid")
+	data := releaseWithPacks(t, "1.1.0", "choreo-iam")
 
 	_, _, err := (&Client{ManifestURL: "https://example.com/releases.json"}).findPlaneAsset(data, "9.9.9")
 	require.Error(t, err)
@@ -483,7 +483,7 @@ func TestAvailableVersions_PrereleasesOnlyOnTheNextChannel(t *testing.T) {
 // A release read from a GitHub release page offers its own assets, and the plane is picked from
 // them like from any manifest.
 func TestGitHubRelease_ResolvesThePlaneFromTheRelease(t *testing.T) {
-	quickstart := assetName(t, "thunderid", "2.0.0-m1")
+	quickstart := assetName(t, "choreo-iam", "2.0.0-m1")
 	dataPlane := assetName(t, gatewayStem, "2.0.0-m1")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`{"tag_name":"v2.0.0-m1","assets":[` +

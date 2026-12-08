@@ -41,13 +41,13 @@ import (
 )
 
 // LogDir returns the directory where ThunderID background logs are written
-// (e.g. ./thunderid/v0.41.0/logs/).
+// (e.g. ./choreo-iam/v0.41.0/logs/).
 func LogDir(installPath string) string {
 	return filepath.Join(installPath, "logs")
 }
 
 // LogFile returns the dated log file path for the current day
-// (e.g. ./thunderid/v0.41.0/logs/thunderid-2026-06-05.log).
+// (e.g. ./choreo-iam/v0.41.0/logs/choreo-iam-2026-06-05.log).
 func LogFile(installPath string) string {
 	return filepath.Join(LogDir(installPath), product.Slug+"-"+time.Now().Format("2006-01-02")+".log")
 }

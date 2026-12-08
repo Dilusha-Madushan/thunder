@@ -71,9 +71,9 @@ func TestLatestLogFile_PrefersTheNewestLog(t *testing.T) {
 	logs := setup.LogDir(installPath)
 	require.NoError(t, os.MkdirAll(logs, 0o755))
 
-	yesterday := filepath.Join(logs, "thunderid-2026-08-12.log")
+	yesterday := filepath.Join(logs, "choreo-iam-2026-08-12.log")
 	require.NoError(t, os.WriteFile(yesterday, []byte("address already in use\n"), 0o644))
-	stale := filepath.Join(logs, "thunderid-2026-08-11.log")
+	stale := filepath.Join(logs, "choreo-iam-2026-08-11.log")
 	require.NoError(t, os.WriteFile(stale, []byte("old\n"), 0o644))
 	old := time.Now().Add(-48 * time.Hour)
 	require.NoError(t, os.Chtimes(stale, old, old))
