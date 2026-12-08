@@ -1,7 +1,7 @@
 # SSO Session Management Specification
 
 - **Status:** Draft
-- **Version:** 0.14
+- **Version:** 0.18
 - **Related documents:** [Feature issue #3400: Self-service and admin session management](https://github.com/thunder-id/thunderid/issues/3400), [Design discussion #4130: Session visibility](https://github.com/thunder-id/thunderid/discussions/4130), [Revised design: session visibility and revocation](https://github.com/thunder-id/thunderid/discussions/4130#discussioncomment-18580774), [Client IP design](https://github.com/thunder-id/thunderid/discussions/4130#discussioncomment-18771408), [Design discussion #6322: Session tracking, token lifecycle and session management](https://github.com/thunder-id/thunderid/discussions/6322), [OIDC back-channel logout specification](../back-channel-logout/spec.md)
 
 ## Summary
@@ -13,7 +13,7 @@ This specification adds session management on top of the existing SSO session:
 - Each session records the device and network it was used from: the User-Agent that created it, the IP it was created from, and the IP it was last used from.
 - Administrators list the live sessions of a user, of an agent or of an application, and revoke one session or all of a user's or an agent's sessions. An agent's own sessions are those it signed in to as itself.
 - A signed-in user lists their own live sessions, sees which one they are using, and revokes one, all, or all but the current one.
-- The Console shows a Sessions tab on a user and on an application.
+- The Console shows a Sessions tab on a user and an agent.
 
 Three decisions govern the rest:
 
@@ -26,7 +26,9 @@ Out of scope:
 - Approximate location from the IP, which needs a GeoIP dependency. It can be added later as a new key in `PROPERTIES`.
 - Revoking an application's earlier grants in a session, and tracking access token use, which belong to the session and token policy in #3403.
 - The SDK components that call the self-service API. They follow the [SDK development specification](../sdk-development/spec.md).
-- Console screens for an agent's sessions, and self-service for an agent's owner under `/users/me/agents/{id}/sessions`. They are specified in a later version, as the session tracking specification (#6931) sets out. Until then an agent's sessions are listed and revoked through the administrator API.
+- Self-service for an agent's owner under `/users/me/agents/{id}/sessions`, which a later version specifies, as the session tracking specification (#6931) sets out. Until then only an administrator lists and revokes an agent's sessions.
+- A Console view of the sessions an agent joined for users. They are listed through the administrator API, by `appId`.
+- A Console view of an application's sessions. The panel's list of session cards suits one user's or agent's sessions, not an application with many users, so they are listed through the administrator API, by `appId`.
 
 ## Architecture
 
@@ -39,7 +41,7 @@ Out of scope:
 | Session store | Persists the metadata in `SESSION.PROPERTIES`, and pages and counts live sessions by subject or by application |
 | Session management API | Part of the session package (`backend/internal/flow/session`): the handler and routes, and the session service's listing and revocation methods, which validate the request, scope it to an organization unit, mark the current session, and resolve names. `Initialize` registers the routes. The application service and the actor provider are injected afterwards with `SetApplicationProvider` and `SetActorProvider`, since the application package depends on the session package and the actor provider is built later |
 | Security middleware | Requires `org:session:view` or `org:session:delete` on the administrator routes, and only a signed-in user on the `/users/me/sessions` routes |
-| `configure-sessions` package | The Sessions panel the Console and the Admin Console show on the user and application edit pages |
+| `configure-sessions` package | The Sessions panel the Console and the Admin Console show on the user and agent edit pages |
 | Access log | Adds the resolved client IP as the last field of each line |
 
 Ownership boundary: the session area owns sessions, their metadata, and termination. The session management handler owns only the HTTP surface, and reaches sessions only through the session service's listing methods. Token revocation and back-channel logout are reached through seams the session service already has, so the management API depends on the OAuth layer only for the name of the `tfid` claim it reads from the access token.
@@ -140,10 +142,11 @@ A participant that joins after the session was read is among the rows the delete
 | `notification` | `requested`, `not_supported`, `failed` | A sign-out request was queued for the application, it takes none, or the application no longer exists or the request couldn't be queued |
 | `channel` | `backchannel_logout` | The mechanism the application is asked through, given with `requested` and with `failed`, also when the queue refused the request, and left out for `not_supported` |
 
-The back-channel logout listener reports `notification` while the termination is announced. It reads each application's client then, so an application with no back-channel logout URI, or with no OAuth client to register one, reports `not_supported`, and so does every application when back-channel logout is turned off and no listener is registered. `requested` means queued, not delivered: delivery doesn't wait for the response, and its outcome is published as an observability event. A revocation by ID that finds no such session, gone, expired or out of reach, answers `204`, as a `DELETE` of a missing resource does.
+The back-channel logout listener reports `notification` while the termination is announced. It reads each application's client then, so an application with no back-channel logout URI, or with no OAuth client to register one, reports `not_supported`, and so does every application when back-channel logout is turned off, since the listener that stands in for it records none. `requested` means queued, not delivered: delivery doesn't wait for the response, and its outcome is published as an observability event and audited as `session.participant.notify`. Revoking every session of a user hands its requests to the back-channel dispatcher's backlog instead of its queue, so none is dropped for a full queue and the revocation doesn't wait for room. Only a revocation of one session reports `failed` for a full queue. A revocation by ID that finds no such session, gone, expired or out of reach, answers `204`, as a `DELETE` of a missing resource does.
 
 - Revoking a session signs it out: the next sign-in to its applications asks for credentials again.
 - A direct session is revoked the same way. Sign-out never ends one, since it has no handle for the sign-out flow to send, so a revocation is the way to end it on purpose.
+- Every session a revocation ends is audited as `session.terminate`, one event for each participant with its `credentials`, under the caller as actor. The event names the session by its id, never its handle or device data.
 - Revoking every session of a user, by an administrator or by the user, ends only the sessions' grants. It does not revoke every token the user holds.
 - A self-service revocation of one session checks that the session belongs to the caller and that the caller's own listing shows it. Any other session is left as it is and the call answers `204`, as for a session that doesn't exist, so session ids can't be probed.
 - A revocation is idempotent: revoking a session that is already gone answers `204`.
@@ -212,31 +215,26 @@ Error codes, in the standard error envelope:
 
 ### UI
 
-The `configure-sessions` package provides a Sessions panel, shown as a tab on the user and application edit pages.
+The `configure-sessions` package provides a Sessions panel, shown as a tab on the user and agent edit pages.
 
 | Page | Shows | Actions |
 |---|---|---|
 | User edit page | The user's live sessions | Revoke a session, Revoke all |
-| Application edit page | The live sessions the application has joined, each naming its user | Revoke a session |
+| Agent edit page | The live sessions the agent signed in to as itself | Revoke a session, Revoke all |
 
 ![Sessions tab on the user edit page in the Console](assets/sessions-console-user-tab.png)
 
-![Sessions tab on the application edit page in the Console](assets/sessions-console-application-tab.png)
-
 ![Sessions tab on the user edit page in the Admin Console](assets/sessions-user-tab.png)
 
-- The edit pages show the tab only when the host app passes the panel, so it appears only where sessions exist. An agent's edit page has no Sessions tab yet. The Console of a standalone server shows it on both pages, and the Admin Console on the user page, since it has no application pages. The Control Plane console shows no Sessions tab.
-- The application page shows the tab whatever its grant types. An application users don't sign in to has no sessions, so its tab says there are none, and editing the grant types doesn't hide it before they are saved.
+- The edit pages show the tab only when the host app passes the panel, so it appears only where sessions exist. The Console of a standalone server and the Admin Console show it on the user and agent pages. An application's page shows none, and its sessions are listed through the API. The Control Plane console shows no Sessions tab.
 - Each session shows the browser, operating system and device described from its User-Agent, its last-active IP, when it was last active, and its applications and agents. The User-Agent the mobile SDKs send is recognized as a native app. A User-Agent that names no recognized browser, operating system or device, such as a command-line client's, is shown as it is.
 - A session's applications and agents are shown together under Participants, each by its logo. Its tooltip and accessible name give its name with `(application)` or `(agent)`, as its `type` says, so an agent with a logo is told apart from an application. One with no logo is shown by the application icon, or by the agent icon when its `type` is `agent`.
-- The creation IP is shown as well when it differs from the last-active IP. On an application's panel, a user whose name can't be resolved is shown by their user id.
+- The creation IP is shown as well when it differs from the last-active IP.
 - The list is re-read every 30 seconds, because use moves a session's last activity. It stops after a `403`, which a retry won't change.
-- Revoking is offered only to an administrator whose `session.delete` capability is true: **Revoke session** in each session's details, and **Revoke all** in the panel's header on the user page while the user has sessions. A revocation asks for confirmation first, and the list refreshes after it.
-- The confirmation says the session ends and its participants lose their access, naming the session's device, and its user on an application's panel. On the administrator's own user page, it also warns that the Console loses its access if the session it runs on is among those revoked.
-- Once revoked, the dialog reports the response. One line says for how many participants access was revoked, or that it was revoked for none, and a participant whose access wasn't revoked is marked so. Then each participant is listed once, an agent with `(agent)` after its name and by the agent icon when it has no logo, with how it was asked to sign the user out: **Sign-out request sent**, **Not supported** or **Sign-out request failed**. The last two carry a hint, shown on hover or keyboard focus. **Revoke all** groups the participants across the sessions, with how many sessions each was in. The dialog never says "signed out", since each participant decides how to act on a sign-out request. A session that had already ended is answered as nothing to revoke.
+- Revoking is offered only to an administrator whose `session.delete` capability is true: **Revoke session** in each session's details, and **Revoke all** in the panel's header on the user and agent pages while there are sessions. A revocation asks for confirmation first, and the list refreshes after it.
+- The confirmation says the session ends and its participants lose their access, naming the session's device. It says the user, or for an agent's sessions the agent, can sign in again. On the administrator's own user page, it also warns that the Console loses its access if the session it runs on is among those revoked.
+- Once revoked, the dialog reports the response. One line says for how many participants access was revoked, or that it was revoked for none, and a participant whose access wasn't revoked is marked so. Then each participant is listed once, an agent with `(agent)` after its name and by the agent icon when it has no logo, with how it was asked to sign the user or agent out: **Sign-out request sent**, **Not supported** or **Sign-out request failed**. The last two carry a hint, shown on hover or keyboard focus, that the participant may keep the user, or for an agent's sessions the agent, signed in until its own session ends. **Revoke all** groups the participants across the sessions, with how many sessions each was in. The dialog never says "signed out", since each participant decides how to act on a sign-out request. A session that had already ended is answered as nothing to revoke.
 - An administrator without `org:session:view` sees a message that they don't have permission to view the sessions, with no retry. A revocation refused for want of `org:session:delete` shows the same kind of message in the confirmation dialog.
-
-![Confirming the revocation of a session from an application's Sessions tab](assets/sessions-revoke-confirm.png)
 
 ![Confirming Revoke all on the administrator's own user page](assets/sessions-revoke-all-confirm-own.png)
 
@@ -394,14 +392,13 @@ The key is also exposed through the Helm chart as `configuration.server.trustedP
 
 ### R11. Manage sessions from the Console
 
-**Requirement:** As an administrator, I want to view and revoke sessions from a user's page and from an application's page, without calling the API myself.
+**Requirement:** As an administrator, I want to view and revoke sessions from a user's and an agent's page, without calling the API myself.
 
 **Acceptance criteria:**
 
 - **AC11.1:** Given a user with live sessions, when an administrator opens the user's Sessions tab, then each session shows its device, last-active IP, last-active time, and applications and agents, with actions to revoke it and to revoke all.
-- **AC11.4:** Given the Control Plane console, when an administrator opens a user or an application, then there is no Sessions tab.
-- **AC11.2:** Given an application users sign in to, when an administrator opens its Sessions tab, then each session names its user and can be revoked.
-- **AC11.3:** Given an application with no grant type that lets users sign in, when an administrator opens its Sessions tab, then it shows no sessions.
+- **AC11.4:** Given the Control Plane console, when an administrator opens a user, an agent or an application, then there is no Sessions tab.
+- **AC11.16:** Given the Console of a standalone server, when an administrator opens an application, then there is no Sessions tab.
 - **AC11.5:** Given a session a delegated agent with no logo has joined, when an administrator opens it on the user's Sessions tab, then the agent is shown with the agent icon under Participants, and its tooltip names it as an agent.
 - **AC11.6:** Given a session a delegated agent with a logo has joined, when an administrator opens it on the user's Sessions tab, then the agent is shown with its logo under Participants, and its tooltip names it as an agent.
 - **AC11.7:** Given an administrator whose token can't revoke sessions, when they open a Sessions tab, then it offers no revoke action.
@@ -410,6 +407,8 @@ The key is also exposed through the Helm chart as `configuration.server.trustedP
 - **AC11.10:** Given an administrator on their own user page, when they choose to revoke a session or all of them, then the confirmation warns that the Console loses its access if the session it runs on is revoked.
 - **AC11.11:** Given an administrator whose revocation the server refuses with `403`, when they confirm it, then the dialog says they don't have permission to revoke the sessions.
 - **AC11.12:** Given a session a delegated agent with no logo has joined, when an administrator revokes it, then the dialog lists the agent by the agent icon, with `(agent)` after its name.
+- **AC11.13:** Given an agent that signed in to an application as itself, when an administrator opens the agent's Sessions tab, then its sessions are listed with actions to revoke each and to revoke all, and confirming **Revoke all** says that every session of the agent ends and that the agent can sign in again.
+- **AC11.15:** Given an agent's session with an application that registered no back-channel logout endpoint, when an administrator revokes it, then the hint of **Not supported** says the application may keep the agent signed in.
 
 ## Known limitations
 
@@ -440,3 +439,6 @@ The key is also exposed through the Helm chart as `configuration.server.trustedP
 | 0.11 | 2026-12-03 | An agent's own sessions, those it signed in to as itself, are listed and revoked with `agentId` on `GET` and `DELETE /sessions`, confined as `userId` is. Each session carries `subjectType`, `user` or `agent`, read from the subject's entity, and `userId` and `agentId` each reach only their own kind of subject. `SSM-1004` now covers neither or both of `userId` and `agentId`. Console screens and owner self-service for an agent's sessions follow in a later version. |
 | 0.12 | 2026-12-03 | The Console offers revoking a session, and all of a user's sessions, only with the `session.delete` capability, warns an administrator revoking their own, and reports the response per participant, naming an agent as one: access revoked once, then sign-out request sent, not supported or sign-out request failed, with hints on hover or focus. |
 | 0.14 | 2026-12-03 | A session's `userId` and `userDisplayName` are now `subjectId` and `subjectDisplayName`, since its subject can be a user or an agent. The `userId` filter stays. |
+| 0.15 | 2026-12-03 | An agent's edit page has a Sessions tab in the Console and the Admin Console, listing the sessions it signed in to as itself, with Revoke session and Revoke all. On an application's panel, a session whose subject is an agent names the agent under Agent. Revoking an agent's sessions says the agent can sign in again, and the result's hints say an application may keep the agent signed in. The sessions an agent joined stay API-only. |
+| 0.16 | 2026-12-03 | Revoking every session of a user queues its sign-out requests without dropping one for a full queue. Each revoked session is audited, and each notification outcome too. |
+| 0.18 | 2026-12-07 | The Console shows no Sessions tab on an application's page, since the panel's list of session cards doesn't suit an application with many users. An application's sessions are listed through the API. AC11.2, AC11.3 and AC11.14 are out of scope, and AC11.16 checks the tab is absent. |

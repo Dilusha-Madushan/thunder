@@ -931,3 +931,4 @@ packages:
     interfaces:
       EventBusInterface:
       RegistryInterface:
+      Subscriber:

@@ -130,6 +130,7 @@ var catalog = map[string]providers.ExecutorMeta{
 		SupportedModes: []string{"generate", "verify"},
 		SupportedProperties: []providers.ExecutorSupportedProperties{
 			{Property: "inviteBaseURL"},
+			{Property: "exposeInviteLink"},
 		},
 	},
 	ExecutorNameMagicLink: {

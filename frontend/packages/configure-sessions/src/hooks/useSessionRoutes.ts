@@ -29,6 +29,9 @@ export interface SessionRoutePaths {
   users: {
     detail: (userId: string) => string;
   };
+  agents: {
+    detail: (agentId: string) => string;
+  };
 }
 
 /**
@@ -39,6 +42,9 @@ export interface SessionRoutePaths {
 export const defaultSessionRoutePaths: SessionRoutePaths = {
   users: {
     detail: (userId) => `/users/${userId}`,
+  },
+  agents: {
+    detail: (agentId) => `/agents/${agentId}`,
   },
 };
 
@@ -52,5 +58,6 @@ export default function useSessionRoutes(): SessionRoutePaths {
   const routes = useRoutes<Partial<SessionRoutePaths>>();
   return {
     users: routes.users ?? defaultSessionRoutePaths.users,
+    agents: routes.agents ?? defaultSessionRoutePaths.agents,
   };
 }

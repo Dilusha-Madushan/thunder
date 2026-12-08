@@ -14,38 +14,39 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {GroupMembers, type AdministrationMode} from '@thunderid/react';
-import {Button, Stack, Typography} from '@wso2/oxygen-ui';
+import {GroupDetails, type AdministrationMode} from '@thunderid/react';
+import {Button, Stack} from '@wso2/oxygen-ui';
 import {ChevronLeft} from '@wso2/oxygen-ui-icons-react';
 import type {JSX} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Link, useParams} from 'react-router';
-import useGetGroup from '../api/useGetGroup';
+import {Link, useNavigate, useParams} from 'react-router';
 import useManageGroupRoutes from '../hooks/useManageGroupRoutes';
 
 export interface GroupDetailsPageProps {
   /**
-   * How a member is removed. `flow`, the default, runs the administration flow the server configures for it, so
+   * How the group is deleted and a member removed. `flow`, the default, runs the administration flow the server configures for it, so
    * grants are revoked and sessions end first; with none configured, the API is called directly.
    */
   administrationMode?: AdministrationMode;
+  /**
+   * Whether admins may delete the group.
+   */
+  deletable?: boolean;
   /**
    * Whether admins may add and remove members.
    */
   editable?: boolean;
 }
 
-/**
- * Shows the group named by the `id` route parameter, with its members.
- */
 export default function GroupDetailsPage({
   administrationMode = 'flow',
+  deletable = false,
   editable = false,
 }: GroupDetailsPageProps): JSX.Element {
   const {t} = useTranslation();
+  const navigate = useNavigate();
   const routes = useManageGroupRoutes();
   const {id = ''} = useParams();
-  const {data: group} = useGetGroup(id);
 
   return (
     <Stack spacing={2}>
@@ -58,19 +59,15 @@ export default function GroupDetailsPage({
       >
         {t('manage:actions.back', 'Back')}
       </Button>
-      <Stack spacing={1}>
-        <Typography variant="h4" component="h1">
-          {group?.name ?? ''}
-        </Typography>
-        {group?.description && <Typography color="text.secondary">{group.description}</Typography>}
-        {/* Adding waits for the group, so the candidates are only ever listed from its organization unit. */}
-        <GroupMembers
-          groupId={id}
-          ouId={group?.ouId}
-          editable={editable && group !== undefined}
-          administrationMode={administrationMode}
-        />
-      </Stack>
+      <GroupDetails
+        groupId={id}
+        administrationMode={administrationMode}
+        deletable={deletable}
+        editable={editable}
+        onDeleted={() => {
+          void navigate(routes.list(), {replace: true});
+        }}
+      />
     </Stack>
   );
 }

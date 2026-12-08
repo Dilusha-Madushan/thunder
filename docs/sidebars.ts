@@ -1283,6 +1283,11 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'doc',
+          id: 'key-concepts/post-quantum-cryptography',
+          label: 'Post-Quantum Cryptography',
+        },
+        {
+          type: 'doc',
           id: 'key-concepts/resource-sharing',
           label: 'Resource Sharing',
         },
@@ -1387,6 +1392,11 @@ const sidebars: SidebarsConfig = {
           type: 'doc',
           id: 'deployment/production-guidelines',
           label: 'Production Guidelines',
+        },
+        {
+          type: 'doc',
+          id: 'deployment/post-quantum',
+          label: 'Adopt Post-Quantum Cryptography',
         },
         {
           type: 'doc',

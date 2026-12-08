@@ -98,6 +98,7 @@ export const UIMessages = {
   /** The Sessions tab on the details pages, and the dialog that revokes sessions and reports the result. */
   sessions: {
     tab: "Sessions",
+    agentDescription: "Where this agent is signed in as itself.",
     empty: "No active sessions",
     revokeSession: "Revoke session",
     revokeAll: "Revoke all",
@@ -108,6 +109,8 @@ export const UIMessages = {
       allTitle: "Revoke all sessions",
       revoke: "Revoke",
       revokeAll: "Revoke all",
+      agentAllMessage: "Every session of the agent ends, and the participants in them lose their access.",
+      agentDisclaimer: "This can't be undone, though the agent can sign in again.",
     },
     result: {
       sessionTitle: "Session revoked",
