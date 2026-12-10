@@ -725,43 +725,6 @@ jobs:
           head-sha: ${{ steps.codecov-target.outputs.head-sha || github.sha }}
           base-ref: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha || format('origin/{0}', github.base_ref) }}
 
-  build_samples:
-    name: 🛠️ Build Sample Apps
-    needs: [preflight]
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.preflight.outputs.enabled == 'true') || github.event_name == 'merge_group' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: 📥 Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: ⚙️ Set up Go Environment
-        uses: ./.github/actions/setup-go
-
-      - name: ⚙️ Set up Node.js and pnpm
-        uses: ./.github/actions/setup-pnpm
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: 📦 Package Sample Apps
-        run: |
-          make package_samples OS=$(go env GOOS) ARCH=$(go env GOARCH)
-
-      - name: 📦 Upload Built Sample App
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: sample-app-react-sdk
-          path: target/dist/sample-app-react-sdk-*.zip
-
-      # Kept separately from sample-app-react-sdk, which other workflows consume by name.
-      # The CLI installs this bundle for `try`, so cli-compatibility serves it with the product.
-      - name: 📦 Upload Wayfinder Sample
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: sample-app-wayfinder
-          path: target/dist/sample-app-wayfinder-*.zip
-          if-no-files-found: error
-
   # Fast gate for the CLI: everything that needs neither the network nor a running server.
   # Kept out of the `lint` job above because the CLI lints with its own golangci-lint, built
   # against the toolchain in tools/cli/go.mod: a published prebuilt binary is compiled with an
@@ -840,7 +803,7 @@ jobs:
 
   cli-compatibility:
     name: 🔗 CLI Against This Build
-    needs: [preflight, build, build_samples]
+    needs: [preflight, build]
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.preflight.outputs.enabled == 'true') || github.event_name == 'merge_group' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -862,18 +825,12 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      # Reusing what build-product and build-samples already produced, rather than building the
-      # distribution a second time.
+      # Reusing what build-product already produced, rather than building the distribution a
+      # second time.
       - name: 📥 Download the Built Distribution
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: product-distribution
-          path: target/dist
-
-      - name: 📥 Download the Wayfinder Sample
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: sample-app-wayfinder
           path: target/dist
 
       - name: 🔍 Show What Will Be Served
@@ -895,7 +852,7 @@ jobs:
         working-directory: tests/e2e-cli
         env:
           E2E_PRODUCT_DIST: ${{ github.workspace }}/target/dist
-        run: pnpm test
+        run: pnpm run test:no-sample
 
       - name: 📄 Upload Playwright Report on Failure
         if: failure()
@@ -905,7 +862,7 @@ jobs:
 
   test-integration:
     name: 🧪 Integration Tests (${{ matrix.database }})
-    needs: [build, build_samples]
+    needs: [build]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -1158,8 +1115,8 @@ jobs:
 
   test-e2e:
     name: 🎭 Playwright E2E Tests
-    needs: [build, build_samples]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build_samples.result == 'success' }}
+    needs: [build]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.60.0-noble
@@ -1175,9 +1132,8 @@ jobs:
     defaults:
       run:
         shell: bash
-    # Provisions and runs against two quickstart packs in sequence (core, then a fresh one for
-    # @wayfinder). Each pack is a Control Plane, the Data Plane it manages and auth-dp; the specs
-    # drive the Data Plane on port 8090.
+    # Provisions and runs against one quickstart pack: a Control Plane, the Data Plane it manages
+    # and auth-dp. The specs drive the Data Plane on port 8090.
     timeout-minutes: 40
     steps:
       - name: 🔧 Install Required OS Utilities
@@ -1204,12 +1160,6 @@ jobs:
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: quickstart-pack
-          path: target/dist/
-
-      - name: 📥 Download Built Sample App
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: sample-app-react-sdk
           path: target/dist/
 
       - name: 📂 Extract Quickstart Pack to E2E
@@ -1306,51 +1256,12 @@ jobs:
           
           echo "Server started successfully!"
       
-      - name: 📦 Import Vanilla Sample Resources
-        uses: ./.github/actions/import-declarative-config
-        with:
-          config-path: samples/apps/vanilla-sample/choreo-iam-config/basic/choreo-iam-config.yaml
-          api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
-          label: Vanilla Sample resources
-          variables-json: |
-            {
-              "SAMPLE_APP_FLOW_SECRET": "sample-app-flow-secret",
-              "SAMPLE_APP_GOOGLE_CLIENT_ID": "test-google-client-id",
-              "SAMPLE_APP_GOOGLE_CLIENT_SECRET": "test-google-client-secret",
-              "SAMPLE_APP_GOOGLE_REDIRECT_URI": "https://localhost:3000/",
-              "SAMPLE_APP_GOOGLE_SCOPES": "openid,email,profile",
-              "SAMPLE_APP_GITHUB_CLIENT_ID": "test-github-client-id",
-              "SAMPLE_APP_GITHUB_CLIENT_SECRET": "test-github-client-secret",
-              "SAMPLE_APP_GITHUB_REDIRECT_URI": "https://localhost:3000/",
-              "SAMPLE_APP_SMS_SENDER_ID": "test-sms-sender-id"
-            }
-
-      - name: 📦 Import React SDK Sample Resources
-        uses: ./.github/actions/import-declarative-config
-        with:
-          config-path: samples/apps/react-sdk-sample/choreo-iam-config/choreo-iam-config.yaml
-          api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
-          label: React SDK Sample resources
-          variables-json: |
-            {
-              "REACT_SDK_SAMPLE_CLIENT_ID": "REACT_SDK_SAMPLE",
-              "REACT_SDK_SAMPLE_REDIRECT_URIS": ["http://localhost:3000", "https://localhost:3000"],
-              "REACT_SDK_SAMPLE_POST_LOGOUT_REDIRECT_URIS": ["http://localhost:3000", "https://localhost:3000"]
-            }
-
       - name: 📦 Import E2E Admin App
         uses: ./.github/actions/import-declarative-config
         with:
           config-path: tests/e2e/thunderid-config.yaml
           api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
           label: E2E admin app
-
-      - name: 📦 Import E2E Sample-App Infrastructure
-        uses: ./.github/actions/import-declarative-config
-        with:
-          config-path: tests/e2e/thunderid-config-sample-apps.yaml
-          api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
-          label: E2E sample-app infrastructure
 
       - name: 🔄 Restart the Server with Security Enabled
         run: |
@@ -1400,76 +1311,6 @@ jobs:
           
           echo "Server restarted successfully with security enabled!"
       
-      - name: 📱 Extract and Start Sample App
-        run: |
-          echo "Extracting Sample App..."
-          mkdir -p tests/e2e/sample-app
-          
-          # Find the sample app zip file (platform-specific)
-          SAMPLE_APP_ZIP=$(find target/dist -name "sample-app-react-sdk-*.zip" | head -n 1)
-          
-          if [ -z "$SAMPLE_APP_ZIP" ]; then
-            echo "⚠️  Warning: Sample app zip not found in target/dist"
-            echo "Available files:"
-            ls -la target/dist/
-            exit 1
-          fi
-          
-          echo "Found sample app: $SAMPLE_APP_ZIP"
-          unzip -q "$SAMPLE_APP_ZIP" -d tests/e2e/sample-app
-          
-          cd tests/e2e/sample-app
-          
-          # Find the extracted folder and move its contents
-          EXTRACTED_DIR=$(find . -maxdepth 1 -type d -name "sample-app-*" | head -n 1)
-          if [ -n "$EXTRACTED_DIR" ]; then
-            mv "$EXTRACTED_DIR"/* .
-            rmdir "$EXTRACTED_DIR"
-          fi
-          
-          echo "Installing dependencies..."
-          npm install
-
-          echo "Generating SSL certificates..."
-          openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-              -keyout server.key \
-              -out server.cert \
-              -subj "/O=ThunderID/OU=${{ env.PRODUCT_NAME }}/CN=localhost" \
-              > /dev/null 2>&1
-
-          # Serve a production build, not the dev server. Since Vite 8.1 the dev server inlines each
-          # pre-bundled dependency's sourcemap (about 22 MB per page load), and over that congested
-          # HTTP/2 connection Node's RST_STREAM(NO_ERROR) can overtake a response's END_STREAM.
-          # Firefox treats that as NS_ERROR_NET_PARTIAL_TRANSFER and the app never mounts.
-          # public/runtime.json is still fetched at runtime, so the build needs no configuration.
-          echo "Building Sample App..."
-          npx vite build
-
-          echo "Starting Sample App..."
-          # See "Start the Server" step for why setsid is needed inside container jobs.
-          SAMPLE_PID=$(setsid bash -c 'npx vite preview --port 3000 --strictPort > "$GITHUB_WORKSPACE/sample-app.log" 2>&1 < /dev/null & echo $!' | tail -1)
-          echo "SAMPLE_APP_PID=$SAMPLE_PID" >> $GITHUB_ENV
-          disown $SAMPLE_PID 2>/dev/null || true
-          
-          # Wait for sample app to be ready
-          echo "Waiting for sample app to be ready on https://localhost:3000..."
-          for i in {1..60}; do
-            if curl -s -k https://localhost:3000 > /dev/null 2>&1; then
-              echo "Sample App is UP!"
-              break
-            fi
-            echo "Still waiting ($i/60)..."
-            sleep 2
-          done
-          
-          # Verify sample app is running
-          if ! curl -s -k https://localhost:3000 > /dev/null 2>&1; then
-            echo "Sample app failed to start within 2 minutes"
-            exit 1
-          fi
-          
-          echo "Sample App started successfully!"
-
       # Scoped to the E2E package: it has no workspace dependencies, so installing
       # the whole monorepo here only added time and dragged in native builds from
       # unrelated sample apps.
@@ -1480,18 +1321,16 @@ jobs:
       # three browsers, so nothing reaches main without the full matrix. On a pull
       # request that is a third of the runs.
 
-      # The Wayfinder specs (tagged @wayfinder) import a config bundle that replaces the
-      # server-wide CORS allowlist and default resource server (full-replace import semantics),
-      # so they must not share a server with anything that depends on either setting; run them
-      # separately, below, against their own freshly provisioned server.
+      # Only the Console specs run here. The sample app and Wayfinder specs need sample apps
+      # that this repository does not build.
       - name: 🎭 Run Playwright E2E Tests (core)
         run: |
           if [ -n "$PLAYWRIGHT_PROJECT_FILTER" ]; then
             echo "Running Playwright projects matching '$PLAYWRIGHT_PROJECT_FILTER'"
-            pnpm test --project="$PLAYWRIGHT_PROJECT_FILTER" --grep-invert @wayfinder --pass-with-no-tests
+            pnpm test --project="$PLAYWRIGHT_PROJECT_FILTER" --pass-with-no-tests tests/accessibility/ tests/agents/ tests/authentication/ tests/sessions/ tests/user-management/
           else
             echo "Running every Playwright project"
-            pnpm test --grep-invert @wayfinder --pass-with-no-tests
+            pnpm test --pass-with-no-tests tests/accessibility/ tests/agents/ tests/authentication/ tests/sessions/ tests/user-management/
           fi
         working-directory: tests/e2e
         env:
@@ -1510,7 +1349,6 @@ jobs:
           PLAYWRIGHT_WORKERS: ${{ vars.PLAYWRIGHT_WORKERS || env.DEFAULT_PLAYWRIGHT_WORKERS }}
           DEBUG_AUTH: ${{ vars.PLAYWRIGHT_DEBUG_AUTH || env.DEFAULT_DEBUG_AUTH }}
           # MFA Test Configuration
-          SAMPLE_APP_URL: ${{ env.DEFAULT_SAMPLE_APP_URL }}
           SERVER_URL: ${{ env.DEFAULT_SERVER_URL }}
           AUTO_SETUP_MFA: ${{ vars.AUTO_SETUP_MFA || env.DEFAULT_AUTO_SETUP_MFA }}
           MOCK_SMS_SERVER_PORT: ${{ vars.MOCK_SMS_SERVER_PORT || env.DEFAULT_MOCK_SMS_SERVER_PORT }}
@@ -1519,8 +1357,6 @@ jobs:
           # deployment.yaml as identity_provider.
           MOCK_GOOGLE_BASE_URL: ${{ env.DEFAULT_MOCK_GOOGLE_BASE_URL }}
           MOCK_GITHUB_BASE_URL: ${{ env.DEFAULT_MOCK_GITHUB_BASE_URL }}
-          SAMPLE_APP_USERNAME: ${{ secrets.SAMPLE_APP_USERNAME || vars.SAMPLE_APP_USERNAME || env.DEFAULT_SAMPLE_APP_USERNAME }}
-          SAMPLE_APP_PASSWORD: ${{ secrets.SAMPLE_APP_PASSWORD || env.DEFAULT_SAMPLE_APP_PASSWORD }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
@@ -1541,183 +1377,6 @@ jobs:
           done
           sleep 3
           rm -rf tests/e2e/server
-
-      # A fresh pack for the Wayfinder specs: same zip, re-extracted so the CORS allowlist and
-      # default resource server the previous phase set are gone, and importing only the E2E admin
-      # app and the Wayfinder bundle so there is no `Customer` user type for the bundle's own
-      # `Customer` user type to collide with. Runs regardless of the core phase's result - a
-      # different server, so the core phase's failure tells us nothing about this one (mirrors
-      # run-e2e.sh's run_phase, which does the same for the same reason).
-      - name: 📂 Extract Fresh Quickstart Pack for Wayfinder Tests
-        if: ${{ !cancelled() }}
-        run: |
-          mkdir -p tests/e2e/server
-          unzip target/dist/$PRODUCT_NAME_LOWER-[0-9]*.zip -d tests/e2e/server
-          cd tests/e2e/server
-          EXTRACTED_DIR=$(find . -maxdepth 1 -type d -name "$PRODUCT_NAME_LOWER-[0-9]*" | head -n 1)
-          if [ -n "$EXTRACTED_DIR" ]; then
-            mv "$EXTRACTED_DIR"/* .
-            rmdir "$EXTRACTED_DIR"
-          fi
-          chmod +x setup.sh start.sh
-
-      - name: 🚀 Start the Server (Wayfinder)
-        if: ${{ !cancelled() }}
-        run: |
-          cd tests/e2e/server
-          SERVICE_DESK_USERNAME="$ADMIN_USERNAME" SERVICE_DESK_PASSWORD="$ADMIN_PASSWORD" ./setup.sh
-          setsid ./start.sh > "$GITHUB_WORKSPACE/server-wayfinder.log" 2>&1 < /dev/null &
-          SERVER_PID=$!
-          echo "SERVER_PID=$SERVER_PID" >> $GITHUB_ENV
-          disown $SERVER_PID 2>/dev/null || true
-          echo "Waiting for server to be ready on https://localhost:8090..."
-          for i in {1..60}; do
-            if curl -s -k https://localhost:8090/health/liveness > /dev/null; then
-              echo "Server is UP!"
-              break
-            fi
-            echo "Still waiting ($i/60)..."
-            sleep 2
-          done
-          if ! curl -s -k https://localhost:8090/health/liveness > /dev/null; then
-            echo "Server failed to start within 2 minutes"
-            exit 1
-          fi
-          echo "Server started successfully!"
-
-      - name: 📦 Import E2E Admin App (Wayfinder)
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/import-declarative-config
-        with:
-          config-path: tests/e2e/thunderid-config.yaml
-          api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
-          label: E2E admin app
-
-      # The bundle's Sky Pass definition trusts the server's own credential signing certificate,
-      # which each server generates, so it is read here on one line with \n escapes.
-      - name: 🔑 Read the Sky Pass Issuer Certificate
-        if: ${{ !cancelled() }}
-        run: |
-          echo "SKYPASS_ISSUER_CERTIFICATE=$(awk '{printf "%s\\n", $0}' tests/e2e/server/dp/config/certs/ecdsa-signing.cert)" >> $GITHUB_ENV
-
-      - name: 📦 Import Wayfinder Bundle
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/import-declarative-config
-        with:
-          config-path: samples/apps/wayfinder-sample/choreo-iam-config/redirect/choreo-iam-config.yaml
-          api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
-          label: Wayfinder bundle
-          variables-json: |
-            {
-              "WAYFINDER_CLIENT_ID": "WAYFINDER",
-              "AGENT_OWNER_ID": "01900000-0000-7000-8000-0000000000f3",
-              "AGENT_CLIENT_ID": "WAYFINDER-CONCIERGE",
-              "AGENT_CLIENT_SECRET": "wayfinder-agent-secret",
-              "UPGRADE_AGENT_CLIENT_ID": "WAYFINDER-UPGRADE-AGENT",
-              "UPGRADE_AGENT_CLIENT_SECRET": "wayfinder-upgrade-agent-secret",
-              "JOHN_DOE_PASSWORD": "john.doe",
-              "JANE_SMITH_PASSWORD": "jane.smith",
-              "ALEX_CARTER_PASSWORD": "alex.carter",
-              "SMS_SENDER_ID": "sender-id-value",
-              "CIBA_LOGIN_HINT_ATTRIBUTE": "email",
-              "SKYPASS_ISSUER_CERTIFICATE": ${{ toJSON(env.SKYPASS_ISSUER_CERTIFICATE) }}
-            }
-
-      - name: 🚀 Start Wayfinder Sample App
-        if: ${{ !cancelled() }}
-        run: |
-          cd samples/apps/wayfinder-sample/frontend
-          cp .env.example .env
-          npm install
-          setsid npm run dev > "$GITHUB_WORKSPACE/wayfinder-app.log" 2>&1 < /dev/null &
-          disown $! 2>/dev/null || true
-          echo "Waiting for Wayfinder sample app on http://localhost:5173..."
-          for i in {1..60}; do
-            if curl -s http://localhost:5173 > /dev/null; then
-              echo "Wayfinder sample app is up!"
-              break
-            fi
-            sleep 2
-          done
-          if ! curl -s http://localhost:5173 > /dev/null; then
-            echo "❌ Wayfinder sample app failed to start within 2 minutes"
-            echo "--- wayfinder-app.log ---"
-            cat "$GITHUB_WORKSPACE/wayfinder-app.log" || true
-            exit 1
-          fi
-
-      - name: 🗂️ Cache Wayfinder Mock SMTP Server Dependencies
-        if: ${{ !cancelled() }}
-        id: cache-wayfinder-smtp
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: samples/apps/wayfinder-sample/smtp-server/node_modules
-          key: wayfinder-smtp-server-${{ runner.os }}-${{ hashFiles('samples/apps/wayfinder-sample/smtp-server/package.json') }}
-
-      - name: 🚀 Start Wayfinder Mock SMTP Server
-        if: ${{ !cancelled() }}
-        run: |
-          cd samples/apps/wayfinder-sample/smtp-server
-          if [ "${{ steps.cache-wayfinder-smtp.outputs.cache-hit }}" != "true" ]; then
-            npm install
-          fi
-          npm run build
-          setsid node src/index.js > "$GITHUB_WORKSPACE/wayfinder-smtp-server.log" 2>&1 < /dev/null &
-          disown $! 2>/dev/null || true
-          # Defaults (127.0.0.1:2525 SMTP, 127.0.0.1:8788 inbox) match the server distribution's
-          # deployment.yaml email.smtp settings exactly, so no .env or config changes are needed.
-          echo "Waiting for Wayfinder mock SMTP inbox on http://localhost:8788..."
-          for i in {1..60}; do
-            if curl -s http://localhost:8788/health > /dev/null; then
-              echo "Wayfinder mock SMTP inbox is up!"
-              break
-            fi
-            sleep 2
-          done
-          if ! curl -s http://localhost:8788/health > /dev/null; then
-            echo "❌ Wayfinder mock SMTP inbox failed to start within 2 minutes"
-            echo "--- wayfinder-smtp-server.log ---"
-            cat "$GITHUB_WORKSPACE/wayfinder-smtp-server.log" || true
-            exit 1
-          fi
-
-      - name: 🎭 Run Playwright E2E Tests (Wayfinder)
-        if: ${{ !cancelled() }}
-        run: |
-          if [ -n "$PLAYWRIGHT_PROJECT_FILTER" ]; then
-            echo "Running Playwright projects matching '$PLAYWRIGHT_PROJECT_FILTER'"
-            pnpm test --project $PLAYWRIGHT_PROJECT_FILTER --output=test-results-wayfinder --grep @wayfinder --pass-with-no-tests
-          else
-            echo "Running every Playwright project"
-            pnpm test --output=test-results-wayfinder --grep @wayfinder --pass-with-no-tests
-          fi
-        working-directory: tests/e2e
-        env:
-          # wayfinder-bundle.spec.ts and tests/wayfinder/** run through their own dedicated
-          # projects (see playwright.config.ts), not the plain chromium/firefox/webkit ones, so PRs
-          # name the Wayfinder projects explicitly (chromium's tryout project plus the two
-          # browser-agnostic ones) instead of a 'chromium' or '*wayfinder-*' filter - the former
-          # would match none of them, the latter would also pull in firefox/webkit tryout runs.
-          PLAYWRIGHT_PROJECT_FILTER: ${{ github.event_name == 'pull_request' && 'wayfinder-setup chromium-wayfinder-tryout wayfinder-mock-email' || '' }}
-          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-wayfinder
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results-wayfinder/test-results.json
-          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results-wayfinder/junit.xml
-          BASE_URL: ${{ secrets.PLAYWRIGHT_BASE_URL || vars.PLAYWRIGHT_BASE_URL || env.DEFAULT_BASE_URL }}
-          ADMIN_USERNAME: ${{ env.ADMIN_USERNAME }}
-          ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
-          WAYFINDER_APP_URL: http://localhost:5173
-          MANAGEMENT_API_KEY: ${{ env.QUICKSTART_GATEWAY_KEY }}
-          PLAYWRIGHT_WORKERS: ${{ vars.PLAYWRIGHT_WORKERS || env.DEFAULT_PLAYWRIGHT_WORKERS }}
-          DEBUG_AUTH: ${{ vars.PLAYWRIGHT_DEBUG_AUTH || env.DEFAULT_DEBUG_AUTH }}
-          SERVER_URL: ${{ env.DEFAULT_SERVER_URL }}
-
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: ${{ !cancelled() }}
-        with:
-          name: playwright-report-wayfinder
-          path: tests/e2e/playwright-report-wayfinder/
-          retention-days: 30
-
 
   build-docs:
     name: 📚 Build Documentation
