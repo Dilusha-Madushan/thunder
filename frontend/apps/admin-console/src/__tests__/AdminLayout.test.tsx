@@ -40,7 +40,7 @@ vi.mock('@thunderid/contexts', async (importOriginal) => ({
     isLoading: false,
   }),
   useConfig: () => ({
-    config: {brand: {product_name: 'Choreo Identity & Access Management'}},
+    config: {brand: {product_name: 'Choreo Identity & Access Manager'}},
     getClientUrl: () => 'https://admin.example/console',
     getTrustedIssuerClientId: () => 'console-client',
     isTrustedIssuerGenericOidc: () => mockIsTrustedIssuerGenericOidc,

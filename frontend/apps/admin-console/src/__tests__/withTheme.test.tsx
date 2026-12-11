@@ -31,7 +31,7 @@ vi.mock('@thunderid/react', async (importOriginal) => ({
 
 vi.mock('@thunderid/contexts', () => ({
   useConfig: () => ({
-    config: {brand: {product_name: 'Choreo Identity & Access Management'}},
+    config: {brand: {product_name: 'Choreo Identity & Access Manager'}},
     getClientUuid: () => undefined,
     getServerUrl: () => 'https://localhost:8090',
   }),

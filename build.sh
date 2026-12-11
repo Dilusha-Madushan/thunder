@@ -68,7 +68,7 @@ PRODUCT_VERSION=${VERSION}
 if [[ $PRODUCT_VERSION == v* ]]; then
   PRODUCT_VERSION="${PRODUCT_VERSION#v}"
 fi
-PRODUCT_NAME="Choreo Identity & Access Management"
+PRODUCT_NAME="Choreo Identity & Access Manager"
 PRODUCT_NAME_LOWERCASE="$(echo "$PRODUCT_NAME" | tr '[:upper:]' '[:lower:]')"
 # The name of the server binary and of the packs built around it.
 BINARY_NAME="choreo-iam"
@@ -1476,7 +1476,7 @@ function ensure_certificates() {
                 openssl req -new -x509 -nodes -days 3650 \
                     -key "$local_key_file" \
                     -out "$local_cert_file" \
-                    -subj "/O=ThunderID/OU=${PRODUCT_NAME}/CN=localhost" \
+                    -subj "/O=Choreo Labs/OU=${PRODUCT_NAME}/CN=localhost" \
                     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
                     2>&1 >/dev/null
             )
@@ -1485,7 +1485,7 @@ function ensure_certificates() {
                 openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
                     -keyout "$local_key_file" \
                     -out "$local_cert_file" \
-                    -subj "/O=ThunderID/OU=${PRODUCT_NAME}/CN=localhost" \
+                    -subj "/O=Choreo Labs/OU=${PRODUCT_NAME}/CN=localhost" \
                     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
                     2>&1 >/dev/null
             )
