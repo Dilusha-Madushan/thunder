@@ -22,7 +22,7 @@ on:
         type: string
         default: ''
       commit_version_bump:
-        description: 'Commit the given version to version.txt, Helm chart and sample apps on the release branch'
+        description: 'Commit the given version to version.txt and the Helm chart on the release branch'
         required: false
         type: boolean
         default: false
@@ -257,11 +257,8 @@ jobs:
           }
 
           check .github/actions/setup-go
-          check .github/actions/setup-node
           check .github/actions/build-multiplatform
           check .github/actions/run-integration-tests database-type
-          check .github/actions/setup-samples-environment download-certificates
-          check .github/actions/update-sample-versions version
           check .github/actions/release-notification webhook product-name release-name release-tag release-url
 
           if [ "$status" -ne 0 ]; then
@@ -650,47 +647,6 @@ jobs:
           Write-Host "✅ Cleanup complete"
         shell: pwsh
 
-  package-samples:
-    name: 📦 Package Samples
-    needs: [resolve, build]
-    runs-on: ubuntu-latest
-    steps:
-      - name: 📥 Checkout the Release Commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          ref: ${{ needs.resolve.outputs.sha }}
-          persist-credentials: false
-
-      - name: 🔒 Assert the Release Commit
-        run: |
-          EXPECTED='${{ needs.resolve.outputs.sha }}'
-          ACTUAL="$(git rev-parse HEAD)"
-          if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "::error::Workspace is at $ACTUAL but the release commit is $EXPECTED"
-            exit 1
-          fi
-
-      - name: ⚙️ Setup Samples Environment
-        uses: ./.github/actions/setup-samples-environment
-        with:
-          download-certificates: 'false'
-
-      - name: 📝 Update Sample Apps Version
-        uses: ./.github/actions/update-sample-versions
-        with:
-          version: ${{ needs.resolve.outputs.version }}
-
-      - name: 📦 Build and Package Samples
-        run: ./scripts/package-samples.sh
-
-      - name: 📦 Upload Sample Artifacts
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ${{ env.PRODUCT_NAME_LOWER }}-samples
-          path: target/dist/*.zip
-          if-no-files-found: error
-
   test-cli:
     name: 🎭 Verify the CLI Installs This Release
     needs: [resolve, build]
@@ -753,9 +709,8 @@ jobs:
       # real CLI against the artifacts this run just built, through the same --product-version
       # knob an operator uses for a mirror.
       #
-      # The sample project is excluded: it needs a browser and the sample bundle packaged
-      # alongside the product. What matters here is that the release installs, sets up, starts
-      # and answers.
+      # The sample project is excluded: it needs a browser and a sample app alongside the
+      # product. What matters here is that the release installs, sets up, starts and answers.
       - name: 📦 Install CLI E2E Dependencies
         working-directory: tests/e2e-cli
         run: pnpm install --frozen-lockfile
@@ -779,13 +734,12 @@ jobs:
 
   docker-images:
     name: 🐳 Publish Container Images
-    needs: [resolve, build, test-integration, test-windows, test-cli, package-samples]
+    needs: [resolve, build, test-integration, test-windows, test-cli]
     if: ${{ !cancelled()
       && needs.resolve.result == 'success'
       && needs.build.result == 'success'
       && needs.test-integration.result == 'success'
       && needs.test-windows.result == 'success'
-      && needs.package-samples.result == 'success'
       && (needs.test-cli.result == 'success' || needs.test-cli.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
@@ -907,13 +861,12 @@ jobs:
 
   release:
     name: 🚀 Release
-    needs: [resolve, build, test-integration, test-windows, test-cli, package-samples, docker-images]
+    needs: [resolve, build, test-integration, test-windows, test-cli, docker-images]
     if: ${{ !cancelled()
       && needs.resolve.result == 'success'
       && needs.build.result == 'success'
       && needs.test-integration.result == 'success'
       && needs.test-windows.result == 'success'
-      && needs.package-samples.result == 'success'
       && needs.docker-images.result == 'success'
       && (needs.test-cli.result == 'success' || needs.test-cli.result == 'skipped') }}
     runs-on: ubuntu-latest
@@ -950,14 +903,7 @@ jobs:
           sed -i -E "s/^version: .*/version: ${SEMVER_VERSION}/" install/helm/Chart.yaml
           sed -i -E "s/^appVersion: .*/appVersion: \"${SEMVER_VERSION}\"/" install/helm/Chart.yaml
 
-          echo "📝 Updating sample app package versions to $SEMVER_VERSION"
-          for sample in react-api-based-sample react-sdk-sample vanilla-sample wayfinder-sample; do
-            cd "$GITHUB_WORKSPACE/samples/apps/$sample"
-            npm version "$SEMVER_VERSION" --no-git-tag-version --allow-same-version
-          done
-
-          cd "$GITHUB_WORKSPACE"
-          echo "✅ Updated Helm chart and sample app versions to $SEMVER_VERSION"
+          echo "✅ Updated Helm chart version to $SEMVER_VERSION"
 
       - name: 📤 Commit and Push Version Bump
         if: ${{ needs.resolve.outputs.commit_version == 'true' }}
@@ -969,11 +915,7 @@ jobs:
 
           git add \
             version.txt \
-            install/helm/Chart.yaml \
-            samples/apps/react-api-based-sample/package.json \
-            samples/apps/react-sdk-sample/package.json \
-            samples/apps/vanilla-sample/package.json \
-            samples/apps/wayfinder-sample/package.json
+            install/helm/Chart.yaml
 
           if git diff --cached --quiet; then
             echo "✅ No changes to commit (files already at $VERSION)"
@@ -1003,21 +945,12 @@ jobs:
           name: product-distribution
           path: ./backend-artifacts
 
-      - name: 📥 Download Sample Artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ env.PRODUCT_NAME_LOWER }}-samples
-          path: ./sample-artifacts
-
       - name: 📦 Combine All Distribution Artifacts
         run: |
           mkdir -p target/dist
 
           # Copy backend artifacts
           cp ./backend-artifacts/*.zip target/dist/ || true
-
-          # Copy sample artifacts
-          cp ./sample-artifacts/*.zip target/dist/ || true
 
           echo "✅ Combined all artifacts:"
           ls -la target/dist/
@@ -1268,45 +1201,6 @@ jobs:
 
           # Remove the example paragraph that follows (it's now redundant with the table)
           QUICKSTART=$(echo "$QUICKSTART" | sed '/For example, if you are using a MacOS machine with a Apple Silicon (ARM64) processor, you would download `'"${SERVER_PACK}-${RELEASE_VERSION}"'-macos-arm64\.zip`\./d')
-
-          # Build single download links for each sample (arch-agnostic)
-          VANILLA_SAMPLE_LINK="[sample-app-vanilla-${RELEASE_VERSION}.zip](https://github.com/${{ github.repository }}/releases/download/v${RELEASE_VERSION}/sample-app-vanilla-${RELEASE_VERSION}.zip)"
-          SDK_SAMPLE_LINK="[sample-app-react-sdk-${RELEASE_VERSION}.zip](https://github.com/${{ github.repository }}/releases/download/v${RELEASE_VERSION}/sample-app-react-sdk-${RELEASE_VERSION}.zip)"
-          API_SAMPLE_LINK="[sample-app-react-api-based-${RELEASE_VERSION}.zip](https://github.com/${{ github.repository }}/releases/download/v${RELEASE_VERSION}/sample-app-react-api-based-${RELEASE_VERSION}.zip)"
-          WAYFINDER_SAMPLE_LINK="[sample-app-wayfinder-${RELEASE_VERSION}.zip](https://github.com/${{ github.repository }}/releases/download/v${RELEASE_VERSION}/sample-app-wayfinder-${RELEASE_VERSION}.zip)"
-
-          # Replace per-arch sample download instructions with single download links
-          QUICKSTART=$(echo "$QUICKSTART" | awk -v link="$VANILLA_SAMPLE_LINK" '
-            /Download `sample-app-vanilla-.*` from the \[.*release\]/ {
-              print "   " link
-              next
-            }
-            { print }
-          ')
-
-          QUICKSTART=$(echo "$QUICKSTART" | awk -v link="$SDK_SAMPLE_LINK" '
-            /Download `sample-app-react-sdk-.*` from the \[.*release\]/ {
-              print "   " link
-              next
-            }
-            { print }
-          ')
-
-          QUICKSTART=$(echo "$QUICKSTART" | awk -v link="$API_SAMPLE_LINK" '
-            /Download `sample-app-react-api-based-.*` from the \[.*release\]/ {
-              print "   " link
-              next
-            }
-            { print }
-          ')
-
-          QUICKSTART=$(echo "$QUICKSTART" | awk -v link="$WAYFINDER_SAMPLE_LINK" '
-            /Download `sample-app-wayfinder-.*` from the \[.*release\]/ {
-              print "   " link
-              next
-            }
-            { print }
-          ')
 
           # Read the generated release notes if they exist
           CHANGELOG=""

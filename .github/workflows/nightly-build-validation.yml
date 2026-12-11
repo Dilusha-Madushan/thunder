@@ -6,8 +6,7 @@
 # packaged, and the platform binaries the release workflow built. It catches what no pull request
 # can, because nothing in the repository changed: a manifest or CDN problem, a bad publish, a
 # runner picking up a new Node, an expired certificate. Its matrix follows the release channels:
-# the 1.0.x line publishes under `latest`, main publishes prereleases under `next` (see
-# release-tools.yml).
+# the 1.0.x line publishes under `latest`, main publishes prereleases under `next`.
 name: 🌙 Nightly Build Validation
 
 on:
@@ -66,48 +65,6 @@ jobs:
           else
             echo "Docs build artifacts verified successfully."
           fi
-
-  validate-sample-packaging-linux:
-    name: 📦 Validate Linux & Windows Sample Packaging
-    runs-on: ubuntu-latest
-    needs: validate-complete-build
-    strategy:
-      matrix:
-        include:
-          - os: linux
-            arch: x64
-          - os: linux
-            arch: arm64
-          - os: win
-            arch: x64
-      fail-fast: false
-    steps:
-      - name: 📥 Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: ⚙️ Setup Samples Environment
-        uses: ./.github/actions/setup-samples-environment
-
-      - name: 📦 Build and Package Samples for ${{ matrix.os }}/${{ matrix.arch }}
-        run: ./scripts/package-samples.sh ${{ matrix.os }} ${{ matrix.arch }}
-
-  validate-sample-packaging-macos:
-    name: 📦 Validate macOS Sample Packaging
-    runs-on: macos-latest
-    needs: validate-complete-build
-    strategy:
-      matrix:
-        arch: [x64, arm64]
-      fail-fast: false
-    steps:
-      - name: 📥 Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: ⚙️ Setup Samples Environment
-        uses: ./.github/actions/setup-samples-environment
-
-      - name: 📦 Build and Package Samples for macOS/${{ matrix.arch }}
-        run: ./scripts/package-samples.sh macos ${{ matrix.arch }}
 
   # Lists the npm dist-tags the CLI lane tests. A job-level `if` cannot read `matrix`, so the
   # channels are resolved here and handed to the matrix instead: a manual run can narrow them to
@@ -254,7 +211,7 @@ jobs:
   report-results:
     name: 📊 Report Results
     runs-on: ubuntu-latest
-    needs: [validate-complete-build, validate-sample-packaging-linux, validate-sample-packaging-macos, cli-compatibility]
+    needs: [validate-complete-build, cli-compatibility]
     if: always()
     steps:
       - name: 📥 Checkout Code
@@ -264,25 +221,21 @@ jobs:
         id: check_status
         run: |
           BUILD_STATUS="${{ needs.validate-complete-build.result }}"
-          LINUX_STATUS="${{ needs.validate-sample-packaging-linux.result }}"
-          MACOS_STATUS="${{ needs.validate-sample-packaging-macos.result }}"
           CLI_STATUS="${{ needs.cli-compatibility.result }}"
 
           echo "Complete build: $BUILD_STATUS"
-          echo "Linux/Windows samples: $LINUX_STATUS"
-          echo "macOS samples: $MACOS_STATUS"
           echo "CLI compatibility: $CLI_STATUS"
 
           # Check if all jobs succeeded
-          if [ "$BUILD_STATUS" = "success" ] && [ "$LINUX_STATUS" = "success" ] && [ "$MACOS_STATUS" = "success" ] && [ "$CLI_STATUS" = "success" ]; then
+          if [ "$BUILD_STATUS" = "success" ] && [ "$CLI_STATUS" = "success" ]; then
             echo "status=success" >> $GITHUB_OUTPUT
             echo "message=✅ All nightly build validations passed successfully!" >> $GITHUB_OUTPUT
           # Check if any job was cancelled
-          elif [ "$BUILD_STATUS" = "cancelled" ] || [ "$LINUX_STATUS" = "cancelled" ] || [ "$MACOS_STATUS" = "cancelled" ] || [ "$CLI_STATUS" = "cancelled" ]; then
+          elif [ "$BUILD_STATUS" = "cancelled" ] || [ "$CLI_STATUS" = "cancelled" ]; then
             echo "status=cancelled" >> $GITHUB_OUTPUT
             echo "message=⚠️ Nightly build validation was cancelled." >> $GITHUB_OUTPUT
           # Check if any job was skipped
-          elif [ "$BUILD_STATUS" = "skipped" ] || [ "$LINUX_STATUS" = "skipped" ] || [ "$MACOS_STATUS" = "skipped" ] || [ "$CLI_STATUS" = "skipped" ]; then
+          elif [ "$BUILD_STATUS" = "skipped" ] || [ "$CLI_STATUS" = "skipped" ]; then
             echo "status=skipped" >> $GITHUB_OUTPUT
             echo "message=⚠️ Some nightly build validation jobs were skipped." >> $GITHUB_OUTPUT
           # Otherwise, treat as failure
@@ -302,8 +255,6 @@ jobs:
           echo "## Job Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- Complete Build (All Platforms): ${{ needs.validate-complete-build.result }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Linux/Windows Samples: ${{ needs.validate-sample-packaging-linux.result }}" >> $GITHUB_STEP_SUMMARY
-          echo "- macOS Samples: ${{ needs.validate-sample-packaging-macos.result }}" >> $GITHUB_STEP_SUMMARY
           echo "- CLI Compatibility (Published): ${{ needs.cli-compatibility.result }}" >> $GITHUB_STEP_SUMMARY
 
       - name: 🔔 Notify on Failure
@@ -311,8 +262,6 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           BUILD_RESULT: ${{ needs.validate-complete-build.result }}
-          LINUX_RESULT: ${{ needs.validate-sample-packaging-linux.result }}
-          MACOS_RESULT: ${{ needs.validate-sample-packaging-macos.result }}
           CLI_RESULT: ${{ needs.cli-compatibility.result }}
           WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           BRANCH_NAME: ${{ github.ref_name }}
@@ -330,8 +279,6 @@ jobs:
 
             ### Failed Jobs
             - Complete Build (All Platforms): ${process.env.BUILD_RESULT}
-            - Linux/Windows Samples: ${process.env.LINUX_RESULT}
-            - macOS Samples: ${process.env.MACOS_RESULT}
             - CLI Compatibility (Published): ${process.env.CLI_RESULT}
 
             Please investigate and fix the build issues.
@@ -376,8 +323,6 @@ jobs:
           GOOGLE_CHAT_WEBHOOK: ${{ secrets.GOOGLE_CHAT_WEBHOOK }}
           WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           BUILD_STATUS: ${{ needs.validate-complete-build.result }}
-          LINUX_STATUS: ${{ needs.validate-sample-packaging-linux.result }}
-          MACOS_STATUS: ${{ needs.validate-sample-packaging-macos.result }}
           CLI_STATUS: ${{ needs.cli-compatibility.result }}
           BRANCH: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
@@ -397,16 +342,12 @@ jobs:
           }
 
           BUILD_EMOJI=$(get_status_emoji "$BUILD_STATUS")
-          LINUX_EMOJI=$(get_status_emoji "$LINUX_STATUS")
-          MACOS_EMOJI=$(get_status_emoji "$MACOS_STATUS")
           CLI_EMOJI=$(get_status_emoji "$CLI_STATUS")
 
           # Create JSON payload for Google Chat using jq for proper escaping
           jq -n \
             --arg branch "$BRANCH" \
             --arg build_status "$BUILD_EMOJI $BUILD_STATUS" \
-            --arg linux_status "$LINUX_EMOJI $LINUX_STATUS" \
-            --arg macos_status "$MACOS_EMOJI $MACOS_STATUS" \
             --arg cli_status "$CLI_EMOJI $CLI_STATUS" \
             --arg commit "${COMMIT:0:8}" \
             --arg workflow_url "$WORKFLOW_URL" \
@@ -427,18 +368,6 @@ jobs:
                         "keyValue": {
                           "topLabel": "Complete Build (All Platforms)",
                           "content": $build_status
-                        }
-                      },
-                      {
-                        "keyValue": {
-                          "topLabel": "Linux/Windows Samples",
-                          "content": $linux_status
-                        }
-                      },
-                      {
-                        "keyValue": {
-                          "topLabel": "macOS Samples",
-                          "content": $macos_status
                         }
                       },
                       {
