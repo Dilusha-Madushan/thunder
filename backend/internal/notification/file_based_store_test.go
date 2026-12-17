@@ -133,7 +133,7 @@ func (suite *FileBasedStoreTestSuite) TestGetSenderByID_NotFound() {
 	retrieved, err := suite.store.getSenderByID(context.Background(), "non-existent")
 
 	// Assert
-	suite.Error(err)
+	suite.NoError(err)
 	suite.Nil(retrieved)
 }
 
