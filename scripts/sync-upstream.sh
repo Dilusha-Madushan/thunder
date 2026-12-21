@@ -729,9 +729,10 @@ fi
 # The merge saw relicensed trees; the proposal must carry no upstream header.
 # Both lines of it are checked, so a header the rewrite does not recognise
 # (a new format upstream, a header past the lines the rewrite reads) fails
-# the run instead of slipping in.
+# the run instead of slipping in. An author field (author: or "author":) is not a
+# header and relicense.py leaves it alone, so it is the one thing not flagged.
 if [ -n "$RELICENSE" ]; then
-  LEAKED=$(git diff "$TARGET" "$COMMIT" | grep -E '^\+.*(The ThunderID Authors|SPDX-License-Identifier: Apache-2\.0)' | head -5 || true)
+  LEAKED=$(git diff "$TARGET" "$COMMIT" | grep -E '^\+.*(The ThunderID Authors|SPDX-License-Identifier: Apache-2\.0)' | grep -vE '^\+[[:space:]]*"?author"?[[:space:]]*:' | head -5 || true)
   [ -z "$LEAKED" ] || fail "The proposal adds an upstream header line the relicense step did not rewrite; fix $RELICENSE first:
 $LEAKED"
 fi
