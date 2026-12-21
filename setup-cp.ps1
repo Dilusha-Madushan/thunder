@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-$PRODUCT_NAME = "Choreo Identity & Access Management Control Plane"
+$PRODUCT_NAME = "Choreo Identity & Access Manager Control Plane"
 
 # Check for PowerShell Version Compatibility
 if ($PSVersionTable.PSVersion.Major -lt 7) {
@@ -329,7 +329,7 @@ function New-SelfSignedCertPair {
         return
     }
 
-    $subject = "CN=localhost, OU=$PRODUCT_NAME, O=ThunderID"
+    $subject = "CN=localhost, OU=$PRODUCT_NAME, O=Choreo Labs"
     $san = New-Object System.Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder
     $san.AddDnsName("localhost")
     $san.AddIpAddress([System.Net.IPAddress]::Parse("127.0.0.1"))

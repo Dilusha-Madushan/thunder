@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-$PRODUCT_NAME = "Choreo Identity & Access Management"
+$PRODUCT_NAME = "Choreo Identity & Access Manager"
 $PRODUCT_NAME_LOWERCASE = $PRODUCT_NAME.ToLower()
 $BINARY_NAME = "choreo-iam"
 
@@ -444,7 +444,7 @@ function New-SelfSignedCertPair {
         return
     }
 
-    $subject = "CN=localhost, OU=$PRODUCT_NAME, O=ThunderID"
+    $subject = "CN=localhost, OU=$PRODUCT_NAME, O=Choreo Labs"
     $san = New-Object System.Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder
     $san.AddDnsName("localhost")
     $san.AddIpAddress([System.Net.IPAddress]::Parse("127.0.0.1"))

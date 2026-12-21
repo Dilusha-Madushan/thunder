@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-$PRODUCT_NAME = "Choreo Identity & Access Management"
+$PRODUCT_NAME = "Choreo Identity & Access Manager"
 $PRODUCT_NAME_LOWERCASE = $PRODUCT_NAME.ToLower()
 $BINARY_NAME = "choreo-iam"
 
