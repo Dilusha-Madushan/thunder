@@ -1,5 +1,18 @@
-// Copyright 2026 The ThunderID Authors
-// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026, Choreo Labs LLC. (https://choreolabs.com).
+//
+// Choreo Labs licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied. See the License for the
+// specific language governing permissions and limitations
+// under the License.
 
 import {Box, Typography} from '@wso2/oxygen-ui';
 import {BookOpen, Bot, GraduationCap, ShieldCheck, Sparkles, User, Zap} from '@wso2/oxygen-ui-icons-react';
@@ -87,7 +100,7 @@ function ThunderNode({left, top, width = 150, height = 80}: {left: number; top: 
   return (
     <Box sx={{...surfaceCardSx, left, top, width, height}}>
       <Box aria-hidden sx={{...iconStrokeSx, color: 'var(--ifm-color-primary)'}}><Zap size={24} /></Box>
-      <Typography component="span" sx={{...cardTitleSx, color: 'var(--ifm-font-color-base)'}}>ThunderID</Typography>
+      <Typography component="span" sx={{...cardTitleSx, color: 'var(--ifm-font-color-base)'}}>Choreo Identity and Access Manager</Typography>
     </Box>
   );
 }
@@ -159,7 +172,7 @@ export function AgentOwnTokenFlow({action = 'List modules'}: {action?: string}) 
   const W = 600;
   const H = 320;
   return (
-    <Figure label="The user asks; the agent gets its own token from ThunderID and calls a tool with it" width={W} height={H}>
+    <Figure label="The user asks; the agent gets its own token from Choreo Identity and Access Manager and calls a tool with it" width={W} height={H}>
       <Box
         component="svg"
         viewBox={`0 0 ${W} ${H}`}
@@ -203,7 +216,7 @@ export function AgentOboFlow({action = 'Enroll module'}: {action?: string}) {
   const W = 600;
   const H = 340;
   return (
-    <Figure label="The agent has the user authenticate at ThunderID, gets a delegated token, and calls a tool with the user's authority" width={W} height={H}>
+    <Figure label="The agent has the user authenticate at Choreo Identity and Access Manager, gets a delegated token, and calls a tool with the user's authority" width={W} height={H}>
       <Box
         component="svg"
         viewBox={`0 0 ${W} ${H}`}

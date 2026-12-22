@@ -1,5 +1,18 @@
-// Copyright 2026 The ThunderID Authors
-// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026, Choreo Labs LLC. (https://choreolabs.com).
+//
+// Choreo Labs licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied. See the License for the
+// specific language governing permissions and limitations
+// under the License.
 
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import type {DocusaurusProductConfig} from '@site/docusaurus.product.config';
@@ -293,7 +306,7 @@ export function WayfinderArchitecture() {
         viewBox="0 0 960 560"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Wayfinder app, server, and ThunderID integration"
+        aria-label="Wayfinder app, server, and Choreo Identity and Access Manager integration"
       >
         <defs>
           <marker
@@ -331,7 +344,7 @@ export function WayfinderArchitecture() {
           <text x="170" y="28" textAnchor="middle" className="uc-b2c-wayfinder-arch__app-title">Wayfinder Web</text>
           <text x="170" y="50" textAnchor="middle" className="uc-b2c-wayfinder-arch__sub">Where consumers sign in and book</text>
           <line x1="16" y1="62" x2="324" y2="62" className="uc-b2c-wayfinder-arch__divider" />
-          <text x="170" y="80" textAnchor="middle" className="uc-b2c-wayfinder-arch__box-desc">Delegates auth to ThunderID;</text>
+          <text x="170" y="80" textAnchor="middle" className="uc-b2c-wayfinder-arch__box-desc">Delegates auth to Choreo Identity and Access Manager;</text>
           <text x="170" y="97" textAnchor="middle" className="uc-b2c-wayfinder-arch__box-desc">carries tokens to the API</text>
         </g>
 
@@ -345,7 +358,7 @@ export function WayfinderArchitecture() {
         {/* ThunderID — right column */}
         <g className="uc-b2c-wayfinder-arch__idp" transform="translate(540,162)">
           <rect width="320" height="115" rx="12" />
-<text x="160" y="28" textAnchor="middle" className="uc-b2c-wayfinder-arch__idp-title">ThunderID</text>
+<text x="160" y="28" textAnchor="middle" className="uc-b2c-wayfinder-arch__idp-title">Choreo Identity and Access Manager</text>
           <text x="160" y="50" textAnchor="middle" className="uc-b2c-wayfinder-arch__sub">Identity provider</text>
           <line x1="16" y1="62" x2="304" y2="62" className="uc-b2c-wayfinder-arch__divider" />
           <text x="160" y="92" textAnchor="middle" className="uc-b2c-wayfinder-arch__box-desc">Signs users in and issues tokens</text>
@@ -453,7 +466,7 @@ function VcFlowPanel({
       {/* ThunderID node (right, inside boundary) */}
       <g className="uc-b2c-wayfinder-arch__idp" transform="translate(552,46)">
         <rect width="278" height="92" rx="12" />
-        <text x="139" y="40" textAnchor="middle" className="uc-b2c-wayfinder-arch__idp-title">ThunderID</text>
+        <text x="139" y="40" textAnchor="middle" className="uc-b2c-wayfinder-arch__idp-title">Choreo Identity and Access Manager</text>
         <text x="139" y="60" textAnchor="middle" className="uc-b2c-wayfinder-arch__sub">{idpSub}</text>
       </g>
 
@@ -497,7 +510,7 @@ export function WayfinderVcArchitecture() {
         viewBox="0 0 960 540"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Sky Pass issuance and verification architecture — ThunderID powers the Issuer and Verifier roles, with John's wallet as the Holder"
+        aria-label="Sky Pass issuance and verification architecture — Choreo Identity and Access Manager powers the Issuer and Verifier roles, with John's wallet as the Holder"
       >
         <defs>
           <marker
@@ -678,7 +691,7 @@ export function WayfinderAgentArchitecture() {
         viewBox="0 0 960 620"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Wayfinder web app, chat agent, booking server, and ThunderID"
+        aria-label="Wayfinder web app, chat agent, booking server, and Choreo Identity and Access Manager"
       >
         <defs>
           <marker
@@ -745,7 +758,7 @@ export function WayfinderAgentArchitecture() {
         <g className="uc-agent-wayfinder-arch__idp" transform="translate(700,170)">
           <rect width="220" height="370" rx="12" />
           <text x="110" y="46" textAnchor="middle" className="uc-agent-wayfinder-arch__idp-title">
-            ThunderID
+            Choreo Identity and Access Manager
           </text>
           <text x="110" y="72" textAnchor="middle" className="uc-agent-wayfinder-arch__sub">
             Identity Authority
