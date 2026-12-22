@@ -120,7 +120,7 @@ export default function TemplateVariableDisplay({
       }
 
       return (
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+        <Stack direction="row" spacing={1} sx={{alignItems: 'center', flexWrap: 'wrap'}}>
           <Chip
             label={trimmedText}
             size="small"
@@ -134,8 +134,8 @@ export default function TemplateVariableDisplay({
           {hasActualValue ? (
             <Typography
               variant="caption"
-              color="text.secondary"
               sx={{
+                color: 'text.secondary',
                 fontFamily: 'monospace',
                 px: 1,
                 py: 0.25,
@@ -162,7 +162,7 @@ export default function TemplateVariableDisplay({
 
     // Not a template variable, return as-is
     return (
-      <Typography variant="caption" color="text.secondary" sx={{fontFamily: 'monospace'}}>
+      <Typography variant="caption" sx={{color: 'text.secondary', fontFamily: 'monospace'}}>
         {text}
       </Typography>
     );
@@ -173,8 +173,8 @@ export default function TemplateVariableDisplay({
   }
 
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
-      <Typography variant="caption" color="text.secondary">
+    <Stack direction="row" spacing={1} sx={{alignItems: 'center'}}>
+      <Typography variant="caption" sx={{color: 'text.secondary'}}>
         {label}:
       </Typography>
       {content}

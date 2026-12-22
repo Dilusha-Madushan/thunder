@@ -33,8 +33,9 @@ import type {OrganizationUnitTreeItem} from '../models/organization-unit-tree';
 import type {OrganizationUnitListResponse} from '../models/responses';
 import appendTreeItemChildren from '../utils/appendTreeItemChildren';
 import buildItemMap from '../utils/buildItemMap';
-import buildPlacementTreeItems from '../utils/buildPlacementTreeItems';
 import buildTreeItems from '../utils/buildTreeItems';
+import getTreeItemDetails from '../utils/getTreeItemDetails';
+import refreshTreeItems from '../utils/refreshTreeItems';
 import updateTreeItemChildren from '../utils/updateTreeItemChildren';
 
 function PickerLoadingIcon(): JSX.Element {
@@ -48,6 +49,10 @@ interface PickerTreeItemProps extends TreeView.TreeItemProps {
   loadMoreLoadingItems?: Set<string>;
   onLoadMore?: (parentId: string) => void;
   onItemActivate?: (itemId: string) => void;
+  /** The failed child lookups, by parent organization unit id. */
+  childLoadErrors?: Map<string, Error>;
+  /** Retries the failed child lookup of a parent organization unit. */
+  onRetryChildren?: (parentId: string) => void;
   spacious?: boolean;
 }
 
@@ -58,6 +63,8 @@ function PickerTreeItem(allProps: PickerTreeItemProps): JSX.Element {
     loadMoreLoadingItems: loadMoreLoadingItemsProp,
     onLoadMore: onLoadMoreProp,
     onItemActivate: onItemActivateProp,
+    childLoadErrors: childLoadErrorsProp,
+    onRetryChildren: onRetryChildrenProp,
     spacious = false,
     itemId,
     label,
@@ -75,6 +82,7 @@ function PickerTreeItem(allProps: PickerTreeItemProps): JSX.Element {
     !isLoadMoreItem &&
     (itemData?.isPlaceholder ?? itemId.endsWith(OrganizationUnitTreeConstants.PLACEHOLDER_SUFFIX));
   const isItemLoading = loadingItemsProp?.has(itemId);
+  const childLoadError = childLoadErrorsProp?.get(itemId);
 
   if (isLoadMoreItem) {
     const parentId = itemId.replace(OrganizationUnitTreeConstants.LOAD_MORE_SUFFIX, '');
@@ -118,7 +126,7 @@ function PickerTreeItem(allProps: PickerTreeItemProps): JSX.Element {
             {isLoadingMore ? (
               <>
                 <CircularProgress size={14} />
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{color: 'text.secondary'}}>
                   {t('common:status.loading')}
                 </Typography>
               </>
@@ -146,8 +154,7 @@ function PickerTreeItem(allProps: PickerTreeItemProps): JSX.Element {
         label={
           <Typography
             variant="caption"
-            color="text.secondary"
-            sx={{fontStyle: spacious ? 'normal' : 'italic', pl: spacious ? 0 : 1}}
+            sx={{color: 'text.secondary', fontStyle: spacious ? 'normal' : 'italic', pl: spacious ? 0 : 1}}
           >
             {labelStr}
           </Typography>
@@ -169,7 +176,7 @@ function PickerTreeItem(allProps: PickerTreeItemProps): JSX.Element {
         label={
           <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
             <CircularProgress size={16} />
-            <Typography variant="caption" color="text.secondary" sx={{fontStyle: 'italic'}}>
+            <Typography variant="caption" sx={{color: 'text.secondary', fontStyle: 'italic'}}>
               {t('common:status.loading')}
             </Typography>
           </Box>
@@ -183,40 +190,59 @@ function PickerTreeItem(allProps: PickerTreeItemProps): JSX.Element {
       {...treeItemProps}
       {...(isItemLoading ? {slots: {collapseIcon: PickerLoadingIcon, expandIcon: PickerLoadingIcon}} : {})}
       label={
-        <Box
-          role={onItemActivateProp ? 'button' : undefined}
-          tabIndex={onItemActivateProp ? 0 : undefined}
-          onClick={(event) => {
-            if (onItemActivateProp) {
-              event.stopPropagation();
-              onItemActivateProp(itemId);
-            }
-          }}
-          onKeyDown={(event) => {
-            if (onItemActivateProp && (event.key === 'Enter' || event.key === ' ')) {
-              event.preventDefault();
-              event.stopPropagation();
-              onItemActivateProp(itemId);
-            }
-          }}
-          sx={{display: 'flex', alignItems: 'center', gap: spacious ? 2 : 1.5}}
-        >
-          <ResourceAvatar
-            variant="rounded"
-            value={itemData?.logoUrl}
-            size={spacious ? 40 : 30}
-            fallback={OrganizationUnitTreeConstants.DEFAULT_AVATAR}
-          />
-          <Box sx={{flexGrow: 1, minWidth: 0}}>
-            <Typography variant={spacious ? 'body1' : 'body2'} sx={{fontWeight: 600, lineHeight: 1.3}}>
-              {labelStr}
-            </Typography>
-            {itemData?.handle && (
-              <Typography variant="caption" color="text.secondary" sx={{lineHeight: 1.2, display: 'block'}}>
-                {itemData.handle}
+        <Box>
+          <Box
+            role={onItemActivateProp ? 'button' : undefined}
+            tabIndex={onItemActivateProp ? 0 : undefined}
+            onClick={(event) => {
+              if (onItemActivateProp) {
+                event.stopPropagation();
+                onItemActivateProp(itemId);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (onItemActivateProp && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                event.stopPropagation();
+                onItemActivateProp(itemId);
+              }
+            }}
+            sx={{display: 'flex', alignItems: 'center', gap: spacious ? 2 : 1.5}}
+          >
+            <ResourceAvatar
+              variant="rounded"
+              value={itemData?.logoUrl}
+              size={spacious ? 40 : 30}
+              fallback={OrganizationUnitTreeConstants.DEFAULT_AVATAR}
+            />
+            <Box sx={{flexGrow: 1, minWidth: 0}}>
+              <Typography variant={spacious ? 'body1' : 'body2'} sx={{fontWeight: 600, lineHeight: 1.3}}>
+                {labelStr}
               </Typography>
-            )}
+              {itemData?.handle && (
+                <Typography variant="caption" sx={{color: 'text.secondary', lineHeight: 1.2, display: 'block'}}>
+                  {itemData.handle}
+                </Typography>
+              )}
+            </Box>
           </Box>
+          {childLoadError && (
+            // Keeps clicks and keys on the notice from selecting or toggling the organization unit's row.
+            <Box
+              sx={{mt: 1}}
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              <QueryErrorNotice
+                error={childLoadError}
+                t={(key, options) => t(key.includes(':') ? key : `organizationUnits:${key}`, options)}
+                variant="inline"
+                fallbackKey="organizationUnits:listing.treeView.loadError"
+                fallbackDefaultValue="Failed to load child organization units"
+                onRetry={() => onRetryChildrenProp?.(itemId)}
+              />
+            </Box>
+          )}
         </Box>
       }
     />
@@ -250,17 +276,10 @@ interface OrganizationUnitTreePickerProps {
    */
   autoSelectFirst?: boolean;
   /**
-   * Lists where a resource of this project can be placed instead of the global roots: the system
-   * organization unit first, then the project's own organization units. The system organization
-   * unit is picked whenever nothing is selected, so `value` always ends up a real ID. Ignored when
-   * `rootOuId` is set.
+   * The project the resource is placed from. A resource of a project can be placed in any organization
+   * unit, so the root organization units of projects are listed too. Ignored when `rootOuId` is set.
    */
   projectId?: string;
-  /**
-   * With `projectId`, keeps only the placements in this organization unit's subtree, such as those
-   * a user type allows.
-   */
-  withinOuId?: string;
 }
 
 export default function OrganizationUnitTreePicker({
@@ -276,7 +295,6 @@ export default function OrganizationUnitTreePicker({
   spacious = false,
   autoSelectFirst = false,
   projectId = undefined,
-  withinOuId = undefined,
 }: OrganizationUnitTreePickerProps): JSX.Element {
   const theme = useTheme();
   const {t} = useTranslation();
@@ -289,21 +307,13 @@ export default function OrganizationUnitTreePicker({
     isLoading,
     error: rootListError,
     refetch: refetchRootList,
-  } = useGetOrganizationUnits(projectId ? {projectId, placement: true, within: withinOuId} : undefined, !rootOuId);
-  const isProjectMode = Boolean(projectId) && !rootOuId;
-  // In project mode the system organization unit leads the first page, and the project's organization units placed
-  // under it are shown as its children, whichever page lists them.
-  const systemOuId: string | undefined = isProjectMode
-    ? data?.organizationUnits.find((ou) => ou.isSystem)?.id
-    : undefined;
+  } = useGetOrganizationUnits(projectId ? {includeAll: true} : undefined, !rootOuId);
 
-  // In project mode the first item is the system organization unit, the placement a project
-  // resource gets when no other is picked, so it is always selected when nothing is.
   useEffect((): void => {
-    if ((!autoSelectFirst && !isProjectMode) || rootOuId || value) return;
+    if (!autoSelectFirst || rootOuId || value) return;
     const firstRootOuId = data?.organizationUnits[0]?.id;
     if (firstRootOuId) onChange(firstRootOuId);
-  }, [autoSelectFirst, rootOuId, isProjectMode, value, data, onChange]);
+  }, [autoSelectFirst, rootOuId, value, data, onChange]);
   const {
     data: rootOuData,
     isLoading: isRootOuLoading,
@@ -321,6 +331,7 @@ export default function OrganizationUnitTreePicker({
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const [loadedItems, setLoadedItems] = useState<Set<string>>(new Set());
   const [loadingItems, setLoadingItems] = useState<Set<string>>(new Set());
+  const [childLoadErrors, setChildLoadErrors] = useState<Map<string, Error>>(new Map());
   const [loadMoreLoadingItems, setLoadMoreLoadingItems] = useState<Set<string>>(new Set());
   const [childOffsets, setChildOffsets] = useState<Map<string, number>>(new Map());
   const [rootOffset, setRootOffset] = useState<number>(0);
@@ -332,32 +343,24 @@ export default function OrganizationUnitTreePicker({
 
   const itemMap = useMemo(() => buildItemMap(treeItems), [treeItems]);
 
-  // Reset all tree state when rootOuId, projectId or withinOuId changes so stale data is never shown.
+  // Reset all tree state when rootOuId or projectId changes so stale data is never shown.
   useEffect(() => {
     setTreeItems([]);
     setExpandedItems([]);
     setLoadedItems(new Set());
     setLoadingItems(new Set());
+    setChildLoadErrors(new Map());
     setLoadMoreLoadingItems(new Set());
     setChildOffsets(new Map());
     setRootOffset(0);
     setRootLoadMoreLoading(false);
-  }, [rootOuId, projectId, withinOuId]);
+  }, [rootOuId, projectId]);
 
-  // Build root tree when data arrives (global root and project modes)
+  // Build root tree when data arrives (global root mode)
   useEffect(() => {
     if (rootOuId) return;
     if (data?.organizationUnits && data.organizationUnits.length > 0 && treeItems.length === 0) {
-      const {topItems, underSystem} = isProjectMode
-        ? buildPlacementTreeItems(data.organizationUnits, systemOuId)
-        : {topItems: buildTreeItems(data.organizationUnits), underSystem: []};
-      let items = topItems;
-      if (systemOuId && underSystem.length > 0) {
-        // Its children come from the listing, so it is never fetched; it opens to show them.
-        items = appendTreeItemChildren(items, systemOuId, underSystem);
-        setLoadedItems((prev) => new Set(prev).add(systemOuId));
-        setExpandedItems([systemOuId]);
-      }
+      const items = buildTreeItems(data.organizationUnits);
 
       if (data.organizationUnits.length < data.totalResults) {
         items.push({
@@ -371,7 +374,7 @@ export default function OrganizationUnitTreePicker({
       setRootOffset(data.organizationUnits.length);
       setTreeItems(items);
     }
-  }, [rootOuId, data, treeItems.length, isProjectMode, systemOuId]);
+  }, [rootOuId, data, treeItems.length]);
 
   // Build root tree when data arrives (rooted mode).
   // The treeItems.length === 0 guard prevents re-initialization when dependencies
@@ -427,10 +430,7 @@ export default function OrganizationUnitTreePicker({
 
     const rootItem: OrganizationUnitTreeItem = {
       id: rootOuData.id,
-      label: rootOuData.name,
-      handle: rootOuData.handle,
-      description: rootOuData.description ?? undefined,
-      logoUrl: rootOuData.logoUrl,
+      ...getTreeItemDetails(rootOuData),
       children: rootChildren,
     };
 
@@ -439,6 +439,16 @@ export default function OrganizationUnitTreePicker({
     setExpandedItems([rootOuId]);
     setTreeItems([rootItem]);
   }, [rootOuId, hideRoot, rootOuData, rootOuChildrenData, treeItems.length, t]);
+
+  // Shows the latest names once a refetch replaces the cached data the tree was built from.
+  useEffect(() => {
+    const ous = rootOuId
+      ? [...(rootOuData ? [rootOuData] : []), ...(rootOuChildrenData?.organizationUnits ?? [])]
+      : (data?.organizationUnits ?? []);
+    if (ous.length === 0) return;
+
+    setTreeItems((prev) => (prev.length > 0 ? refreshTreeItems(prev, ous) : prev));
+  }, [rootOuId, data, rootOuData, rootOuChildrenData]);
 
   const fetchChildPage = useCallback(
     async (parentId: string, offset: number): Promise<OrganizationUnitListResponse> =>
@@ -504,8 +514,16 @@ export default function OrganizationUnitTreePicker({
         setTreeItems((prev) => updateTreeItemChildren(prev, parentId, childItems));
         setLoadedItems((prev) => new Set(prev).add(parentId));
         setExpandedItems((prev) => (prev.includes(parentId) ? prev : [...prev, parentId]));
+        setChildLoadErrors((prev) => {
+          if (!prev.has(parentId)) return prev;
+          const next = new Map(prev);
+          next.delete(parentId);
+
+          return next;
+        });
       } catch (_error: unknown) {
         logger.error('Failed to load child organization units', {error: _error, parentId});
+        setChildLoadErrors((prev) => new Map(prev).set(parentId, _error as Error));
       } finally {
         setLoadingItems((prev) => {
           const next = new Set(prev);
@@ -530,23 +548,19 @@ export default function OrganizationUnitTreePicker({
           {
             limit: OrganizationUnitTreeConstants.PAGE_SIZE,
             offset: rootOffset,
-            ...(projectId ? {projectId, placement: true, ...(withinOuId ? {within: withinOuId} : {})} : {}),
+            ...(projectId ? {includeAll: true} : {}),
           },
         ],
         queryFn: async (): Promise<OrganizationUnitListResponse> =>
           fetchOrganizationUnits(http, getServerUrl(), {
             limit: OrganizationUnitTreeConstants.PAGE_SIZE,
             offset: rootOffset,
-            projectId,
-            placement: Boolean(projectId),
-            within: projectId ? withinOuId : undefined,
+            includeAll: Boolean(projectId),
           }),
         staleTime: 0,
       });
 
-      const {topItems: newItems, underSystem} = isProjectMode
-        ? buildPlacementTreeItems(result.organizationUnits, systemOuId)
-        : {topItems: buildTreeItems(result.organizationUnits), underSystem: []};
+      const newItems = buildTreeItems(result.organizationUnits);
       const loadedSoFar = rootOffset + result.organizationUnits.length;
 
       if (loadedSoFar < result.totalResults) {
@@ -561,20 +575,15 @@ export default function OrganizationUnitTreePicker({
       setRootOffset(loadedSoFar);
       setTreeItems((prev) => {
         const withoutLoadMore = prev.filter((item) => item.id !== OrganizationUnitTreeConstants.ROOT_LOAD_MORE_ID);
-        const merged = [...withoutLoadMore, ...newItems];
 
-        return systemOuId && underSystem.length > 0 ? appendTreeItemChildren(merged, systemOuId, underSystem) : merged;
+        return [...withoutLoadMore, ...newItems];
       });
-      if (systemOuId && underSystem.length > 0) {
-        setLoadedItems((prev) => new Set(prev).add(systemOuId));
-        setExpandedItems((prev) => (prev.includes(systemOuId) ? prev : [...prev, systemOuId]));
-      }
     } catch (_error: unknown) {
       logger.error('Failed to load more root organization units', {error: _error});
     } finally {
       setRootLoadMoreLoading(false);
     }
-  }, [rootOffset, projectId, withinOuId, isProjectMode, systemOuId, getServerUrl, queryClient, http, logger]);
+  }, [rootOffset, projectId, getServerUrl, queryClient, http, logger]);
 
   const handleLoadMore = useCallback(
     async (parentId: string): Promise<void> => {
@@ -660,6 +669,15 @@ export default function OrganizationUnitTreePicker({
     [expandedItems, loadedItems],
   );
 
+  const handleRetryChildren = useCallback(
+    (parentId: string) => {
+      fetchChildOUs(parentId).catch((_error: unknown) => {
+        logger.error('Failed to load child organization units', {error: _error, parentId});
+      });
+    },
+    [fetchChildOUs, logger],
+  );
+
   const handleLoadMoreWithErrorLogging = useCallback(
     (parentId: string) => {
       handleLoadMore(parentId).catch((_error: unknown) => {
@@ -696,9 +714,9 @@ export default function OrganizationUnitTreePicker({
     );
   }
 
-  if (!rootOuId && !isProjectMode && data?.organizationUnits.length === 0) {
+  if (!rootOuId && data?.organizationUnits.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{color: 'text.secondary'}}>
         {t('organizationUnits:treePicker.empty')}
       </Typography>
     );
@@ -706,7 +724,7 @@ export default function OrganizationUnitTreePicker({
 
   if (hideRoot && rootOuChildrenData?.organizationUnits.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{px: 1, py: 0.75}}>
+      <Typography variant="body2" sx={{color: 'text.secondary', px: 1, py: 0.75}}>
         {t('organizationUnits:listing.treeView.noChildren')}
       </Typography>
     );
@@ -737,6 +755,8 @@ export default function OrganizationUnitTreePicker({
               loadMoreLoadingItems: combinedLoadMoreLoadingItems,
               onLoadMore: handleLoadMoreWithErrorLogging,
               onItemActivate,
+              childLoadErrors,
+              onRetryChildren: handleRetryChildren,
               spacious,
             } as Record<string, unknown>,
           }}
@@ -758,7 +778,8 @@ export default function OrganizationUnitTreePicker({
                       borderColor: theme.vars?.palette.text.secondary,
                     },
                   },
-                  '& .Mui-selected > .MuiTreeItem-content': {
+                  // The tree view marks a selected item's content with `data-selected`.
+                  '& .MuiTreeItem-content[data-selected]': {
                     backgroundColor: `${theme.vars?.palette.primary.main}1f`,
                     borderColor: theme.vars?.palette.primary.main,
                   },
@@ -788,7 +809,8 @@ export default function OrganizationUnitTreePicker({
                       borderColor: theme.vars?.palette.primary.main,
                     },
                   },
-                  '& .Mui-selected > .MuiTreeItem-content': {
+                  // The tree view marks a selected item's content with `data-selected`.
+                  '& .MuiTreeItem-content[data-selected]': {
                     backgroundColor: `${theme.vars?.palette.primary.main}14`,
                     borderColor: theme.vars?.palette.primary.main,
                   },

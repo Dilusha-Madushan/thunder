@@ -17,16 +17,19 @@
 import {
   AccessStatusIndicator,
   EditOrViewAction,
+  type EmptyListActionProps,
+  EmptyListNotice,
   getInitials,
   QueryErrorNotice,
   ResourceAvatar,
 } from '@thunderid/components';
-import {isRecordLocked, useCapabilitiesContext, useProjectScope} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {isRecordLocked, useCapabilitiesContext} from '@thunderid/contexts';
 import {useDataGridLocaleText} from '@thunderid/hooks';
 import {useLogger} from '@thunderid/logger/react';
 import {IconButton, Tooltip, Typography, ListingTable, DataGrid} from '@wso2/oxygen-ui';
 import {Eye, Trash2} from '@wso2/oxygen-ui-icons-react';
-import {useMemo, useState, useCallback} from 'react';
+import {useMemo, useState, useCallback, useEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useNavigate} from 'react-router';
 import UserDeleteDialog from './UserDeleteDialog';
@@ -35,7 +38,7 @@ import UserConstants from '../constants/user-constants';
 import useUserRoutes from '../hooks/useUserRoutes';
 import type {UserWithDetails} from '../models/users';
 
-export default function UsersList() {
+export default function UsersList({emptyAction = undefined, onEmptyChange = undefined}: EmptyListActionProps) {
   const navigate = useNavigate();
   const {t} = useTranslation();
   const logger = useLogger('UsersList');
@@ -43,8 +46,19 @@ export default function UsersList() {
   const routes = useUserRoutes();
   const {can} = useCapabilitiesContext();
 
-  const {projectId} = useProjectScope();
-  const {data: userData, isLoading, error, refetch} = useGetUsers({projectId});
+  const [paginationModel, setPaginationModel] = useState<DataGrid.GridPaginationModel>({pageSize: 10, page: 0});
+  const {projectId, includeAll} = useProjectScope();
+
+  const usersParams = useMemo(
+    () => ({
+      limit: paginationModel.pageSize,
+      offset: paginationModel.page * paginationModel.pageSize,
+      projectId,
+      includeAll,
+    }),
+    [paginationModel, projectId, includeAll],
+  );
+  const {data: userData, isLoading, isPlaceholderData, error, refetch} = useGetUsers(usersParams);
 
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -178,6 +192,14 @@ export default function UsersList() {
     [can, handleDeleteClick, handleEditClick, t],
   );
 
+  // An empty list shows what is missing and why it is useful, in place of an empty grid.
+  const isEmpty = !isLoading && !error && !userData?.totalResults;
+
+  // The page hides its own create action while the empty notice offers it.
+  useEffect(() => {
+    onEmptyChange?.(isEmpty);
+  }, [isEmpty, onEmptyChange]);
+
   if (error) {
     return (
       <QueryErrorNotice
@@ -192,34 +214,41 @@ export default function UsersList() {
 
   return (
     <>
-      <ListingTable.Provider variant="data-grid-card" loading={isLoading}>
-        <ListingTable.Container disablePaper>
-          <ListingTable.DataGrid
-            rows={userData?.users ?? []}
-            columns={columns}
-            getRowId={(row) => (row as UserWithDetails).id}
-            onRowClick={(params) => {
-              handleEditClick((params.row as UserWithDetails).id);
-            }}
-            initialState={{
-              pagination: {
-                paginationModel: {pageSize: 10},
-              },
-            }}
-            pageSizeOptions={[5, 10, 25, 50]}
-            disableRowSelectionOnClick
-            // Filtering is not wired end to end, so the column filter panel stays hidden.
-            disableColumnFilter
-            localeText={dataGridLocaleText}
-            autoHeight
-            sx={{
-              '& .MuiDataGrid-row': {
-                cursor: 'pointer',
-              },
-            }}
-          />
-        </ListingTable.Container>
-      </ListingTable.Provider>
+      {isEmpty ? (
+        <EmptyListNotice
+          action={emptyAction}
+          title={t('users:listing.empty.title', 'No users yet')}
+          description={t('users:listing.empty.description', 'Add a user so they can sign in to your applications.')}
+        />
+      ) : (
+        <ListingTable.Provider variant="data-grid-card" loading={isLoading || isPlaceholderData}>
+          <ListingTable.Container disablePaper>
+            <ListingTable.DataGrid
+              rows={userData?.users ?? []}
+              columns={columns}
+              getRowId={(row) => (row as UserWithDetails).id}
+              onRowClick={(params) => {
+                handleEditClick((params.row as UserWithDetails).id);
+              }}
+              paginationMode="server"
+              rowCount={userData?.totalResults ?? 0}
+              paginationModel={paginationModel}
+              onPaginationModelChange={setPaginationModel}
+              pageSizeOptions={[5, 10, 25, 50]}
+              disableRowSelectionOnClick
+              // Filtering is not wired end to end, so the column filter panel stays hidden.
+              disableColumnFilter
+              localeText={dataGridLocaleText}
+              autoHeight
+              sx={{
+                '& .MuiDataGrid-row': {
+                  cursor: 'pointer',
+                },
+              }}
+            />
+          </ListingTable.Container>
+        </ListingTable.Provider>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <UserDeleteDialog open={deleteDialogOpen} userId={selectedUserId} onClose={handleDeleteCancel} />

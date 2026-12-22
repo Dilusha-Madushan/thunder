@@ -16,6 +16,7 @@
 
 import {Stack} from '@wso2/oxygen-ui';
 import AuthenticationFlowSection from './AuthenticationFlowSection';
+import CibaFlowSection from './CibaFlowSection';
 import DeviceGrantFlowSection from './DeviceGrantFlowSection';
 import RecoveryFlowSection from './RecoveryFlowSection';
 import RegistrationFlowSection from './RegistrationFlowSection';
@@ -98,6 +99,13 @@ export default function EditFlowsSettings({
         entityLabel={entityLabel}
       />
       <DeviceGrantFlowSection
+        application={application}
+        readOnly={readOnly}
+        editedApp={editedApp}
+        onFieldChange={onFieldChange}
+        entityLabel={entityLabel}
+      />
+      <CibaFlowSection
         application={application}
         readOnly={readOnly}
         editedApp={editedApp}

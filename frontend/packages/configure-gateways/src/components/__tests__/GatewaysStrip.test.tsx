@@ -26,7 +26,7 @@ function size(track: HTMLElement, {scrollLeft, clientWidth, scrollWidth}: Record
 }
 
 describe('GatewaysStrip', () => {
-  it('steps through gateways that do not fit, and fades the side there is more to see', async () => {
+  it('steps through runtimes that do not fit, and fades the side there is more to see', async () => {
     render(
       <GatewaysStrip count={4}>
         <div>Dev</div>
@@ -39,8 +39,8 @@ describe('GatewaysStrip', () => {
     size(track, {scrollLeft: 0, clientWidth: 600, scrollWidth: 1200});
     fireEvent.scroll(track);
 
-    const left = screen.getByRole('button', {name: 'Scroll gateways left'});
-    const right = screen.getByRole('button', {name: 'Show more gateways'});
+    const left = screen.getByRole('button', {name: 'Scroll runtimes left'});
+    const right = screen.getByRole('button', {name: 'Show more runtimes'});
     expect(left).toBeDisabled();
     expect(right).toBeEnabled();
     expect(screen.queryByTestId('strip-fade-left')).not.toBeInTheDocument();
@@ -57,14 +57,14 @@ describe('GatewaysStrip', () => {
     expect(screen.queryByTestId('strip-fade-right')).not.toBeInTheDocument();
   });
 
-  it('offers no scrolling for one gateway', () => {
+  it('offers no scrolling for one runtime', () => {
     render(
       <GatewaysStrip count={1}>
         <div>Dev</div>
       </GatewaysStrip>,
     );
 
-    expect(screen.getByText('1 gateway')).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'Show more gateways'})).not.toBeInTheDocument();
+    expect(screen.getByText('1 runtime')).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Show more runtimes'})).not.toBeInTheDocument();
   });
 });

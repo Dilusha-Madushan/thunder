@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # Client Authentication Methods
 
-Whenever a client calls a protected endpoint at <ProductName />, such as token, introspection, revocation, PAR, or CIBA, it identifies itself with a `client_id`. Confidential clients must additionally authenticate by proving they hold the client's credentials; public clients (`none`) present only the `client_id` and carry no credentials. The `token_endpoint_auth_method` setting on the application picks **how** the client authenticates. The choice is fixed per application and applies uniformly to every protected endpoint.
+Whenever a client calls a protected endpoint at <ProductName />, such as token, introspection, revocation, PAR, or CIBA, it identifies itself with a `client_id`. Confidential clients must additionally authenticate by proving they hold the client's credentials; public clients (`none`) present only the `client_id` and carry no credentials. The `token_endpoint_auth_method` setting on the application picks **how** the client authenticates. The choice is fixed per application and applies uniformly to every protected endpoint. A public client cannot call the CIBA endpoint.
 
 <ProductName /> supports four methods, three for confidential clients and one (`none`) for public clients. The relevant specs are [RFC 6749 §2.3](https://datatracker.ietf.org/doc/html/rfc6749#section-2.3), [RFC 6749 §2.1](https://datatracker.ietf.org/doc/html/rfc6749#section-2.1) (public clients), and [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) (JWT bearer client authentication).
 
@@ -90,7 +90,7 @@ The `client_assertion_type` value is fixed: `urn:ietf:params:oauth:client-assert
 
 ### Supported Assertion Algorithms
 
-`RS256`, `RS512`, `PS256`, `ES256`, `ES384`, `ES512`, `EdDSA`, `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`. Symmetric algorithms (`HS*`) are not accepted.
+`RS256`, `RS512`, `PS256`, `PS384`, `ES256`, `ES384`, `ES512`, `EdDSA`, `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`. Symmetric algorithms (`HS*`) are not accepted.
 
 To sign assertions with ML-DSA, the post-quantum signature algorithm from FIPS 204, publish the client's public key as an `AKP` JWK ([RFC 9964](https://datatracker.ietf.org/doc/rfc9964/)) with `alg` set to the parameter set, for example `ML-DSA-65`. The assertion header must carry the key's `kid`. <ProductName /> accepts ML-DSA assertions whether or not it has an ML-DSA signing key of its own. An inline JWKS holds at most 4,096 characters of serialized JSON. One ML-DSA key without `x5c` fits, but a second key or a certificate chain can exceed the limit. Check the size of the complete JWKS, or publish it at a `JWKS_URI`. See [Post-Quantum Cryptography](../../../key-concepts/post-quantum-cryptography.mdx).
 
@@ -99,6 +99,8 @@ To sign assertions with ML-DSA, the post-quantum signature algorithm from FIPS 2
 Reserved for public clients, applications that cannot keep a secret, like single-page apps and native mobile apps. No credentials travel in the request; client identity is asserted by the `client_id` parameter alone.
 
 Public clients **must** use PKCE on the authorization code flow. <ProductName /> sets `pkceRequired` automatically when `token_endpoint_auth_method` is `none`.
+
+A public client cannot hold the `client_credentials`, JWT bearer, or CIBA grant, and it cannot request ID-JAGs. <ProductName /> refuses to save a client that combines `none` with any of them.
 
 ```http
 POST /oauth2/token HTTP/1.1
@@ -122,7 +124,7 @@ The chosen method applies uniformly to every endpoint that requires client authe
 | `POST /oauth2/introspect` | Yes |
 | `POST /oauth2/revoke` | Yes |
 | `POST /oauth2/par` | Yes |
-| `POST /oauth2/bc-authorize` (CIBA) | Yes |
+| `POST /oauth2/bc-authorize` (CIBA) | Yes. A `none` client is refused with `401 invalid_client`, because CIBA requires a confidential client. |
 | `POST /oauth2/dcr/register` | No: DCR is not authenticated with `token_endpoint_auth_method`. When secured, it uses a separate authorization model. |
 
 ## OAuth Client Certificate

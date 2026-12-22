@@ -155,7 +155,7 @@ func (s *DeclarativeResourceTestSuite) TestConnectionModelFromSenderDTOLegacySMS
 			s.Require().NotNil(model.Authentication)
 			s.Equal(string(outboundauth.TypeNone), model.Authentication.Type)
 			s.Equal(tc.value, model.HTTPHeaders)
-			s.Empty(s.exporter.GetResourceRulesForResource(&model).SecretVariables)
+			s.Empty(s.exporter.GetResourceRulesForResource(context.Background(), &model).SecretVariables)
 
 			_, imported, err := connectionModelToDTO(model)
 			s.Require().NoError(err)
@@ -546,7 +546,7 @@ func (s *DeclarativeResourceTestSuite) TestGetResourceRulesForResourceSecretSele
 			}}, []string{"Authentication.Properties.X-API-Key"}},
 	}
 	for _, tc := range cases {
-		rules := s.exporter.GetResourceRulesForResource(&tc.model)
+		rules := s.exporter.GetResourceRulesForResource(context.Background(), &tc.model)
 		s.Require().NotNil(rules)
 		// Every one of these is a credential, so it is named on the list that says so: a value under
 		// Variables is readable back from wherever it is held, and one under SecretVariables is not.
@@ -852,7 +852,7 @@ func (s *DeclarativeResourceTestSuite) TestGetResourceRulesExternalizesAuthentic
 		}
 	}
 
-	rules := exporter.GetResourceRulesForResource(&connectionExportModel{
+	rules := exporter.GetResourceRulesForResource(context.Background(), &connectionExportModel{
 		Type: emailSMTPVendorName,
 		Authentication: basicAuth(map[string]string{
 			outboundauth.FieldBasicUsername: "mailer",
@@ -864,14 +864,15 @@ func (s *DeclarativeResourceTestSuite) TestGetResourceRulesExternalizesAuthentic
 	s.Empty(rules.Variables)
 
 	// Nothing to externalize when the method carries no credential value.
-	rules = exporter.GetResourceRulesForResource(&connectionExportModel{
+	rules = exporter.GetResourceRulesForResource(context.Background(), &connectionExportModel{
 		Type:           emailSMTPVendorName,
 		Authentication: basicAuth(map[string]string{outboundauth.FieldBasicUsername: "mailer"}),
 	})
 	s.Empty(rules.SecretVariables)
 
 	// Nor when the connection authenticates with nothing at all.
-	rules = exporter.GetResourceRulesForResource(&connectionExportModel{Type: emailSMTPVendorName})
+	rules = exporter.GetResourceRulesForResource(context.Background(),
+		&connectionExportModel{Type: emailSMTPVendorName})
 	s.Empty(rules.SecretVariables)
 }
 
@@ -925,7 +926,7 @@ func (s *DeclarativeResourceTestSuite) TestSecretFieldsCoverEveryVendorsSecrets(
 			},
 		}},
 	} {
-		rules := exporter.GetResourceRulesForResource(model)
+		rules := exporter.GetResourceRulesForResource(context.Background(), model)
 		s.Require().NotEmpty(rules.SecretVariables, model.Type)
 		for _, path := range rules.SecretVariables {
 			s.True(secretAllowedAt(fields, yamlPathOf(path)), "%s: %s", model.Type, path)
@@ -1063,7 +1064,7 @@ func (s *DeclarativeResourceTestSuite) TestConnectionModelFromHTTPUnmasksSecret(
 				outboundauth.FieldBasicPassword: "s3cret",
 			}},
 	}, model)
-	rules := s.exporter.GetResourceRulesForResource(&model)
+	rules := s.exporter.GetResourceRulesForResource(context.Background(), &model)
 	s.Equal([]string{"Authentication.Properties.password"}, rules.SecretVariables)
 }
 
@@ -1411,7 +1412,7 @@ func (s *DeclarativeResourceTestSuite) apiKeyConnectionExporter(vendor string,
 func exportConnection(t *testing.T, exporter *connectionExporter) (*export.ExportResponse,
 	*tidcommon.ServiceError) {
 	exportService, err := export.Initialize(http.NewServeMux(), []declarativeresource.ResourceExporter{exporter},
-		export.TemplatePlaceholders, eventbusmock.NewEventBusInterfaceMock(t))
+		export.TemplatePlaceholders, eventbusmock.NewEventBusInterfaceMock(t), nil, nil)
 	require.NoError(t, err)
 	return exportService.ReadResources(context.Background(), &export.ExportRequest{
 		Connections: []string{"c-1"}, Options: &export.ExportOptions{Format: "yaml"},

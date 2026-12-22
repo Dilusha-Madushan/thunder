@@ -15,7 +15,7 @@
 // under the License.
 
 import {SettingsCard} from '@thunderid/components';
-import {FlowType, useGetFlows} from '@thunderid/configure-flows';
+import {FlowType, useFlowOpensHere, useGetFlows} from '@thunderid/configure-flows';
 import {Box, Typography, TextField, Autocomplete, CircularProgress, Alert} from '@wso2/oxygen-ui';
 import {useTranslation, Trans} from 'react-i18next';
 import {Link} from 'react-router';
@@ -71,9 +71,16 @@ export default function RecoveryFlowSection({
   const routes = useApplicationRoutes();
   const {t} = useTranslation();
   const selectedFlowId = editedApp.recoveryFlowId ?? application.recoveryFlowId;
-  const {data: recoveryFlowsData, isLoading: loadingRecoveryFlows} = useGetFlows({flowType: FlowType.RECOVERY});
+  const {data: recoveryFlowsData, isLoading: loadingRecoveryFlows} = useGetFlows({
+    flowType: FlowType.RECOVERY,
+    limit: 100,
+    fetchAllPages: true,
+    includeAll: true,
+  });
 
   const recoveryFlowOptions = recoveryFlowsData?.flows ?? [];
+  // A flow of another project has no page here, so its name is not a link.
+  const opensHere = useFlowOpensHere(recoveryFlowOptions.find((flow) => flow.id === selectedFlowId));
 
   return (
     <SettingsCard
@@ -91,11 +98,15 @@ export default function RecoveryFlowSection({
           <Trans
             i18nKey="applications:edit.flows.recoveryFlow.alert"
             components={[
-              <Link
-                key="edit"
-                to={routes.flows.detail(selectedFlowId)}
-                style={{color: 'inherit', fontWeight: 'bold', textDecoration: 'underline'}}
-              />,
+              opensHere ? (
+                <Link
+                  key="edit"
+                  to={routes.flows.detail(selectedFlowId)}
+                  style={{color: 'inherit', fontWeight: 'bold', textDecoration: 'underline'}}
+                />
+              ) : (
+                <span key="edit" />
+              ),
               <Link
                 key="create"
                 to={routes.flows.list()}
@@ -118,14 +129,18 @@ export default function RecoveryFlowSection({
             {...params}
             placeholder={t('applications:edit.flows.recoveryFlow.placeholder')}
             helperText={t('applications:edit.flows.recoveryFlow.hint', {entity: entityLabel})}
-            InputProps={{
-              ...params.InputProps,
-              endAdornment: (
-                <>
-                  {loadingRecoveryFlows ? <CircularProgress color="inherit" size={20} /> : null}
-                  {params.InputProps.endAdornment}
-                </>
-              ),
+            slotProps={{
+              ...params.slotProps,
+
+              input: {
+                ...params.slotProps.input,
+                endAdornment: (
+                  <>
+                    {loadingRecoveryFlows ? <CircularProgress color="inherit" size={20} /> : null}
+                    {params.slotProps.input.endAdornment}
+                  </>
+                ),
+              },
             }}
           />
         )}
@@ -133,7 +148,7 @@ export default function RecoveryFlowSection({
           <li {...props} key={option.id}>
             <Box>
               <Typography variant="body1">{option.name}</Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{color: 'text.secondary'}}>
                 {option.handle}
               </Typography>
             </Box>

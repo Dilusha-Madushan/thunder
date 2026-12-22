@@ -79,10 +79,7 @@ export interface GatePreviewProps {
   showViewportControls?: boolean;
   /** Whether the toolbar shows zoom in/out controls. Defaults to true. */
   showZoomControls?: boolean;
-  viewport?: {
-    width: string | number;
-    height: string | number;
-  };
+  viewport?: {width: string | number; height: string | number};
   colorScheme?: ColorSchemeOption;
   /** When true, the preview tracks the host app's color scheme instead of the toolbar toggle. */
   syncColorSchemeWithSystem?: boolean;
@@ -393,7 +390,7 @@ export default function GatePreview({
                   justifyContent: 'center',
                 }}
               >
-                <Typography variant="caption" color="text.disabled" sx={{fontSize: 10}}>
+                <Typography variant="caption" sx={{color: 'text.disabled', fontSize: 10}}>
                   {displayName
                     ? t('themes.builder.preview.title_with_name', '{{name}} — preview', {name: displayName})
                     : t('themes.builder.preview.label', 'Preview')}

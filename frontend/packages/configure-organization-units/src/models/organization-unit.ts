@@ -135,11 +135,6 @@ export interface OrganizationUnit {
   signOutFlowId?: string | null;
 
   /**
-   * Whether the default sign-out flow is enabled.
-   */
-  isSignOutFlowEnabled?: boolean;
-
-  /**
    * Organization unit logo URL
    * @example 'https://example.com/logo.png'
    */

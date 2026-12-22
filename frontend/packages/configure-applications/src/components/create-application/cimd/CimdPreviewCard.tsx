@@ -42,8 +42,8 @@ export interface CimdPreviewCardProps {
 
 function Row({label, children}: {label: string; children: ReactNode}): JSX.Element {
   return (
-    <Stack direction={{xs: 'column', sm: 'row'}} spacing={{xs: 0.5, sm: 2}} alignItems="flex-start">
-      <Typography variant="body2" color="text.secondary" sx={{minWidth: 140}}>
+    <Stack direction={{xs: 'column', sm: 'row'}} spacing={{xs: 0.5, sm: 2}} sx={{alignItems: 'flex-start'}}>
+      <Typography variant="body2" sx={{color: 'text.secondary', minWidth: 140}}>
         {label}
       </Typography>
       <Box sx={{flex: 1, minWidth: 0}}>{children}</Box>
@@ -71,8 +71,8 @@ export default function CimdPreviewCard({
     <Card variant="outlined" data-testid="cimd-preview-card">
       <CardContent>
         <Stack spacing={2}>
-          <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="space-between">
-            <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', justifyContent: 'space-between'}}>
+            <Stack direction="row" spacing={1.5} sx={{alignItems: 'center'}}>
               <FileBadge size={22} />
               <Typography variant="h5">{preview.clientName}</Typography>
             </Stack>
@@ -86,7 +86,7 @@ export default function CimdPreviewCard({
           <Divider />
 
           <Row label={t('applications:cimd.preview.signInType', 'Sign-in type')}>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{alignItems: 'center'}}>
               {isConfidential ? <KeyRound size={16} /> : <UserRound size={16} />}
               <Typography variant="body2">
                 {isConfidential
@@ -115,7 +115,7 @@ export default function CimdPreviewCard({
           <Row label={t('applications:cimd.preview.redirectUris', 'Redirect URIs')}>
             <Stack spacing={0.5}>
               {[...preview.redirectUris, ...extraRedirectUris].map((uri) => (
-                <Stack key={uri} direction="row" spacing={1} alignItems="center">
+                <Stack key={uri} direction="row" spacing={1} sx={{alignItems: 'center'}}>
                   {redirectUriMarker?.(uri)}
                   <Typography variant="body2" sx={{fontFamily: 'monospace', wordBreak: 'break-all'}}>
                     {uri}
@@ -129,7 +129,7 @@ export default function CimdPreviewCard({
           <Row label={t('applications:cimd.preview.grants', 'Grants')}>
             <Stack spacing={0.5}>
               {[...preview.grantTypes, ...extraGrantTypes].map((grant) => (
-                <Stack key={grant} direction="row" spacing={1} alignItems="center">
+                <Stack key={grant} direction="row" spacing={1} sx={{alignItems: 'center'}}>
                   {grantMarker?.(grant)}
                   <Typography variant="body2">{getGrantTypeLabel(grant, t)}</Typography>
                 </Stack>

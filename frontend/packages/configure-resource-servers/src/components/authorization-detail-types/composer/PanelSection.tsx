@@ -60,9 +60,14 @@ export default function PanelSection({
           {!expanded && summary && (
             <Typography
               variant="caption"
-              color="text.secondary"
               component="div"
-              sx={{display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden'}}
+              sx={{
+                color: 'text.secondary',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }}
             >
               {summary}
             </Typography>

@@ -83,7 +83,7 @@ function ProjectAutoSyncSwitch({
   };
 
   return (
-    <Stack direction="row" spacing={1} alignItems="flex-start" data-testid="auto-apply">
+    <Stack direction="row" spacing={1} data-testid="auto-apply" sx={{alignItems: 'flex-start'}}>
       <Tooltip
         title={
           locked ? t('autoApply.locked', 'Set in the deployment configuration, so it cannot be changed here.') : ''
@@ -100,8 +100,8 @@ function ProjectAutoSyncSwitch({
         </Box>
       </Tooltip>
       <Box sx={{pt: 0.75, minWidth: 0}}>
-        <Stack direction="row" spacing={0.5} alignItems="center">
-          <Typography variant="body2" fontWeight={600}>
+        <Stack direction="row" spacing={0.5} sx={{alignItems: 'center'}}>
+          <Typography variant="body2" sx={{fontWeight: 600}}>
             {label}
           </Typography>
           <Tooltip
@@ -122,14 +122,19 @@ function ProjectAutoSyncSwitch({
             </Box>
           </Tooltip>
         </Stack>
-        <Typography variant="caption" color="text.secondary" component="div">
+        <Typography variant="caption" component="div" sx={{color: 'text.secondary'}}>
           {t('autoApply.projectHint', 'Changes to this project and shared resources deploy to {{target}} on save.', {
             target,
           })}
         </Typography>
         {autoSync &&
           (inherited ? (
-            <Typography variant="caption" color="text.secondary" component="div" data-testid="auto-apply-inherited">
+            <Typography
+              variant="caption"
+              component="div"
+              data-testid="auto-apply-inherited"
+              sx={{color: 'text.secondary'}}
+            >
               {t('autoApply.inherited', 'Follows the organization default')}
             </Typography>
           ) : (
@@ -201,7 +206,7 @@ function OrganizationAutoApplySwitch({target, compact}: {target: string; compact
     </Box>
   );
   return (
-    <Stack direction="row" spacing={1} alignItems="flex-start" data-testid="auto-apply">
+    <Stack direction="row" spacing={1} data-testid="auto-apply" sx={{alignItems: 'flex-start'}}>
       {/* The tooltip stays mounted either way, so the switch is not replaced once the setting is read. */}
       <Tooltip
         title={
@@ -211,11 +216,11 @@ function OrganizationAutoApplySwitch({target, compact}: {target: string; compact
         {control}
       </Tooltip>
       <Box sx={{pt: 0.75}}>
-        <Typography variant="body2" fontWeight={600}>
+        <Typography variant="body2" sx={{fontWeight: 600}}>
           {label}
         </Typography>
         {(!compact || setting.isError) && (
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{color: 'text.secondary'}}>
             {hint}
           </Typography>
         )}

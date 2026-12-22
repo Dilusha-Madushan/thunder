@@ -15,7 +15,7 @@
 // under the License.
 
 import {render, screen} from '@testing-library/react';
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import {describe, it, expect, vi, beforeEach} from 'vitest';
 import PresentationDefinitionSelect from '../PresentationDefinitionSelect';
 

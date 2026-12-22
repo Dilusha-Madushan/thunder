@@ -114,7 +114,7 @@ export default function ResourceValuesView({
 
   if (sections.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{py: 2}}>
+      <Typography variant="body2" sx={{color: 'text.secondary', py: 2}}>
         {t('resourceValues.none', 'Nothing {{name}} runs uses a variable or a secret.', {name})}
       </Typography>
     );
@@ -129,15 +129,14 @@ export default function ResourceValuesView({
     const removing = pending.removing.has(pendingWriteOf(value.kind, value.name));
     return (
       <Box key={key} data-testid={`resource-value-${value.name}`} sx={{py: 1.25, borderTop: 1, borderColor: 'divider'}}>
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{flexWrap: 'wrap', rowGap: 1}}>
+        <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', flexWrap: 'wrap', rowGap: 1}}>
           <Box sx={{flex: 1, minWidth: 180}}>
-            <Typography variant="body2" fontWeight={500}>
+            <Typography variant="body2" sx={{fontWeight: 500}}>
               {fieldLabel(t, value.field)}
             </Typography>
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{display: 'block', fontFamily: 'monospace', overflowWrap: 'anywhere'}}
+              sx={{color: 'text.secondary', display: 'block', fontFamily: 'monospace', overflowWrap: 'anywhere'}}
             >
               {value.name}
             </Typography>
@@ -182,9 +181,9 @@ export default function ResourceValuesView({
                   : t('missing.variablePlaceholder', 'Variable value')
               }
               helperText={value.list ? t('missing.listHint', 'One per line.') : undefined}
-              inputProps={{'aria-label': fieldLabel(t, value.field)}}
+              slotProps={{htmlInput: {'aria-label': fieldLabel(t, value.field)}}}
             />
-            <Stack direction="row" spacing={1} justifyContent="flex-end">
+            <Stack direction="row" spacing={1} sx={{justifyContent: 'flex-end'}}>
               <Button size="small" variant="text" color="inherit" onClick={() => setEditing(null)} disabled={saving}>
                 {t('applyPanel.cancel', 'Cancel')}
               </Button>
@@ -209,7 +208,7 @@ export default function ResourceValuesView({
       {error && <Alert severity="error">{error}</Alert>}
       {sections.map((section: Section) => (
         <Box key={section.key} component="section" aria-label={section.title}>
-          <Stack direction="row" spacing={1} alignItems="center" sx={{mb: 1.5}}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 1.5}}>
             {section.lane && (
               <Box sx={{width: 8, height: 8, borderRadius: 0.5, bgcolor: section.lane.color, flexShrink: 0}} />
             )}
@@ -223,7 +222,7 @@ export default function ResourceValuesView({
               }).length;
               return (
                 <Card key={resource.key} variant="outlined" sx={{p: 2}} data-testid={`resource-card-${resource.key}`}>
-                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{mb: 1}}>
+                  <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', mb: 1}}>
                     <Box
                       sx={{
                         width: 36,
@@ -241,7 +240,7 @@ export default function ResourceValuesView({
                       {section.lane && <LaneIcon name={section.lane.icon} size={18} />}
                     </Box>
                     <Box sx={{flex: 1, minWidth: 0}}>
-                      <Typography variant="body1" fontWeight={600} noWrap>
+                      <Typography variant="body1" noWrap sx={{fontWeight: 600}}>
                         {resource.resourceName ?? resource.resourceId ?? resource.key}
                       </Typography>
                       <Typography variant="caption" color={missing > 0 ? 'warning.main' : 'text.secondary'}>

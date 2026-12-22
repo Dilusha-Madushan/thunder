@@ -53,7 +53,7 @@ describe('RegisterGatewayDialog', () => {
     expect(submit).toBeEnabled();
   });
 
-  it('registers, shows the key once with a warning, then hands over the gateway', async () => {
+  it('registers, shows the key once with a warning, then hands over the runtime', async () => {
     const user = userEvent.setup();
     const onRegistered = vi.fn();
     mockHttpRequest.mockImplementation(createHttpRouter({'POST /gateways': {...gateway, key: 'generated-key'}}));
@@ -108,7 +108,7 @@ describe('RegisterGatewayDialog', () => {
     await user.click(screen.getByRole('button', {name: 'Register'}));
     await screen.findByRole('alert');
 
-    await user.click(screen.getByRole('checkbox', {name: /default gateway/}));
+    await user.click(screen.getByRole('checkbox', {name: /default runtime/}));
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -130,14 +130,14 @@ describe('RegisterGatewayDialog', () => {
     );
   });
 
-  it('registers the gateway as the default when asked', async () => {
+  it('registers the runtime as the default when asked', async () => {
     const user = userEvent.setup();
     mockHttpRequest.mockImplementation(createHttpRouter({'POST /gateways': {...gateway, key: 'k', isDefault: true}}));
     renderWithProviders(<RegisterGatewayDialog open onClose={vi.fn()} onRegistered={vi.fn()} />);
 
     await user.type(screen.getByLabelText(/Name/), 'production');
     await user.type(screen.getByLabelText(/Base URL/), 'https://dp.example.com');
-    await user.click(screen.getByRole('checkbox', {name: /Make this the default gateway/}));
+    await user.click(screen.getByRole('checkbox', {name: /Make this the default runtime/}));
     await user.click(screen.getByRole('button', {name: 'Register'}));
 
     await waitFor(() =>
@@ -156,11 +156,11 @@ describe('RegisterGatewayDialog', () => {
     await user.type(screen.getByLabelText(/Base URL/), 'https://dp.example.com');
     await user.click(screen.getByRole('button', {name: 'Register'}));
 
-    expect(await screen.findByText('Another gateway is already registered under that name.')).toBeInTheDocument();
+    expect(await screen.findByText('Another runtime is already registered under that name.')).toBeInTheDocument();
     expect(screen.queryByText('raw server text')).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Name/), '-2');
-    expect(screen.queryByText('Another gateway is already registered under that name.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Another runtime is already registered under that name.')).not.toBeInTheDocument();
   });
 
   it('closes without registering on cancel', async () => {
@@ -176,7 +176,7 @@ describe('RegisterGatewayDialog', () => {
 });
 
 describe('GatewayDeleteDialog', () => {
-  it('removes the gateway on confirm', async () => {
+  it('removes the runtime on confirm', async () => {
     const user = userEvent.setup();
     const onSuccess = vi.fn();
     mockHttpRequest.mockImplementation(createHttpRouter({'DELETE /gateways/gw-1': null}));
@@ -188,7 +188,7 @@ describe('GatewayDeleteDialog', () => {
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
   });
 
-  it('keeps naming the gateway while it closes, after its caller has cleared it', () => {
+  it('keeps naming the runtime while it closes, after its caller has cleared it', () => {
     const {rerender} = renderWithProviders(
       <GatewayDeleteDialog open gateway={gateway} onClose={vi.fn()} onSuccess={vi.fn()} />,
     );
@@ -198,7 +198,7 @@ describe('GatewayDeleteDialog', () => {
     expect(screen.getByText('Remove the registration of production?')).toBeInTheDocument();
   });
 
-  it('explains why a gateway declared in a file cannot be removed', async () => {
+  it('explains why a runtime declared in a file cannot be removed', async () => {
     const user = userEvent.setup();
     const onSuccess = vi.fn();
     mockHttpRequest.mockRejectedValue(apiError(400, 'GTW-1012'));
@@ -210,7 +210,7 @@ describe('GatewayDeleteDialog', () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it('does nothing without a gateway, and closes on cancel', async () => {
+  it('does nothing without a runtime, and closes on cancel', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     renderWithProviders(<GatewayDeleteDialog open gateway={null} onClose={onClose} onSuccess={vi.fn()} />);
@@ -236,7 +236,7 @@ describe('RotateKeyDialog', () => {
     await user.click(screen.getByRole('button', {name: 'Generate'}));
     // Until the rotation succeeds the key stays masked, with no copy of it in plain text.
     expect(screen.getByLabelText(/New key/)).toHaveAttribute('type', 'password');
-    expect(screen.queryByText('Key to give the gateway')).not.toBeInTheDocument();
+    expect(screen.queryByText('Key to give the runtime')).not.toBeInTheDocument();
 
     await user.click(submit);
 

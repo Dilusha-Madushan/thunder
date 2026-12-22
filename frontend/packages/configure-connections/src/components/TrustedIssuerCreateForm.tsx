@@ -240,7 +240,7 @@ export default function TrustedIssuerCreateForm({
                 </Typography>
               }
             />
-            <Typography variant="caption" color="text.secondary" sx={{display: 'block', ml: '52px'}}>
+            <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', ml: '52px'}}>
               {t(
                 'trustedIssuers:create.form.tokenExchangeEnabled.hint',
                 'Exchange subject tokens from this issuer for access tokens.',
@@ -291,14 +291,14 @@ export default function TrustedIssuerCreateForm({
                 </Typography>
               }
             />
-            <Typography variant="caption" color="text.secondary" sx={{display: 'block', ml: '52px'}}>
+            <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', ml: '52px'}}>
               {t(
                 'trustedIssuers:create.form.idJagEnabled.hint',
                 'Accept and exchange signed identity assertions from this issuer for access tokens.',
               )}
             </Typography>
             {isIdJagAcceptanceUnavailable && (
-              <Typography variant="caption" color="text.secondary" sx={{display: 'block', ml: 6.5}}>
+              <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', ml: 6.5}}>
                 {t(
                   'trustedIssuers:idJag.acceptanceUnavailable',
                   'This server does not accept identity assertions from any issuer.',

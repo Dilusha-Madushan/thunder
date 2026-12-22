@@ -194,9 +194,9 @@ func PrintBanner() {
 
 // StatusBoxString returns a bordered box showing the backend and console URLs
 // for a running server, styled to match the rest of the intro/banner chrome.
-// dataPlaneURL is the quickstart's Data Plane, whose Admin Console is listed too;
-// pass "" for an install that runs a single server.
-func StatusBoxString(baseURL, dataPlaneURL string) string {
+// dataPlaneURL is the quickstart's Data Plane, listed too, with its console when
+// dataPlaneConsole says it serves one; pass "" for an install that runs a single server.
+func StatusBoxString(baseURL, dataPlaneURL string, dataPlaneConsole bool) string {
 	dot := greenStyle.Render("●")
 	width := 9
 	if dataPlaneURL != "" {
@@ -209,7 +209,10 @@ func StatusBoxString(baseURL, dataPlaneURL string) string {
 		dot + " " + label.Render("Console") + CyanStyle.Render(baseURL+"/console"),
 	}
 	if dataPlaneURL != "" {
-		lines = append(lines, dot+" "+label.Render("Data Plane")+CyanStyle.Render(dataPlaneURL+"/console"))
+		if dataPlaneConsole {
+			dataPlaneURL += "/console"
+		}
+		lines = append(lines, dot+" "+label.Render("Data Plane")+CyanStyle.Render(dataPlaneURL))
 	}
 	rows := lipgloss.JoinVertical(lipgloss.Left, lines...)
 
@@ -493,25 +496,18 @@ type credentialAccount struct {
 	creds *setup.AdminCredentials
 }
 
-// credentialAccounts lists the generated accounts in creds. The quickstart has two, and either
-// can be left out when its password was supplied rather than generated.
+// credentialAccounts lists the generated accounts in creds, none when the password was supplied
+// rather than generated.
 func credentialAccounts(creds *setup.AdminCredentials) []credentialAccount {
 	if creds == nil {
 		return nil
 	}
 	var accounts []credentialAccount
 	if creds.Password != "" {
-		hint := "Sign in to the Console with these credentials"
-		if creds.ServiceDesk != nil {
-			hint = "Sign in to the Control Plane console with these credentials"
-		}
-		accounts = append(accounts, credentialAccount{title: "Admin credentials", hint: hint, creds: creds})
-	}
-	if creds.ServiceDesk != nil {
 		accounts = append(accounts, credentialAccount{
-			title: "Service Desk Admin credentials",
-			hint:  "Sign in to the Data Plane Admin Console with these credentials",
-			creds: creds.ServiceDesk,
+			title: "Admin credentials",
+			hint:  "Sign in to the Console with these credentials",
+			creds: creds,
 		})
 	}
 	return accounts

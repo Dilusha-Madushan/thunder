@@ -234,9 +234,8 @@ export default function AddMemberDialog({
             </Typography>
             <Typography
               variant="caption"
-              color="text.secondary"
               noWrap
-              sx={{fontFamily: 'monospace', fontSize: '0.7rem'}}
+              sx={{color: 'text.secondary', fontFamily: 'monospace', fontSize: '0.7rem'}}
             >
               {params.row.id}
             </Typography>

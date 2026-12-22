@@ -37,12 +37,15 @@ export { expect } from "@playwright/test";
 export { routes, ConsoleRoutes };
 
 // Re-export page objects
-export { ConsoleSigninPage } from "../../pages/authentication";
+export { ConsoleSigninPage, TotpSigninPage } from "../../pages/authentication";
 export { UsersPage, type UserFormData } from "../../pages/user-management";
+export { RolesPage } from "../../pages/roles";
 export { AgentOnboardingPage, AgentDetailsPage } from "../../pages/agents";
+export { ProjectsPage, type ProjectFormData } from "../../pages/projects";
 
 // Re-export API helpers so hooks can construct them without reaching into utils/
 export { UsersApi, type ApiUser, type ApiSharingPolicy } from "../../utils/users-api";
+export { RolesApi, type ApiRole, type ApiRoleAssignment } from "../../utils/roles-api";
 export { OrganizationUnitsApi, type ApiOrganizationUnit } from "../../utils/organization-units-api";
 export { type ApiAccessStatus } from "../../utils/api-request";
 export { UserTypesApi, type ApiUserType } from "../../utils/user-types-api";
@@ -51,3 +54,4 @@ export { FlowsApi, type ApiFlow } from "../../utils/flows-api";
 export { ConnectionsApi, type ApiConnection } from "../../utils/connections-api";
 export { AgentsApi, type ApiAgent } from "../../utils/agents-api";
 export { SessionsApi, type ApiSession } from "../../utils/sessions-api";
+export { ProjectsApi, type ApiProject } from "../../utils/projects-api";

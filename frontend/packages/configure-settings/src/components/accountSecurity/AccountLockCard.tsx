@@ -148,7 +148,7 @@ export default function AccountLockCard({
       data-testid={`account-lock-${category}`}
       sx={{border: 1, borderColor: 'divider', borderRadius: 1, p: 3}}
     >
-      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
+      <Stack direction="row" spacing={2} sx={{alignItems: 'center', justifyContent: 'space-between'}}>
         <Typography variant="h6">{title}</Typography>
         <Switch
           checked={form.enabled}
@@ -175,7 +175,7 @@ export default function AccountLockCard({
             <Typography variant="subtitle2" sx={{mb: 1}}>
               {t('settings:accountLock.threshold.label', 'Lock after')}
             </Typography>
-            <Stack direction="row" spacing={1} useFlexGap alignItems="flex-start" sx={{flexWrap: 'wrap'}}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{alignItems: 'flex-start', flexWrap: 'wrap'}}>
               <TextField
                 type="number"
                 size="small"
@@ -208,7 +208,7 @@ export default function AccountLockCard({
               />
             </Stack>
             {/* The window is the longest gap between failures, not a fixed period. */}
-            <Typography variant="body2" color="text.secondary" sx={{mt: 1}}>
+            <Typography variant="body2" sx={{color: 'text.secondary', mt: 1}}>
               {t(
                 'settings:accountLock.window.hint',
                 'A longer gap between two failed attempts starts the count again.',
@@ -239,7 +239,7 @@ export default function AccountLockCard({
                         CATEGORY_FALLBACKS[category].methodLabel,
                       )}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{color: 'text.secondary'}}>
                       {t(
                         `settings:accountLock.granularity.authenticationMethodHint.${category}`,
                         CATEGORY_FALLBACKS[category].methodHint,
@@ -260,7 +260,7 @@ export default function AccountLockCard({
                         CATEGORY_FALLBACKS[category].accountLabel,
                       )}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{color: 'text.secondary'}}>
                       {t(
                         `settings:accountLock.granularity.accountHint.${category}`,
                         CATEGORY_FALLBACKS[category].accountHint,
@@ -312,7 +312,7 @@ export default function AccountLockCard({
                     <Typography variant="subtitle2" sx={{mb: 0.5}}>
                       {t('settings:accountLock.decay.label', 'Reset lockout progression')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{mb: 1.5}}>
+                    <Typography variant="body2" sx={{color: 'text.secondary', mb: 1.5}}>
                       {t(
                         'settings:accountLock.decay.hint',
                         'Restart the lockout sequence if no new lockout occurs within this period after the last one ends.',
@@ -338,7 +338,7 @@ export default function AccountLockCard({
                   <Typography variant="subtitle2" sx={{mb: 0.5}}>
                     {t('settings:accountLock.ceiling.label', 'Consecutive failure limit')}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{mb: 1.5}}>
+                  <Typography variant="body2" sx={{color: 'text.secondary', mb: 1.5}}>
                     {t(`settings:accountLock.ceiling.hint.${category}`, CATEGORY_FALLBACKS[category].ceilingHint)}
                   </Typography>
                   <TextField
@@ -383,8 +383,7 @@ export default function AccountLockCard({
                     <Typography
                       id={`notify-hint-${category}`}
                       variant="caption"
-                      color="text.secondary"
-                      sx={{display: 'block'}}
+                      sx={{color: 'text.secondary', display: 'block'}}
                     >
                       {t(
                         'settings:accountLock.notify.hint',

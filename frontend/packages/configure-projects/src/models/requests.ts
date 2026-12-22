@@ -14,6 +14,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
+import type {ManagedType} from './managed-types';
+
 /**
  * The body of a create project request (`POST /projects`).
  *
@@ -23,4 +25,16 @@ export interface CreateProjectRequest {
   handle: string;
   displayName: string;
   description?: string;
+  managedTypes?: ManagedType[];
+}
+
+/**
+ * The body of an update project request (`PUT /projects/{id}`). Leaving out the managed types keeps them.
+ *
+ * @public
+ */
+export interface UpdateProjectRequest {
+  displayName: string;
+  description?: string;
+  managedTypes?: ManagedType[];
 }

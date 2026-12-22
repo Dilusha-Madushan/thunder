@@ -58,11 +58,13 @@ vi.mock('@thunderid/configure-organization-units', async (importOriginal) => ({
 
 const mockSetIsEmailOtpMfaEnabled = vi.fn();
 const mockSetIsSmsOtpMfaEnabled = vi.fn();
+const mockSetIsTotpMfaEnabled = vi.fn();
 const mockSetSmsOtpSenderId = vi.fn();
 let mockContextState: {
   integrations: Record<string, boolean>;
   isEmailOtpMfaEnabled: boolean;
   isSmsOtpMfaEnabled: boolean;
+  isTotpMfaEnabled: boolean;
   smsOtpSenderId: string;
   selectedAuthFlow: BasicFlowDefinition | null;
 };
@@ -72,6 +74,7 @@ vi.mock('@/hooks/useApplicationCreateContext', () => ({
     ...mockContextState,
     setIsEmailOtpMfaEnabled: mockSetIsEmailOtpMfaEnabled,
     setIsSmsOtpMfaEnabled: mockSetIsSmsOtpMfaEnabled,
+    setIsTotpMfaEnabled: mockSetIsTotpMfaEnabled,
     setSmsOtpSenderId: mockSetSmsOtpSenderId,
   }),
 }));
@@ -83,6 +86,7 @@ describe('ConfigureMfaSettings', () => {
       integrations: {},
       isEmailOtpMfaEnabled: false,
       isSmsOtpMfaEnabled: false,
+      isTotpMfaEnabled: false,
       smsOtpSenderId: '',
       selectedAuthFlow: null,
     };
@@ -121,6 +125,58 @@ describe('ConfigureMfaSettings', () => {
 
     const smsRow = screen.getByTestId('auth-method-sms-otp');
     expect(within(smsRow).getByRole('switch')).not.toBeDisabled();
+  });
+
+  // An authenticator app needs no connection, so it is always available.
+  it('renders the authenticator app as always available', () => {
+    renderExpanded();
+
+    expect(screen.getByText('Authenticator app (TOTP)')).toBeInTheDocument();
+    const totpRow = screen.getByTestId('auth-method-totp');
+    expect(within(totpRow).getByRole('switch')).not.toBeDisabled();
+  });
+
+  it('toggles authenticator app MFA on click', async () => {
+    const user = userEvent.setup();
+    renderExpanded();
+
+    await user.click(within(screen.getByTestId('auth-method-totp')).getByRole('switch'));
+
+    expect(mockSetIsTotpMfaEnabled).toHaveBeenCalledWith(true);
+  });
+
+  // Users declared in a resource file cannot set up an authenticator app. With it as the only second factor they
+  // cannot sign in; with another one on, the flow lets them choose that one instead.
+  const onlyFactorNote =
+    "Users declared in a resource file can't set up an authenticator app, so they can't sign in to this application.";
+  const choiceNote =
+    "Users declared in a resource file can't set up an authenticator app, so they need to choose another second factor.";
+  it.each([
+    {factors: 'the authenticator app only', totp: true, email: false, sms: false, note: onlyFactorNote},
+    {factors: 'the authenticator app and Email OTP', totp: true, email: true, sms: false, note: choiceNote},
+    {factors: 'the authenticator app and SMS OTP', totp: true, email: false, sms: true, note: choiceNote},
+    {factors: 'Email OTP only', totp: false, email: true, sms: false, note: null},
+  ])('notes what users declared in a resource file can do with $factors', ({totp, email, sms, note}) => {
+    mockContextState.isTotpMfaEnabled = totp;
+    mockContextState.isEmailOtpMfaEnabled = email;
+    mockContextState.isSmsOtpMfaEnabled = sms;
+    renderExpanded();
+
+    [onlyFactorNote, choiceNote].forEach((text: string) => {
+      expect(screen.queryByText(text) !== null).toBe(text === note);
+    });
+  });
+
+  it('turns the authenticator app off with the group checkbox', async () => {
+    mockContextState.isTotpMfaEnabled = true;
+    mockContextState.isEmailOtpMfaEnabled = true;
+    const user = userEvent.setup();
+    render(<ConfigureMfaSettings />);
+
+    const groupCheckbox = within(screen.getByTestId('application-configure-mfa-settings')).getAllByRole('checkbox')[0];
+    await user.click(groupCheckbox);
+
+    expect(mockSetIsTotpMfaEnabled).toHaveBeenCalledWith(false);
   });
 
   it('toggles Email OTP MFA on click', async () => {

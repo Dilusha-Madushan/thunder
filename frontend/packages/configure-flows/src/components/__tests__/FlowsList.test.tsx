@@ -24,7 +24,8 @@ import {
   type RenderOptions,
   type RenderResult,
 } from '@testing-library/react';
-import {CapabilitiesProvider, ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
+import {CapabilitiesProvider} from '@thunderid/contexts';
 import {DataGrid} from '@wso2/oxygen-ui';
 import type {JSX, ReactElement, ReactNode} from 'react';
 import {MemoryRouter} from 'react-router';
@@ -183,6 +184,8 @@ vi.mock('@wso2/oxygen-ui', async () => {
   const actual = await vi.importActual('@wso2/oxygen-ui');
   return {
     ...actual,
+    // No theme provider wraps these tests, and the empty notice's illustration reads theme colors.
+    StatusIllustration: () => null,
     DataGrid: {
       ...((actual as {DataGrid?: Record<string, unknown>}).DataGrid ?? {}),
       GridColDef: {},
@@ -294,7 +297,7 @@ describe('FlowsList', () => {
         </MemoryRouter>,
       );
 
-      expect(mockUseGetFlowsParams).toHaveBeenCalledWith({projectId: undefined});
+      expect(mockUseGetFlowsParams).toHaveBeenCalledWith({projectId: undefined, includeAll: true});
     });
   });
 
@@ -470,7 +473,7 @@ describe('FlowsList', () => {
   });
 
   describe('Empty State', () => {
-    it('should render empty table when no flows exist', () => {
+    it('should render the empty notice in place of the table when no flows exist', () => {
       mockUseGetFlowsReturn = {
         data: {flows: []},
         isLoading: false,
@@ -484,8 +487,8 @@ describe('FlowsList', () => {
         </MemoryRouter>,
       );
 
-      expect(screen.getByTestId('data-grid')).toBeInTheDocument();
-      expect(screen.queryByTestId('row-flow-1')).not.toBeInTheDocument();
+      expect(screen.getByRole('heading', {level: 2})).toBeInTheDocument();
+      expect(screen.queryByTestId('data-grid')).not.toBeInTheDocument();
     });
 
     it('should handle undefined data gracefully', () => {
@@ -502,7 +505,8 @@ describe('FlowsList', () => {
         </MemoryRouter>,
       );
 
-      expect(screen.getByTestId('data-grid')).toBeInTheDocument();
+      expect(screen.getByRole('heading', {level: 2})).toBeInTheDocument();
+      expect(screen.queryByTestId('data-grid')).not.toBeInTheDocument();
     });
   });
 

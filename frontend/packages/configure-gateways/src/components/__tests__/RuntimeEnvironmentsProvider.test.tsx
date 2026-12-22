@@ -90,6 +90,7 @@ function source(pipelineFails = false): DeploySource {
     projects: unused,
     autoApply: unused,
     setAutoApply: unused,
+    maxRuntimes: unused,
     setProjectAutoSync: unused,
     projectStatus: unused,
     runningReferences,

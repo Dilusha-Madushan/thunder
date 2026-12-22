@@ -19,3 +19,4 @@
  */
 
 export { ConsoleSigninPage } from "./console-signin.page";
+export { TotpSigninPage } from "./totp-signin.page";

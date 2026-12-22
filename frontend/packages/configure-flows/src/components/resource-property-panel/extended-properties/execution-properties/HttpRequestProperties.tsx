@@ -39,11 +39,7 @@ function HttpRequestProperties({resource, onChange}: CommonResourcePropertiesPro
   const responseMapping = (properties['responseMapping'] as Record<string, string>) || {};
   const responseMappingEntries = Object.entries(responseMapping);
   const errorHandling =
-    (properties['errorHandling'] as {
-      failOnError?: boolean;
-      retryCount?: number;
-      retryDelay?: number;
-    }) || {};
+    (properties['errorHandling'] as {failOnError?: boolean; retryCount?: number; retryDelay?: number}) || {};
 
   const entriesToRecord = (entries: [string, string][]): Record<string, string> => Object.fromEntries(entries);
 
@@ -56,8 +52,8 @@ function HttpRequestProperties({resource, onChange}: CommonResourcePropertiesPro
   };
 
   return (
-    <Stack gap={2}>
-      <Typography variant="body2" color="text.secondary">
+    <Stack sx={{gap: 2}}>
+      <Typography variant="body2" sx={{color: 'text.secondary'}}>
         {t('flows:core.executions.httpRequest.description')}
       </Typography>
 
@@ -182,7 +178,7 @@ function HttpRequestProperties({resource, onChange}: CommonResourcePropertiesPro
             fullWidth
             size="small"
             type="number"
-            inputProps={{min: 1, max: 20}}
+            slotProps={{htmlInput: {min: 1, max: 20}}}
           />
         )}
       </VariableBinding>
@@ -210,7 +206,7 @@ function HttpRequestProperties({resource, onChange}: CommonResourcePropertiesPro
 
       <div>
         <FormLabel>{t('flows:core.executions.httpRequest.errorHandling.label')}</FormLabel>
-        <Stack gap={1} sx={{pl: 1}}>
+        <Stack sx={{gap: 1, pl: 1}}>
           <FormControlLabel
             control={
               <Checkbox
@@ -242,7 +238,7 @@ function HttpRequestProperties({resource, onChange}: CommonResourcePropertiesPro
             fullWidth
             size="small"
             type="number"
-            inputProps={{min: 0, max: 5}}
+            slotProps={{htmlInput: {min: 0, max: 5}}}
           />
 
           <DraftTextField
@@ -259,7 +255,7 @@ function HttpRequestProperties({resource, onChange}: CommonResourcePropertiesPro
             fullWidth
             size="small"
             type="number"
-            inputProps={{min: 0, max: 5000}}
+            slotProps={{htmlInput: {min: 0, max: 5000}}}
           />
         </Stack>
       </div>

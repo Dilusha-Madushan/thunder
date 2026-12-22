@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import {render, screen, userEvent, waitFor} from '@thunderid/test-utils';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {fakeHttp, SERVER, type Call} from '../../__tests__/fakeHttp';
@@ -50,7 +50,7 @@ describe('AutoApplySwitch', () => {
     });
     render(<AutoApplySwitch target="Development" />);
 
-    await userEvent.click(await screen.findByRole('checkbox'));
+    await userEvent.click(await screen.findByRole('switch'));
 
     await waitFor(() => expect(showToast).toHaveBeenCalledWith('Auto-sync could not be changed.', 'error'));
     expect(showToast).not.toHaveBeenCalledWith(expect.stringContaining('connection refused'), 'error');
@@ -97,7 +97,7 @@ describe('AutoApplySwitch', () => {
       </ProjectScopeProvider>,
     );
 
-    const toggle = await screen.findByRole('checkbox', {name: 'Auto-sync from configuration'});
+    const toggle = await screen.findByRole('switch', {name: 'Auto-sync from configuration'});
     await waitFor(() => expect(toggle).toBeChecked());
     await userEvent.click(toggle);
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -126,7 +126,7 @@ describe('AutoApplySwitch', () => {
       </ProjectScopeProvider>,
     );
 
-    const toggle = await screen.findByRole('checkbox', {name: 'Auto-sync from configuration'});
+    const toggle = await screen.findByRole('switch', {name: 'Auto-sync from configuration'});
     await waitFor(() => expect(toggle).toBeEnabled());
     await userEvent.click(toggle);
 

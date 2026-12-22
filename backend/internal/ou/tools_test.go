@@ -65,7 +65,7 @@ func (suite *OUToolsTestSuite) TestListOrganizationUnits_Success() {
 		},
 	}
 
-	mockService.On("GetOrganizationUnitList", mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+	mockService.On("GetOrganizationOUList", mock.Anything, mock.Anything, mock.Anything, mock.Anything, false).
 		Return(&OrganizationUnitListResponse{
 			TotalResults:      2,
 			OrganizationUnits: expectedOUs,
@@ -103,7 +103,7 @@ func (suite *OUToolsTestSuite) TestListOrganizationUnits_Error() {
 	mockService := NewOrganizationUnitServiceInterfaceMock(suite.T())
 	tools := &ouTools{ouService: mockService}
 
-	mockService.On("GetOrganizationUnitList", mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+	mockService.On("GetOrganizationOUList", mock.Anything, mock.Anything, mock.Anything, mock.Anything, false).
 		Return(nil, &tidcommon.ServiceError{
 			ErrorDescription: tidcommon.I18nMessage{DefaultValue: "database error"},
 		})

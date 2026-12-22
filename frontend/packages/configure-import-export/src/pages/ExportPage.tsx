@@ -15,8 +15,18 @@
 // under the License.
 
 import {DocumentTitle, QueryErrorNotice} from '@thunderid/components';
+import {useProjectScope} from '@thunderid/configure-projects';
 import {useLogger} from '@thunderid/logger/react';
-import {AppBreadcrumbs, Box, CircularProgress, IconButton, LinearProgress, Stack, Typography} from '@wso2/oxygen-ui';
+import {
+  Alert,
+  AppBreadcrumbs,
+  Box,
+  CircularProgress,
+  IconButton,
+  LinearProgress,
+  Stack,
+  Typography,
+} from '@wso2/oxygen-ui';
 import {X} from '@wso2/oxygen-ui-icons-react';
 import type {JSX} from 'react';
 import {useCallback, useEffect, useMemo} from 'react';
@@ -32,6 +42,8 @@ export default function ExportPage(): JSX.Element {
   const logger = useLogger('ExportPage');
   const routes = useImportExportRoutes();
   const {mutate, data, isPending, error} = useExportConfiguration();
+  // In a project, only the project's own resources are exported.
+  const {projectId} = useProjectScope();
 
   const fetchExport = useCallback((): void => {
     mutate({
@@ -54,8 +66,13 @@ export default function ExportPage(): JSX.Element {
       serverConfigs: ['*'],
       credentialConfigurations: ['*'],
       presentationDefinitions: ['*'],
+      notificationTemplates: ['*'],
+      ...(projectId ? {projectId} : {}),
+      // A control plane holds only the projects, so it reads the rest from its default gateway. A deployment that
+      // holds its own configuration ignores this.
+      options: {throughDefaultGateway: true},
     });
-  }, [mutate]);
+  }, [mutate, projectId]);
 
   // Fetch export data on component mount
   useEffect(() => {
@@ -127,11 +144,20 @@ export default function ExportPage(): JSX.Element {
             flexDirection: 'column',
           }}
         >
+          {projectId && (
+            <Alert severity="info" sx={{mb: 3}} data-testid="project-export-notice">
+              {t(
+                'export.page.projectOnly',
+                "Only this project's resources are exported. Resources at the organization level are left out.",
+              )}
+            </Alert>
+          )}
+
           {isPending && (
             <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400}}>
               <Stack spacing={2} sx={{alignItems: 'center'}}>
                 <CircularProgress />
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{color: 'text.secondary'}}>
                   {t('export.page.loading')}
                 </Typography>
               </Stack>

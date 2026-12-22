@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import {fireEvent, render, screen} from '@thunderid/test-utils';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import VerifiableCredentialCreatePage from '../VerifiableCredentialCreatePage';
@@ -131,6 +131,30 @@ describe('VerifiableCredentialCreatePage', () => {
     }));
   });
 
+  // A failed lookup says nothing about how many organization units exist, so the wizard neither skips the
+  // step nor creates the configuration without one.
+  it('stays on the organization unit step and offers a retry when the organization units cannot be loaded', () => {
+    const mockRefetch = vi.fn();
+    mockUseHasMultipleOUs.mockReturnValue({
+      hasMultipleOUs: false,
+      isLoading: false,
+      isError: true,
+      error: new Error('Boom'),
+      refetch: mockRefetch,
+      ouList: [{id: 'ou-a'}],
+    });
+    render(<VerifiableCredentialCreatePage />);
+
+    expect(screen.getByText('The organization units could not be loaded.')).toBeInTheDocument();
+    expect(screen.queryByText('Boom')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'fill name'})).not.toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Cancel'})).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Refresh'}));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+    expect(mockMutate).not.toHaveBeenCalled();
+  });
+
   it('asks for an organization unit outside a project', () => {
     render(<VerifiableCredentialCreatePage />);
 
@@ -162,7 +186,7 @@ describe('VerifiableCredentialCreatePage', () => {
     expect(request).not.toHaveProperty('ouId');
   });
 
-  it("asks for one of the project's organization units when the project has any", () => {
+  it('asks for an organization unit when there is more than one', () => {
     renderInProject();
 
     expect(screen.getByTestId('ou-step')).toHaveAttribute('data-project-id', 'project-1');

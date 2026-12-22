@@ -19,7 +19,7 @@ import {useCapabilitiesContext} from '@thunderid/contexts';
 import {useLogger} from '@thunderid/logger/react';
 import {Button, PageContent, PageTitle} from '@wso2/oxygen-ui';
 import {Plus} from '@wso2/oxygen-ui-icons-react';
-import {useCallback, type JSX} from 'react';
+import {useState, useCallback, type JSX} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useNavigate} from 'react-router';
 import TranslationsList from '@/components/TranslationsList';
@@ -49,6 +49,7 @@ import useTranslationRoutes from '@/hooks/useTranslationRoutes';
  */
 export default function TranslationsListPage(): JSX.Element {
   const {t} = useTranslation('translations');
+  const [isListEmpty, setIsListEmpty] = useState(false);
   const navigate = useNavigate();
   const logger = useLogger('TranslationsListPage');
   const routes = useTranslationRoutes();
@@ -62,6 +63,13 @@ export default function TranslationsListPage(): JSX.Element {
     });
   }, [navigate, logger, routes]);
 
+  // The create action. While the list is empty it moves from the page title into the empty notice.
+  const addAction = can('i18n', 'create') ? (
+    <Button variant="contained" startIcon={<Plus size={18} />} onClick={handleAddLanguage}>
+      {t('listing.addLanguage')}
+    </Button>
+  ) : undefined;
+
   return (
     <PageContent>
       <DocumentTitle title={t('page.title', 'Translations')} />
@@ -70,16 +78,10 @@ export default function TranslationsListPage(): JSX.Element {
         <PageTitle.SubHeader>
           {t('page.subtitle')} <ExternalLink docKey="translations" />
         </PageTitle.SubHeader>
-        <PageTitle.Actions>
-          {can('i18n', 'create') && (
-            <Button variant="contained" startIcon={<Plus size={18} />} onClick={handleAddLanguage}>
-              {t('listing.addLanguage')}
-            </Button>
-          )}
-        </PageTitle.Actions>
+        <PageTitle.Actions>{!isListEmpty && addAction}</PageTitle.Actions>
       </PageTitle>
 
-      <TranslationsList />
+      <TranslationsList emptyAction={addAction} onEmptyChange={setIsListEmpty} />
     </PageContent>
   );
 }

@@ -292,7 +292,7 @@ export default function EditSchemaSettings({
                     />
                   }
                   label={
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
+                    <Stack direction="row" spacing={0.5} sx={{alignItems: 'center'}}>
                       <span>{t('common:form.required', 'Required')}</span>
                       <Info size={14} color="inherit" />
                     </Stack>
@@ -317,7 +317,7 @@ export default function EditSchemaSettings({
                       />
                     }
                     label={
-                      <Stack direction="row" alignItems="center" spacing={0.5} sx={{whiteSpace: 'nowrap'}}>
+                      <Stack direction="row" spacing={0.5} sx={{alignItems: 'center', whiteSpace: 'nowrap'}}>
                         <span>{t('agentTypes:promptOnCreate', 'Ask when created')}</span>
                         <Info size={14} color="inherit" />
                       </Stack>
@@ -343,7 +343,7 @@ export default function EditSchemaSettings({
                       />
                     }
                     label={
-                      <Stack direction="row" alignItems="center" spacing={0.5}>
+                      <Stack direction="row" spacing={0.5} sx={{alignItems: 'center'}}>
                         <span>{t('agentTypes:unique', 'Unique')}</span>
                         <Info size={14} color="inherit" />
                       </Stack>
@@ -377,7 +377,7 @@ export default function EditSchemaSettings({
                       />
                     }
                     label={
-                      <Stack direction="row" alignItems="center" spacing={0.5}>
+                      <Stack direction="row" spacing={0.5} sx={{alignItems: 'center'}}>
                         <span>{t('agentTypes:credential', 'Credential')}</span>
                         <Info size={14} color="inherit" />
                       </Stack>
@@ -459,7 +459,7 @@ export default function EditSchemaSettings({
                   </Button>
                 </Box>
                 {property.enum.length > 0 && (
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap'}}>
                     {property.enum.map((val) => (
                       <Chip
                         key={val}

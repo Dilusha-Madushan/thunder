@@ -62,14 +62,14 @@ export default function GatewayDeleteDialog({
         onSuccess();
       },
       onError: (err: Error) => {
-        logger.error('Failed to remove gateway', {error: err});
+        logger.error('Failed to remove runtime', {error: err});
       },
     });
   };
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{t('gateways:delete.title', 'Remove gateway')}</DialogTitle>
+      <DialogTitle>{t('gateways:delete.title', 'Remove runtime')}</DialogTitle>
       <DialogContent>
         <Typography variant="body2">
           {t('gateways:delete.confirm', 'Remove the registration of {{name}}?', {name: shown?.name})}
@@ -77,7 +77,7 @@ export default function GatewayDeleteDialog({
         <Alert severity="info" sx={{mt: 2}}>
           {t(
             'gateways:delete.disclaimer',
-            'The gateway itself is not changed. It keeps running with the configuration it already holds.',
+            'The runtime itself is not changed. It keeps running with the configuration it already holds.',
           )}
         </Alert>
         {deleteGateway.error && (
@@ -86,7 +86,7 @@ export default function GatewayDeleteDialog({
               deleteGateway.error,
               tForErrors,
               'delete.error',
-              'The gateway could not be removed. Please try again.',
+              'The runtime could not be removed. Please try again.',
             )}
           </Alert>
         )}

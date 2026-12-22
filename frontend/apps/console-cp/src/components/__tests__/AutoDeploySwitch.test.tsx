@@ -57,7 +57,7 @@ describe('AutoDeploySwitch', () => {
   it('asks first, saying it reaches every project, then turns auto deploy on', async () => {
     render(<AutoDeploySwitch />);
 
-    await userEvent.click(screen.getByRole('checkbox', {name: 'Auto deploy configuration to Development'}));
+    await userEvent.click(screen.getByRole('switch', {name: 'Auto deploy configuration to Development'}));
     expect(screen.getByText('Turn on auto deploy to Development?')).toBeInTheDocument();
     expect(screen.getByText('This applies to all projects in the organization.')).toBeInTheDocument();
     await userEvent.click(screen.getByTestId('auto-deploy-confirm-button'));
@@ -70,7 +70,7 @@ describe('AutoDeploySwitch', () => {
     state.pending = 2;
     render(<AutoDeploySwitch />);
 
-    await userEvent.click(screen.getByRole('checkbox', {name: 'Auto deploy configuration to Development'}));
+    await userEvent.click(screen.getByRole('switch', {name: 'Auto deploy configuration to Development'}));
     expect(screen.getByText('2 changes behind')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', {name: 'Deploy and turn on'}));
 
@@ -83,7 +83,7 @@ describe('AutoDeploySwitch', () => {
     state.applyVersion.mockRejectedValue(new Error('missing values'));
     render(<AutoDeploySwitch />);
 
-    await userEvent.click(screen.getByRole('checkbox', {name: 'Auto deploy configuration to Development'}));
+    await userEvent.click(screen.getByRole('switch', {name: 'Auto deploy configuration to Development'}));
     await userEvent.click(screen.getByRole('button', {name: 'Deploy and turn on'}));
 
     expect(showToast).toHaveBeenCalledWith(
@@ -104,7 +104,7 @@ describe('AutoDeploySwitch', () => {
     expect(screen.getByLabelText('Auto deploy configuration to Development')).toBeDisabled();
   });
 
-  it('locks turning auto deploy on while changes are pending for an admin who cannot update gateways', () => {
+  it('locks turning auto deploy on while changes are pending for an admin who cannot update runtimes', () => {
     state.pending = 2;
     render(
       <CapabilitiesProvider capabilities={{can: (resource) => resource !== 'gateway', isLoading: false}}>
@@ -115,7 +115,7 @@ describe('AutoDeploySwitch', () => {
     expect(screen.getByLabelText('Auto deploy configuration to Development')).toBeDisabled();
   });
 
-  it('lets an admin who cannot update gateways turn auto deploy on when nothing is pending, and off', () => {
+  it('lets an admin who cannot update runtimes turn auto deploy on when nothing is pending, and off', () => {
     const capabilities = {can: (resource: string) => resource !== 'gateway', isLoading: false};
     const {unmount} = render(
       <CapabilitiesProvider capabilities={capabilities}>
@@ -139,7 +139,7 @@ describe('AutoDeploySwitch', () => {
     state.enabled = true;
     render(<AutoDeploySwitch />);
 
-    await userEvent.click(screen.getByRole('checkbox', {name: 'Auto deploy configuration to Development'}));
+    await userEvent.click(screen.getByRole('switch', {name: 'Auto deploy configuration to Development'}));
     expect(screen.getByText('Turn off auto deploy to Development?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', {name: 'Turn off'}));
 

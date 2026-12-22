@@ -28,6 +28,20 @@ export const UIMessages = {
   /** The gate sign-in page. */
   signIn: {
     returnToApplicationUnavailable: "Please return to the application and try again.",
+    /**
+     * The authenticator app screens of the "Password + TOTP" flow template. Their text is the signin
+     * translations in backend/cmd/server/bootstrap/01-default-resources.yaml, not the Console catalog.
+     */
+    totp: {
+      setupTitle: "Set up your authenticator app",
+      openInApp: "Open in authenticator app",
+      showSetupKey: "Can't scan it? Enter this key instead",
+      expiresIn: /This QR code expires in \d+:\d{2}/,
+      setupSubmit: "Continue",
+      codeTitle: "Enter your authenticator code",
+      entryLabel: "Entry",
+      codeSubmit: "Verify",
+    },
   },
   /** The lifecycle Actions menu, its dialogs, banners and toasts on the details pages. */
   accountStatus: {
@@ -126,5 +140,30 @@ export const UIMessages = {
   agentOwnerVerification: {
     notVerified: "Not verified",
     noEmailProvider: "The flow has no usable email provider on its Send Email step",
+  },
+  /** The confirmation shown before a role assignment is removed, from a role or from a user. */
+  roleAssignmentRemoval: {
+    remove: "Remove",
+    cancel: "Cancel",
+    fromRoleTitle: "Remove assignment",
+    fromRoleBody: (name: string) => `Are you sure you want to remove ${name} from this role?`,
+    fromUserTitle: "Remove role",
+    fromUserBody: (role: string) => `Are you sure you want to remove the ${role} role from this user?`,
+    fromUserRemoveLabel: (role: string) => `Remove ${role}`,
+  },
+  /** The projects list, create page and delete dialog. */
+  projects: {
+    add: "Add project",
+    emptyCreate: "Create a project",
+    create: "Create",
+    cancel: "Cancel",
+    delete: "Delete",
+    deleteLabel: (name: string) => `Delete ${name}`,
+    deleteTitle: "Delete project",
+    deleteBody: (name: string) => `Are you sure you want to delete the project "${name}"?`,
+    search: "Search projects",
+    handleFormat:
+      "Handle may contain only lowercase letters, numbers, hyphens and underscores, and must start and end with a letter or a number",
+    handleConflict: "Supply a handle that no other project uses",
   },
 } as const;

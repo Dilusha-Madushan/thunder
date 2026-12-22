@@ -107,8 +107,7 @@ function UserProfileModal({ open, onClose }: UserProfileModalProps) {
           <Box sx={{ flex: 1 }}>
             <Typography
               variant="h6"
-              color="primary.contrastText"
-              fontWeight={600}
+              sx={{ color: "primary.contrastText", fontWeight: 600 }}
             >
               {payload.username || payload.sub || "User"}
             </Typography>
@@ -130,8 +129,7 @@ function UserProfileModal({ open, onClose }: UserProfileModalProps) {
               {payload.ouName && (
                 <Typography
                   variant="body2"
-                  color="primary.contrastText"
-                  sx={{ opacity: 0.8 }}
+                  sx={{ color: "primary.contrastText", opacity: 0.8 }}
                 >
                   {payload.ouName}
                 </Typography>
@@ -143,7 +141,7 @@ function UserProfileModal({ open, onClose }: UserProfileModalProps) {
         <Box sx={{ p: 3 }}>
           <Stack spacing={3}>
             <Box>
-              <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 2 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
                 User Details
               </Typography>
               <Stack spacing={0}>
@@ -163,7 +161,7 @@ function UserProfileModal({ open, onClose }: UserProfileModalProps) {
                   mb: 1,
                 }}
               >
-                <Typography variant="subtitle2" fontWeight={600}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                   Assertion Token
                 </Typography>
                 <Tooltip title={copied ? "Copied!" : "Copy token"}>
@@ -197,7 +195,7 @@ function UserProfileModal({ open, onClose }: UserProfileModalProps) {
             </Box>
 
             <Box>
-              <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
                 Decoded Payload
               </Typography>
               <Box
@@ -250,13 +248,13 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
         },
       }}
     >
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {label}
       </Typography>
       <Typography
         variant="body2"
-        fontWeight={500}
         sx={{
+          fontWeight: 500,
           maxWidth: "60%",
           overflow: "hidden",
           textOverflow: "ellipsis",

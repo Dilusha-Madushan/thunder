@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import {screen, fireEvent, waitFor, renderWithProviders, renderHook} from '@thunderid/test-utils';
 import {useTranslation} from 'react-i18next';
 import {describe, it, expect, vi, beforeEach, beforeAll} from 'vitest';
@@ -383,7 +383,7 @@ describe('AppearanceSection', () => {
     });
   });
 
-  it("lists the selected project's layouts", () => {
+  it('lists every layout, those of projects too, as the theme picker does', () => {
     mockUseGetThemes.mockReturnValue({data: {themes: []}, isLoading: false});
 
     renderWithProviders(
@@ -392,6 +392,6 @@ describe('AppearanceSection', () => {
       </ProjectScopeProvider>,
     );
 
-    expect(mockUseGetLayouts).toHaveBeenCalledWith({projectId: 'project-1'});
+    expect(mockUseGetLayouts).toHaveBeenCalledWith({includeAll: true, fetchAllPages: true});
   });
 });

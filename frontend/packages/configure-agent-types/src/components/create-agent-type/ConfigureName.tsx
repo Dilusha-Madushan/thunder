@@ -213,9 +213,7 @@ export default function ConfigureName({
           placeholder={t('agentTypes:createWizard.name.placeholder', 'Enter your agent type name')}
           error={Boolean(nameError)}
           helperText={nameError ?? undefined}
-          inputProps={{
-            'data-testid': 'agent-type-name-input',
-          }}
+          slotProps={{htmlInput: {'data-testid': 'agent-type-name-input'}}}
         />
 
         <NameSuggestion onSelect={handleSuggestionSelect} />
@@ -238,9 +236,7 @@ export default function ConfigureName({
             "A unique identifier for this agent type. You can't change it once created.",
           )
         }
-        inputProps={{
-          'data-testid': 'agent-type-handle-input',
-        }}
+        slotProps={{htmlInput: {'data-testid': 'agent-type-handle-input'}}}
       />
     </Stack>
   );

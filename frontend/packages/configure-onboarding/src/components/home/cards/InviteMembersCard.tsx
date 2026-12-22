@@ -52,7 +52,7 @@ function MembersPreview({isLoading, isEmpty, users, extraCount, emptyLabel}: Mem
 
   if (isEmpty) {
     return (
-      <Typography variant="caption" color="text.disabled">
+      <Typography variant="caption" sx={{color: 'text.disabled'}}>
         {emptyLabel}
       </Typography>
     );
@@ -116,7 +116,7 @@ function MembersPreview({isLoading, isEmpty, users, extraCount, emptyLabel}: Mem
                 borderColor: 'background.paper',
               }}
             >
-              <Typography variant="caption" color="text.secondary" sx={{fontWeight: 600, whiteSpace: 'nowrap'}}>
+              <Typography variant="caption" sx={{color: 'text.secondary', fontWeight: 600, whiteSpace: 'nowrap'}}>
                 +{extraCount}
               </Typography>
             </Box>

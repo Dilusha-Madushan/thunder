@@ -83,6 +83,8 @@ const TOP_LEVEL_EDITABLE_PROPS = [
   'src',
   'alt',
   'source',
+  // What a timer says once it runs out.
+  'expiredLabel',
   'width',
   'height',
   'startIcon',
@@ -175,11 +177,8 @@ function CommonResourceProperties(): ReactElement {
       });
     }
 
-    const stepProperties = (
-      lastInteractedResource as Resource & {
-        data?: {properties?: Record<string, unknown>};
-      }
-    ).data?.properties;
+    const stepProperties = (lastInteractedResource as Resource & {data?: {properties?: Record<string, unknown>}}).data
+      ?.properties;
 
     if (stepProperties) {
       Object.entries(stepProperties).forEach(([key, value]) => {
@@ -428,7 +427,7 @@ function CommonResourceProperties(): ReactElement {
   }
 
   return (
-    <Stack gap={2}>
+    <Stack sx={{gap: 2}}>
       <ResourcePropertiesComponent
         resource={lastInteractedResource}
         properties={filteredProperties as Record<string, unknown>}

@@ -22,11 +22,7 @@ import type {Element as FlowElement} from '../../../../models/elements';
 /**
  * Icon element type with properties at top level.
  */
-export type IconElement = FlowElement & {
-  name?: string;
-  size?: number;
-  color?: string;
-};
+export type IconElement = FlowElement & {name?: string; size?: number; color?: string};
 
 /**
  * Props interface of {@link IconAdapter}
@@ -55,7 +51,7 @@ function IconAdapter({resource}: IconAdapterPropsInterface): ReactElement {
 
   // Hold the icon's space while the icon set loads.
   if (!icons) {
-    return <Box display="inline-flex" sx={{height: size, width: size}} />;
+    return <Box sx={{display: 'inline-flex', height: size, width: size}} />;
   }
 
   const icon = icons.get(name);
@@ -63,10 +59,10 @@ function IconAdapter({resource}: IconAdapterPropsInterface): ReactElement {
   if (!icon) {
     return (
       <Box
-        display="inline-flex"
-        alignItems="center"
-        justifyContent="center"
         sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           border: '1px dashed rgba(0, 0, 0, 0.2)',
           borderRadius: 1,
           color: 'text.secondary',

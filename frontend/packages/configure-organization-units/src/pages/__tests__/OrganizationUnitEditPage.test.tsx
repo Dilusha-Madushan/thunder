@@ -14,7 +14,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {CapabilitiesProvider, ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
+import {CapabilitiesProvider} from '@thunderid/contexts';
 import {screen, fireEvent, waitFor, renderWithProviders, renderHook} from '@thunderid/test-utils';
 import type {ReactNode} from 'react';
 import {useTranslation} from 'react-i18next';
@@ -733,6 +734,47 @@ describe('OrganizationUnitEditPage', () => {
         }),
       );
     });
+  });
+
+  it("should save the organization unit's sign-out flow without an isSignOutFlowEnabled field", async () => {
+    mockMutateAsync.mockResolvedValue({});
+    mockUseGetOrganizationUnit.mockReturnValue({
+      data: {...mockOrganizationUnit, signOutFlowId: 'signout-flow-1', isSignOutFlowEnabled: true},
+      isLoading: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+
+    renderWithProviders(<OrganizationUnitEditPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Organization Unit')).toBeInTheDocument();
+    });
+
+    const editButtons = screen.getAllByRole('button');
+    const nameEditButton = editButtons.find(
+      (btn) => btn.querySelector('svg') && btn.closest('div')?.textContent?.includes('Test Organization Unit'),
+    );
+
+    expect(nameEditButton).toBeDefined();
+    fireEvent.click(nameEditButton!);
+
+    const nameInput = screen.getByDisplayValue('Test Organization Unit');
+    fireEvent.change(nameInput, {target: {value: 'Updated Name'}});
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(screen.getByText(t('organizationUnits:edit.actions.unsavedChanges.label'))).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(t('organizationUnits:edit.actions.save.label')));
+
+    await waitFor(() => {
+      expect(mockMutateAsync).toHaveBeenCalled();
+    });
+    const {data} = mockMutateAsync.mock.calls[0][0] as {data: Record<string, unknown>};
+    expect(data['signOutFlowId']).toBe('signout-flow-1');
+    expect(data).not.toHaveProperty('isSignOutFlowEnabled');
   });
 
   it('should handle save error gracefully', async () => {

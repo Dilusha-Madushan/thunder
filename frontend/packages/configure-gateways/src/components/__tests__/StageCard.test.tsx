@@ -47,7 +47,7 @@ describe('StageCard refused resources', () => {
     expect(await screen.findByText('Billing, f-9')).toBeInTheDocument();
   });
 
-  it("offers to configure the gateway's values to an admin who can view them", () => {
+  it("offers to configure the runtime's values to an admin who can view them", () => {
     render(
       <CapabilitiesProvider
         capabilities={{
@@ -62,7 +62,7 @@ describe('StageCard refused resources', () => {
     expect(screen.getByRole('button', {name: 'Configure'})).toBeInTheDocument();
   });
 
-  it("hides Configure from an admin who cannot view the gateway's secrets", () => {
+  it("hides Configure from an admin who cannot view the runtime's secrets", () => {
     render(
       <CapabilitiesProvider capabilities={{can: (resource) => resource !== 'gatewaysecret', isLoading: false}}>
         <StageCard name="Staging" version={{number: 3, hash: 'abc123'}} onExplore={vi.fn()} onConfigure={vi.fn()} />

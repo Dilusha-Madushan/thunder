@@ -365,7 +365,7 @@ const InvitePage = () => {
 
             if (isDropdown && input.options) {
                 return (
-                    <Box key={inputId} display="flex" flexDirection="column" gap={0.5}>
+                    <Box key={inputId} sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                         <InputLabel htmlFor={inputId} sx={{ mb: 1 }}>{label}</InputLabel>
                         <Select
                             id={inputId}
@@ -391,7 +391,7 @@ const InvitePage = () => {
 
             if (isPassword) {
                 return (
-                    <Box key={inputId} display="flex" flexDirection="column" gap={0.5}>
+                    <Box key={inputId} sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                         <InputLabel htmlFor={inputId} sx={{ mb: 1 }}>{label}</InputLabel>
                         <OutlinedInput
                             type={showPassword ? 'text' : 'password'}
@@ -421,7 +421,7 @@ const InvitePage = () => {
 
             if (isOTP) {
                 return (
-                    <Box key={inputId} display="flex" flexDirection="column" gap={0.5}>
+                    <Box key={inputId} sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                         <InputLabel htmlFor={inputId} sx={{ mb: 1 }}>{label}</InputLabel>
                         <Box
                             sx={{
@@ -455,7 +455,7 @@ const InvitePage = () => {
             }
 
             return (
-                <Box key={inputId} display="flex" flexDirection="column" gap={0.5}>
+                <Box key={inputId} sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                     <InputLabel htmlFor={inputId} sx={{ mb: 1 }}>{label}</InputLabel>
                     <OutlinedInput
                         type={input.type || 'text'}
@@ -490,7 +490,7 @@ const InvitePage = () => {
 
         return (
             <form onSubmit={handleSubmit}>
-                <Box display="flex" flexDirection="column" gap={2}>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     {renderInputFields()}
 
                     {primaryAction && (

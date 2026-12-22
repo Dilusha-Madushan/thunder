@@ -65,9 +65,9 @@ export const ConfigurationError = ({
           ))}
         </List>
 
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-          Please configure these values in the <code>public/runtime.json</code> file
-          located in the application directory.
+        <Typography variant="body1" sx={{ color: "text.secondary", mb: 3 }}>
+          Please configure these values in the <code>public/runtime.json</code>{" "}
+          file located in the application directory.
         </Typography>
 
         <Box

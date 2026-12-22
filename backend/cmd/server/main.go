@@ -137,7 +137,7 @@ func main() {
 	mcp.Initialize(mux, mcpServer, mcpGuard, mcpResourceMeta)
 
 	// Register static file handlers for frontend applications.
-	registerStaticFileHandlers(ctx, logger, mux, serverHome)
+	consoleServed := registerStaticFileHandlers(ctx, logger, mux, serverHome)
 
 	// Setup signal handling for graceful shutdown
 	sigChan := make(chan os.Signal, 1)
@@ -159,9 +159,11 @@ func main() {
 	}
 
 	serverURL := config.GetServerURL(&cfg.Server)
-	consoleURL := fmt.Sprintf("%s/console", strings.TrimSuffix(serverURL, "/"))
 	logger.Info(ctx, cfg.Server.ProductName+" Server URL", log.String("url", serverURL))
-	logger.Info(ctx, cfg.Server.ProductName+" Console URL", log.String("url", consoleURL))
+	if consoleServed {
+		consoleURL := fmt.Sprintf("%s/console", strings.TrimSuffix(serverURL, "/"))
+		logger.Info(ctx, cfg.Server.ProductName+" Console URL", log.String("url", consoleURL))
+	}
 
 	// Start server in a goroutine
 	go func() {
@@ -430,8 +432,11 @@ func gracefulShutdown(
 	logger.Info(ctx, "Server shutdown completed")
 }
 
-// registerStaticFileHandlers registers static file handlers for frontend applications.
-func registerStaticFileHandlers(ctx context.Context, logger *log.Logger, mux *http.ServeMux, serverHome string) {
+// registerStaticFileHandlers registers static file handlers for frontend applications, and reports
+// whether the console is served. A pack whose console is another deployment's ships none.
+func registerStaticFileHandlers(
+	ctx context.Context, logger *log.Logger, mux *http.ServeMux, serverHome string,
+) bool {
 	// Override the OS-level MIME mapping so .js/.mjs files are served as
 	// application/javascript. Most proxies (Envoy, NGINX, Cloudflare) only
 	// compress application/javascript in their default allowlists, not
@@ -451,13 +456,19 @@ func registerStaticFileHandlers(ctx context.Context, logger *log.Logger, mux *ht
 
 	// Serve console application from /console
 	consoleDir := path.Join(serverHome, "apps", "console")
-	if handler, err := createStaticFileHandler("/console/", consoleDir, logger); err != nil {
+	handler, err := createStaticFileHandler("/console/", consoleDir, logger)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		logger.Debug(ctx, "No Console application is shipped", log.String("directory", consoleDir))
+		return false
+	case err != nil:
 		logger.Warn(ctx, "Console application not registered", log.String("directory", consoleDir), log.Error(err))
-	} else {
-		logger.Debug(ctx, "Registering static file handler for Console application",
-			log.String("path", "/console/"), log.String("directory", consoleDir))
-		mux.Handle("/console/", handler)
+		return false
 	}
+	logger.Debug(ctx, "Registering static file handler for Console application",
+		log.String("path", "/console/"), log.String("directory", consoleDir))
+	mux.Handle("/console/", handler)
+	return true
 }
 
 // createStaticFileHandler creates a handler for serving static files with SPA fallback.

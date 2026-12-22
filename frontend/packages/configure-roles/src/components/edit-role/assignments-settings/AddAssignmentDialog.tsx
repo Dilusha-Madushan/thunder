@@ -132,6 +132,7 @@ export default function AddAssignmentDialog({
       limit: appPaginationModel.pageSize,
       offset: appPaginationModel.page * appPaginationModel.pageSize,
       filter: ouFilter,
+      includeAll: true,
     }),
     [appPaginationModel, ouFilter],
   );
@@ -140,11 +141,17 @@ export default function AddAssignmentDialog({
       limit: agentPaginationModel.pageSize,
       offset: agentPaginationModel.page * agentPaginationModel.pageSize,
       filter: ouFilter,
+      includeAll: true,
     }),
     [agentPaginationModel, ouFilter],
   );
 
-  const {data: usersData, isLoading: usersLoading, error: usersError} = useGetUsers(usersParams);
+  const {
+    data: usersData,
+    isLoading: usersLoading,
+    isPlaceholderData: usersPlaceholderData,
+    error: usersError,
+  } = useGetUsers(usersParams);
   const {data: groupsData, isLoading: groupsLoading, error: groupsError} = useGetGroups(groupsParams);
   const {data: applicationsData, isLoading: appsLoading, error: appsError} = useGetApplications(applicationsParams);
   const {data: agentsData, isLoading: agentsLoading, error: agentsError} = useGetAgents(agentsParams);
@@ -263,9 +270,8 @@ export default function AddAssignmentDialog({
               </Typography>
               <Typography
                 variant="caption"
-                color="text.secondary"
                 noWrap
-                sx={{fontFamily: 'monospace', fontSize: '0.7rem'}}
+                sx={{color: 'text.secondary', fontFamily: 'monospace', fontSize: '0.7rem'}}
               >
                 {row.id}
               </Typography>
@@ -485,7 +491,7 @@ export default function AddAssignmentDialog({
               <DataGrid.DataGrid
                 rows={filteredUsers}
                 columns={userColumns}
-                loading={usersLoading}
+                loading={usersLoading || usersPlaceholderData}
                 getRowId={(row): string => row.id}
                 checkboxSelection
                 rowSelectionModel={userSelectionModel}

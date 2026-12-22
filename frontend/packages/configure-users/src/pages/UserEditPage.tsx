@@ -27,7 +27,8 @@ import {
   getInitials,
 } from '@thunderid/components';
 import {useOrganizationAccess} from '@thunderid/configure-resource-sharing';
-import {useProjectScope, useRecordAccess} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {useRecordAccess} from '@thunderid/contexts';
 import {useResolveDisplayName} from '@thunderid/hooks';
 import {useLogger} from '@thunderid/logger/react';
 import {useThunderID} from '@thunderid/react';
@@ -540,7 +541,7 @@ export default function UserEditPage({renderSessions = undefined}: UserEditPageP
             <Typography variant="h6" gutterBottom color="error">
               {t('users:manageUser.sections.dangerZone.deleteUser', 'Delete user')}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{mb: 3}}>
+            <Typography variant="body2" sx={{color: 'text.secondary', mb: 3}}>
               {t(
                 'users:manageUser.sections.dangerZone.deleteUserDescription',
                 'Once deleted, this user cannot be recovered. All associated data will be permanently removed.',
@@ -585,7 +586,7 @@ export default function UserEditPage({renderSessions = undefined}: UserEditPageP
           <Typography variant="h3">{displayName}</Typography>
         </PageTitle.Header>
         <PageTitle.SubHeader>
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'center'}}>
             <Chip label={matchedSchema?.displayName ?? user.type} size="small" sx={{px: 0.5}} />
           </Stack>
         </PageTitle.SubHeader>

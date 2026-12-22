@@ -17,7 +17,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 import userEvent from '@testing-library/user-event';
 import {DeployStatusProvider} from '@thunderid/components';
-import {CapabilitiesProvider, ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
+import {CapabilitiesProvider} from '@thunderid/contexts';
 import {fireEvent, render, screen, waitFor, within} from '@thunderid/test-utils';
 import type {ComponentProps, ReactNode} from 'react';
 import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
@@ -792,6 +793,7 @@ describe('AgentEditPage', () => {
         data: {
           ...baseAgent,
           allowedUserTypes: ['employee'],
+          cibaFlowId: 'ciba-flow-1',
           inboundAuthConfig:
             grantTypes === undefined
               ? []
@@ -1451,6 +1453,106 @@ describe('AgentEditPage', () => {
       expect(screen.getByText('Before saving, add a redirect URI.')).toBeInTheDocument();
     });
 
+    it('names a public client that holds the CIBA grant as the reason Save is blocked', async () => {
+      const user = userEvent.setup();
+      mockUseGetAgent.mockReturnValue({
+        data: {
+          ...baseAgent,
+          allowedUserTypes: ['employee'],
+          cibaFlowId: 'ciba-flow-1',
+          inboundAuthConfig: [
+            {
+              type: 'oauth2' as const,
+              config: {
+                grantTypes: ['authorization_code', 'urn:openid:params:grant-type:ciba'],
+                responseTypes: ['code'],
+                redirectUris: ['https://example.com/cb'],
+                publicClient: true,
+                clientId: 'client-id-xyz',
+              },
+            },
+          ],
+        },
+        isLoading: false,
+        error: null,
+        isError: false,
+        refetch: mockRefetch,
+      });
+
+      render(<AgentEditPage />);
+      await triggerAChange(user);
+
+      expect(
+        screen.getByText('Before saving, remove the CIBA grant, because a public client cannot use it.'),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: 'Save'})).toBeDisabled();
+    });
+
+    it('names a public client that holds the client credentials grant as the reason Save is blocked', async () => {
+      const user = userEvent.setup();
+      mockUseGetAgent.mockReturnValue({
+        data: {
+          ...baseAgent,
+          inboundAuthConfig: [
+            {
+              type: 'oauth2' as const,
+              config: {
+                grantTypes: ['client_credentials'],
+                responseTypes: [],
+                tokenEndpointAuthMethod: 'none',
+                clientId: 'client-id-xyz',
+              },
+            },
+          ],
+        },
+        isLoading: false,
+        error: null,
+        isError: false,
+        refetch: mockRefetch,
+      });
+
+      render(<AgentEditPage />);
+      await triggerAChange(user);
+
+      expect(
+        screen.getByText('Before saving, remove the client credentials grant, because a public client cannot use it.'),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: 'Save'})).toBeDisabled();
+    });
+
+    it('asks for a CIBA flow when the agent holds the CIBA grant without one', async () => {
+      const user = userEvent.setup();
+      mockUseGetAgent.mockReturnValue({
+        data: {
+          ...baseAgent,
+          allowedUserTypes: ['employee'],
+          inboundAuthConfig: [
+            {
+              type: 'oauth2' as const,
+              config: {
+                grantTypes: ['authorization_code', 'urn:openid:params:grant-type:ciba'],
+                responseTypes: ['code'],
+                redirectUris: ['https://example.com/cb'],
+                publicClient: false,
+                tokenEndpointAuthMethod: 'client_secret_basic',
+                clientId: 'client-id-xyz',
+              },
+            },
+          ],
+        },
+        isLoading: false,
+        error: null,
+        isError: false,
+        refetch: mockRefetch,
+      });
+
+      render(<AgentEditPage />);
+      await triggerAChange(user);
+
+      expect(screen.getByText('Before saving, select a CIBA flow.')).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: 'Save'})).toBeDisabled();
+    });
+
     it('enables Save once a redirect URI and an allowed user type are both set', async () => {
       const user = userEvent.setup();
       mockUseGetAgent.mockReturnValue({
@@ -1538,7 +1640,7 @@ describe('AgentEditPage', () => {
             {
               type: 'oauth2' as const,
               config: {
-                grantTypes: ['client_credentials', 'authorization_code'],
+                grantTypes: ['authorization_code'],
                 responseTypes: ['code'],
                 redirectUris: ['https://agent.example.com/cb'],
                 publicClient: true,

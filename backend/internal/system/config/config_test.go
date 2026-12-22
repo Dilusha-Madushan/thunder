@@ -1345,6 +1345,24 @@ notification:
 	assert.Contains(suite.T(), err.Error(), "notification.otp.length")
 }
 
+func (suite *ConfigTestSuite) TestLoadConfig_ProtectedResourcesValidation() {
+	tempDir := suite.T().TempDir()
+	userContent := `
+server:
+  hostname: "test-host"
+  port: 8080
+oauth:
+  protected_resources:
+    - "http://shop.example.com"
+`
+	userFile := suite.createTempFile(tempDir, "protected-resources*.yaml", userContent)
+
+	cfg, err := LoadConfig(userFile, "", tempDir)
+	assert.Error(suite.T(), err)
+	assert.Nil(suite.T(), cfg)
+	assert.Contains(suite.T(), err.Error(), "oauth.protected_resources[0]")
+}
+
 func (suite *ConfigTestSuite) TestLoadConfigWithDerivedIssuer() {
 	tempDir := suite.T().TempDir()
 
@@ -1879,6 +1897,7 @@ func (suite *ConfigTestSuite) TestOAuthConfig_ToEngineConfig_CopiesYAMLFields() 
 		AllowedGrantTypes:        []string{"authorization_code"},
 		AllowedResponseTypes:     []string{"code"},
 		AllowedAuthMethods:       []string{"client_secret_basic"},
+		ProtectedResources:       []string{"https://shop.example.com"},
 		SendServerErrorsToClient: &sendErrs,
 	}
 
@@ -1896,6 +1915,7 @@ func (suite *ConfigTestSuite) TestOAuthConfig_ToEngineConfig_CopiesYAMLFields() 
 	assert.Equal(suite.T(), src.AllowedGrantTypes, dst.AllowedGrantTypes)
 	assert.Equal(suite.T(), src.AllowedResponseTypes, dst.AllowedResponseTypes)
 	assert.Equal(suite.T(), src.AllowedAuthMethods, dst.AllowedAuthMethods)
+	assert.Equal(suite.T(), src.ProtectedResources, dst.ProtectedResources)
 	assert.Equal(suite.T(), src.SendServerErrorsToClient, dst.SendServerErrorsToClient)
 
 	// The four engine-only OIDC discovery fields are not settable through the yaml struct

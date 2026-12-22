@@ -20,11 +20,7 @@ import {ColorSchemeImage, Stack, Typography} from '@wso2/oxygen-ui';
 import {Bot, ShieldCheck, Wallet, Zap} from '@wso2/oxygen-ui-icons-react';
 import type {JSX} from 'react';
 
-const items: {
-  icon: JSX.Element;
-  title: string;
-  description: string;
-}[] = [
+const items: {icon: JSX.Element; title: string; description: string}[] = [
   {
     icon: <Bot className="text-muted-foreground" />,
     title: 'Agent-native Identity',
@@ -80,11 +76,8 @@ export default function SignInSlogan(): JSX.Element {
   return (
     <Stack
       direction="column"
-      alignItems="start"
-      gap={5}
-      maxWidth={450}
-      display={{xs: 'none', md: 'flex'}}
       className={cn('SignInSlogan--root')}
+      sx={{alignItems: 'start', gap: 5, maxWidth: 450, display: {xs: 'none', md: 'flex'}}}
     >
       <ColorSchemeImage src={logoSrc} alt={{light: 'Logo (Light)', dark: 'Logo (Dark)'}} height={28} width="auto" />
       <Stack sx={{flexDirection: 'column', alignSelf: 'center', gap: 4}}>

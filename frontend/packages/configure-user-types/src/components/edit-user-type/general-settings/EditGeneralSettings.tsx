@@ -105,7 +105,7 @@ export default function EditGeneralSettings({
         enabled={effectiveAllowSelfRegistration}
         onToggle={isReadOnly ? undefined : (enabled) => onFieldChange('allowSelfRegistration', enabled)}
       >
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{color: 'text.secondary'}}>
           {t('userTypes:edit.general.selfRegistration.enabledHint', 'Users can register themselves as this user type.')}
         </Typography>
       </SettingsCard>
@@ -129,7 +129,7 @@ export default function EditGeneralSettings({
             const value = typeof selected === 'string' ? selected : '';
             if (!value) {
               return (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{color: 'text.secondary'}}>
                   {t('userTypes:selectDisplayAttribute', 'Select a display attribute')}
                 </Typography>
               );
@@ -140,7 +140,7 @@ export default function EditGeneralSettings({
           }}
         >
           <MenuItem value="">
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{color: 'text.secondary'}}>
               {t('common:none', 'None')}
             </Typography>
           </MenuItem>

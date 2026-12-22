@@ -72,6 +72,10 @@ type AgentServiceInterface interface {
 		*tidcommon.ServiceError)
 	GetAgentList(ctx context.Context, limit, offset int, filters map[string]interface{},
 		includeDisplay bool) (*model.AgentListResponse, *tidcommon.ServiceError)
+	// GetOrganizationAgentList lists the agents for the organization view. Where projects are optional it leaves out
+	// the agents of a project unless includeAll is set.
+	GetOrganizationAgentList(ctx context.Context, limit, offset int, filters map[string]interface{},
+		includeDisplay, includeAll bool) (*model.AgentListResponse, *tidcommon.ServiceError)
 	GetAgentListByProject(ctx context.Context, projectID string, limit, offset int,
 		filters map[string]interface{}, includeDisplay bool) (*model.AgentListResponse, *tidcommon.ServiceError)
 	GetAgentListByOwner(ctx context.Context, ownerID string, limit, offset int,
@@ -107,9 +111,10 @@ type AgentServiceInterface interface {
 	SuspendOwnedAgents(ctx context.Context, ownerID string, kind providers.AgentKind) (int, *tidcommon.ServiceError)
 }
 
-// projectOUValidator checks that the organization unit of a resource scoped to a project belongs to it.
+// projectOUValidator checks the project of a resource scoped to a project, and that its organization unit exists.
 type projectOUValidator interface {
-	ValidateProjectOU(ctx context.Context, projectID, ouID string) *tidcommon.ServiceError
+	ValidateProjectOU(ctx context.Context, projectID, ouID string,
+		resourceType security.ResourceType) *tidcommon.ServiceError
 }
 
 type agentService struct {
@@ -178,7 +183,6 @@ func newAgentService(
 		transactioner:        transactioner,
 		observabilitySvc:     observabilitySvc,
 		projectValidator:     projectValidator,
-		projectRequired:      projectValidator != nil && projectscope.ProjectRequired(security.ResourceTypeAgent),
 		bus:                  bus,
 		revoker:              revoker,
 		resolveLifetime:      artifactLifetime,
@@ -285,6 +289,7 @@ func (s *agentService) createAgent(ctx context.Context, agent *providers.Agent) 
 	}
 
 	authFlowID, deviceGrantFlowID, regFlowID := agent.AuthFlowID, agent.DeviceGrantFlowID, agent.RegistrationFlowID
+	cibaFlowID := agent.CIBAFlowID
 	assertion, loginConsent := agent.Assertion, agent.LoginConsent
 	var inboundConfigs []providers.InboundAuthConfigWithSecret
 
@@ -296,6 +301,7 @@ func (s *agentService) createAgent(ctx context.Context, agent *providers.Agent) 
 		}
 		authFlowID = resolvedClient.AuthFlowID
 		deviceGrantFlowID = resolvedClient.DeviceGrantFlowID
+		cibaFlowID = resolvedClient.CIBAFlowID
 		regFlowID = resolvedClient.RegistrationFlowID
 		assertion = resolvedClient.Assertion
 		loginConsent = resolvedClient.LoginConsent
@@ -314,6 +320,7 @@ func (s *agentService) createAgent(ctx context.Context, agent *providers.Agent) 
 		agent.ThemeID, agent.LayoutID, assertion, loginConsent,
 		agent.AllowedUserTypes, agent.AllowedAgentTypes, inboundConfigs)
 	resp.DeviceGrantFlowID = deviceGrantFlowID
+	resp.CIBAFlowID = cibaFlowID
 	resp.OUID = agent.OUID
 	resp.ProjectID = agent.ProjectID
 	resp.ValidUntil, resp.Lifespan = lifespanView(&validUntil, now)
@@ -860,6 +867,24 @@ func (s *agentService) sharedReadOU(ctx context.Context, agentID, ownerOUID stri
 func (s *agentService) GetAgentList(ctx context.Context, limit, offset int,
 	filters map[string]interface{}, includeDisplay bool) (
 	*model.AgentListResponse, *tidcommon.ServiceError) {
+	return s.listAgents(ctx, limit, offset, filters, includeDisplay, false, "")
+}
+
+// GetOrganizationAgentList returns the agents for the organization view. Where projects are optional, the
+// organization-wide listing leaves out the agents of a project unless includeAll is set. An organization unit filter,
+// or a caller limited to some organization units, lists what those units hold as GetAgentList does.
+func (s *agentService) GetOrganizationAgentList(ctx context.Context, limit, offset int,
+	filters map[string]interface{}, includeDisplay, includeAll bool) (
+	*model.AgentListResponse, *tidcommon.ServiceError) {
+	excludeProjects := !includeAll && !s.projectRequired
+	return s.listAgents(ctx, limit, offset, filters, includeDisplay, excludeProjects,
+		sysutils.IncludeAllQueryParam(includeAll))
+}
+
+// listAgents lists agents as GetAgentList does, leaving the agents of a project out of the organization-wide
+// listing when excludeProjects is set, and adding extraQuery to the pagination links.
+func (s *agentService) listAgents(ctx context.Context, limit, offset int, filters map[string]interface{},
+	includeDisplay, excludeProjects bool, extraQuery string) (*model.AgentListResponse, *tidcommon.ServiceError) {
 	if svcErr := validatePaginationParams(limit, offset); svcErr != nil {
 		return nil, svcErr
 	}
@@ -867,7 +892,7 @@ func (s *agentService) GetAgentList(ctx context.Context, limit, offset int,
 		limit = 30
 	}
 
-	listQuery := sysutils.FilterQueryParam(filters) + sysutils.DisplayQueryParam(includeDisplay)
+	listQuery := sysutils.FilterQueryParam(filters) + sysutils.DisplayQueryParam(includeDisplay) + extraQuery
 	ouID, filters, err := filter.SplitOUIDFilter(filters)
 	if err != nil {
 		return nil, &ErrorInvalidFilter
@@ -892,7 +917,7 @@ func (s *agentService) GetAgentList(ctx context.Context, limit, offset int,
 
 	// Unfiltered path: system-level caller — return all agents.
 	if accessible.AllAllowed {
-		return s.listAllAgents(ctx, limit, offset, filters, includeDisplay, listQuery)
+		return s.listAllAgents(ctx, limit, offset, filters, includeDisplay, excludeProjects, listQuery)
 	}
 
 	// A caller that may list one organization unit lists what that unit sees: the agents it owns, then the
@@ -1077,17 +1102,31 @@ func (s *agentService) listAgentsInOU(ctx context.Context, ouID string, limit, o
 		page.TotalResults, limit, offset, includeDisplay, listQuery), nil
 }
 
-// listAllAgents retrieves agents without OU filtering.
+// listAllAgents retrieves agents without OU filtering, leaving out the agents of projects when
+// excludeProjects is set.
 func (s *agentService) listAllAgents(ctx context.Context, limit, offset int,
-	filters map[string]interface{}, includeDisplay bool, listQuery string) (
+	filters map[string]interface{}, includeDisplay, excludeProjects bool, listQuery string) (
 	*model.AgentListResponse, *tidcommon.ServiceError) {
-	totalCount, err := s.entityService.GetEntityListCount(ctx, providers.EntityCategoryAgent, filters)
+	var totalCount int
+	var err error
+	if excludeProjects {
+		totalCount, err = s.entityService.GetEntityListCountOutsideProjects(
+			ctx, providers.EntityCategoryAgent, filters)
+	} else {
+		totalCount, err = s.entityService.GetEntityListCount(ctx, providers.EntityCategoryAgent, filters)
+	}
 	if err != nil {
 		s.logger.Error(ctx, "Failed to get agent list count", log.Error(err))
 		return nil, &tidcommon.InternalServerError
 	}
 
-	entities, err := s.entityService.GetEntityList(ctx, providers.EntityCategoryAgent, limit, offset, filters)
+	var entities []providers.Entity
+	if excludeProjects {
+		entities, err = s.entityService.GetEntityListOutsideProjects(
+			ctx, providers.EntityCategoryAgent, limit, offset, filters)
+	} else {
+		entities, err = s.entityService.GetEntityList(ctx, providers.EntityCategoryAgent, limit, offset, filters)
+	}
 	if err != nil {
 		s.logger.Error(ctx, "Failed to get agent list", log.Error(err))
 		return nil, &tidcommon.InternalServerError
@@ -1305,6 +1344,7 @@ func (s *agentService) updateAgent(ctx context.Context, agentID string,
 
 	authFlowID := resolvedClient.AuthFlowID
 	deviceGrantFlowID := resolvedClient.DeviceGrantFlowID
+	cibaFlowID := resolvedClient.CIBAFlowID
 	regFlowID := resolvedClient.RegistrationFlowID
 	assertion := resolvedClient.Assertion
 	loginConsent := resolvedClient.LoginConsent
@@ -1322,6 +1362,7 @@ func (s *agentService) updateAgent(ctx context.Context, agentID string,
 		req.ThemeID, req.LayoutID, assertion, loginConsent,
 		req.AllowedUserTypes, req.AllowedAgentTypes, inboundConfigs)
 	resp.DeviceGrantFlowID = deviceGrantFlowID
+	resp.CIBAFlowID = cibaFlowID
 	resp.OUID = ouID
 	resp.ProjectID = projectID
 	access := s.governance.ReadEntityAccess(ctx, *updated)
@@ -2228,6 +2269,7 @@ func (s *agentService) validatePlacedAgent(ctx context.Context, agent *providers
 		agent.IsRegistrationFlowEnabled, agent.ThemeID, agent.LayoutID, agent.Assertion,
 		agent.LoginConsent, agent.AllowedUserTypes, agent.AllowedAgentTypes, agent.SubjectAttribute)
 	client.DeviceGrantFlowID = agent.DeviceGrantFlowID
+	client.CIBAFlowID = agent.CIBAFlowID
 
 	if needsInboundClient(agent) {
 		oauthProfile := buildOAuthProfile(agent.InboundAuthConfig)
@@ -2323,7 +2365,7 @@ func (s *agentService) resolveAgentOU(ctx context.Context, agent *providers.Agen
 		}
 		agent.OUID = systemOUID
 	}
-	// A project checks that the agent's organization unit belongs to it.
+	// A project checks that the agent's organization unit exists.
 	if agent.ProjectID != "" {
 		if svcErr := s.validateProjectOU(ctx, agent.ProjectID, agent.OUID); svcErr != nil {
 			return svcErr
@@ -2403,9 +2445,10 @@ func (s *agentService) checkProjectGiven(projectID string) *tidcommon.ServiceErr
 	return nil
 }
 
-// validateProjectOU checks that an agent's organization unit belongs to its project. It returns
-// ErrorInvalidProject when no such project exists, and ErrorOUNotInProject when the organization unit is
-// outside the project.
+// validateProjectOU checks an agent's project and that its organization unit exists, which may be any organization
+// unit. It returns ErrorInvalidProject when no such project exists, and ErrorOUNotInProject when the organization
+// unit does not exist.
+// A project that does not manage the type returns the project service's error as it is.
 //
 // A deployment that serves no projects, such as a Data Plane, cannot check the project. It keeps the
 // project ID and organization unit as given so that imported configuration retains them.
@@ -2413,7 +2456,7 @@ func (s *agentService) validateProjectOU(ctx context.Context, projectID, ouID st
 	if s.projectValidator == nil {
 		return nil
 	}
-	svcErr := s.projectValidator.ValidateProjectOU(ctx, projectID, ouID)
+	svcErr := s.projectValidator.ValidateProjectOU(ctx, projectID, ouID, security.ResourceTypeAgent)
 	switch {
 	case svcErr == nil:
 		return nil
@@ -2421,13 +2464,15 @@ func (s *agentService) validateProjectOU(ctx context.Context, projectID, ouID st
 		return &ErrorInvalidProject
 	case svcErr.Code == projectscope.OUNotInProjectErrorCode:
 		return &ErrorOUNotInProject
+	case svcErr.Code == projectscope.TypeNotManagedErrorCode:
+		return svcErr
 	default:
 		return &tidcommon.InternalServerError
 	}
 }
 
 // resolveUpdateOUID picks the organization unit and project for an update: the requested ones, or the
-// existing ones the request leaves out. The organization unit must belong to the project.
+// existing ones the request leaves out.
 func (s *agentService) resolveUpdateOUID(
 	ctx context.Context, req *model.UpdateAgentRequest, existingOUID, existingProjectID string,
 ) (string, string, *tidcommon.ServiceError) {
@@ -2451,13 +2496,14 @@ func (s *agentService) resolveUpdateOUID(
 		}
 	}
 	// A project checks that the agent stays in it; it never moves the agent on its own. An update that
-	// names no project keeps the agent in its project.
+	// names no project keeps the agent in its project. The project is checked only when the agent moves,
+	// so a project that has stopped managing agents keeps the ones it has.
 	projectID := req.ProjectID
 	if projectID == "" {
 		projectID = existingProjectID
 	}
-	if projectID == "" {
-		return ouID, "", nil
+	if projectID == "" || (projectID == existingProjectID && ouID == existingOUID) {
+		return ouID, projectID, nil
 	}
 	if svcErr := s.validateProjectOU(ctx, projectID, ouID); svcErr != nil {
 		return "", "", svcErr
@@ -2823,6 +2869,7 @@ func (s *agentService) createInboundForAgent(ctx context.Context, agentID string
 		agent.IsRegistrationFlowEnabled, agent.ThemeID, agent.LayoutID, agent.Assertion,
 		agent.LoginConsent, agent.AllowedUserTypes, agent.AllowedAgentTypes, agent.SubjectAttribute)
 	client.DeviceGrantFlowID = agent.DeviceGrantFlowID
+	client.CIBAFlowID = agent.CIBAFlowID
 	setLogoProperty(&client, agent.LogoURL)
 
 	seedClientSubTypeAttribute(agent.InboundAuthConfig)
@@ -2874,6 +2921,8 @@ func (s *agentService) reconcileInboundForUpdate(ctx context.Context, agentID st
 		AuthFlowHandle:         req.AuthFlowHandle,
 		DeviceGrantFlowID:      req.DeviceGrantFlowID,
 		DeviceGrantFlowHandle:  req.DeviceGrantFlowHandle,
+		CIBAFlowID:             req.CIBAFlowID,
+		CIBAFlowHandle:         req.CIBAFlowHandle,
 		RegistrationFlowID:     req.RegistrationFlowID,
 		RegistrationFlowHandle: req.RegistrationFlowHandle,
 	}
@@ -2890,6 +2939,7 @@ func (s *agentService) reconcileInboundForUpdate(ctx context.Context, agentID st
 		req.IsRegistrationFlowEnabled, req.ThemeID, req.LayoutID, req.Assertion,
 		req.LoginConsent, req.AllowedUserTypes, req.AllowedAgentTypes, nil)
 	client.DeviceGrantFlowID = profile.DeviceGrantFlowID
+	client.CIBAFlowID = profile.CIBAFlowID
 	setLogoProperty(&client, req.LogoURL)
 	oauthProfile := buildOAuthProfile(req.InboundAuthConfig)
 	hasSecret := clientSecret != ""
@@ -2953,6 +3003,7 @@ func (s *agentService) composeGetResponse(ctx context.Context, e *providers.Enti
 
 	resp.AuthFlowID = inbound.AuthFlowID
 	resp.DeviceGrantFlowID = inbound.DeviceGrantFlowID
+	resp.CIBAFlowID = inbound.CIBAFlowID
 	resp.RegistrationFlowID = inbound.RegistrationFlowID
 	resp.IsRegistrationFlowEnabled = inbound.IsRegistrationFlowEnabled
 	resp.ThemeID = inbound.ThemeID
@@ -3162,6 +3213,7 @@ func needsInboundClient(agent *providers.Agent) bool {
 	}
 	return agent.AuthFlowID != "" ||
 		agent.DeviceGrantFlowID != "" ||
+		agent.CIBAFlowID != "" ||
 		agent.RegistrationFlowID != "" ||
 		agent.IsRegistrationFlowEnabled ||
 		agent.ThemeID != "" ||
@@ -3182,6 +3234,8 @@ func updateNeedsInboundClient(req *model.UpdateAgentRequest) bool {
 		req.AuthFlowHandle != "" ||
 		req.DeviceGrantFlowID != "" ||
 		req.DeviceGrantFlowHandle != "" ||
+		req.CIBAFlowID != "" ||
+		req.CIBAFlowHandle != "" ||
 		req.RegistrationFlowID != "" ||
 		req.RegistrationFlowHandle != "" ||
 		req.IsRegistrationFlowEnabled ||
@@ -3802,6 +3856,12 @@ func translateOAuthValidationError(err error) *tidcommon.ServiceError {
 			DefaultValue: "jwt-bearer grant type requires a confidential client and cannot use 'none' " +
 				"token endpoint authentication method",
 		})
+	case errors.Is(err, inboundclient.ErrOAuthClientCIBACannotUseNoneAuth):
+		return tidcommon.CustomServiceError(ErrorInvalidOAuthConfiguration, tidcommon.I18nMessage{
+			Key: "error.agentservice.ciba_cannot_use_none_auth_description",
+			DefaultValue: "CIBA grant type requires a confidential client and cannot use 'none' " +
+				"token endpoint authentication method",
+		})
 	case errors.Is(err, inboundclient.ErrOAuthClientIDJAGCannotUseNoneAuth):
 		return tidcommon.CustomServiceError(ErrorInvalidOAuthConfiguration, tidcommon.I18nMessage{
 			Key: "error.agentservice.idjag_cannot_use_none_auth_description",
@@ -3954,6 +4014,10 @@ func translateInboundClientFKError(err error) *tidcommon.ServiceError {
 		return &ErrorInvalidAuthFlowID
 	case errors.Is(err, inboundclient.ErrFKInvalidDeviceGrantFlow):
 		return &ErrorInvalidDeviceGrantFlowID
+	case errors.Is(err, inboundclient.ErrFKCIBAFlowRequired):
+		return &errCIBAFlowRequired
+	case errors.Is(err, inboundclient.ErrFKInvalidCIBAFlow):
+		return &errInvalidCIBAFlowID
 	case errors.Is(err, inboundclient.ErrFKDeviceGrantFlowRequired):
 		return &ErrorDeviceGrantFlowRequired
 	case errors.Is(err, inboundclient.ErrFKInvalidRegistrationFlow):

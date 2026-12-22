@@ -221,8 +221,8 @@ function TextPropertyField({
       }}
       placeholder={placeholder}
       sx={dynamicValueSx}
-      InputProps={dynamicValueAdornment ? {endAdornment: dynamicValueAdornment} : undefined}
       {...rest}
+      slotProps={{input: dynamicValueAdornment ? {endAdornment: dynamicValueAdornment} : undefined}}
     />
   );
 
@@ -249,7 +249,7 @@ function TextPropertyField({
               onChange(propertyKey, newValue, resource, true);
             }}
             renderInput={(params: AutocompleteRenderInputParams) => {
-              const {InputProps: acInputProps, ...restParams} = params;
+              const {slotProps: acSlotProps, ...restParams} = params;
               return (
                 <TextField
                   {...restParams}
@@ -261,16 +261,19 @@ function TextPropertyField({
                   error={!!errorMessage}
                   placeholder={placeholder}
                   sx={dynamicValueSx}
-                  InputProps={{
-                    ...acInputProps,
-                    endAdornment: (
-                      <>
-                        {dynamicValueAdornment}
-                        {acInputProps?.endAdornment}
-                      </>
-                    ),
-                  }}
                   {...rest}
+                  slotProps={{
+                    ...acSlotProps,
+                    input: {
+                      ...acSlotProps.input,
+                      endAdornment: (
+                        <>
+                          {dynamicValueAdornment}
+                          {acSlotProps.input.endAdornment}
+                        </>
+                      ),
+                    },
+                  }}
                 />
               );
             }}
@@ -287,8 +290,8 @@ function TextPropertyField({
         <Tooltip title={t('flows:core.elements.textPropertyField.resolvedValue')}>
           <Typography
             variant="caption"
-            color="text.secondary"
             sx={{
+              color: 'text.secondary',
               display: 'block',
               mt: 0.5,
               pl: 0.25,

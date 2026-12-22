@@ -15,7 +15,8 @@
 // under the License.
 
 import {DocumentTitle, PageLoadingAnimation, QueryErrorNotice} from '@thunderid/components';
-import {useCapabilitiesContext, useProjectScope} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {useCapabilitiesContext} from '@thunderid/contexts';
 import {getErrorMessage} from '@thunderid/utils';
 import {Alert, Button, IconButton, PageContent, PageTitle, Stack, TextField, Typography} from '@wso2/oxygen-ui';
 import {ArrowLeft, Edit} from '@wso2/oxygen-ui-icons-react';
@@ -27,6 +28,7 @@ import useUpdateVerifiablePresentation from '../api/useUpdateVerifiablePresentat
 import VerifiablePresentationDeleteDialog from '../components/VerifiablePresentationDeleteDialog';
 import VerifiablePresentationForm from '../components/VerifiablePresentationForm';
 import useVerifiableCredentialRoutes from '../hooks/useVerifiableCredentialRoutes';
+import {isIssuerError} from '../models/credential-issuer';
 import type {UpdateVerifiablePresentationRequest} from '../models/presentation-requests';
 
 export default function VerifiablePresentationEditPage(): JSX.Element {
@@ -77,7 +79,7 @@ export default function VerifiablePresentationEditPage(): JSX.Element {
     updateVP.mutate({id: vpId, data: formData});
   };
 
-  const resourceTypeTitle = t('verifiable-presentations:listing.title', 'Presentation definitions');
+  const resourceTypeTitle = t('verifiable-presentations:listing.title', 'Verification profiles');
 
   // Another project's definition is not shown in the selected one: a deep link, a stale tab or a switch of
   // project goes to the selected project's definitions instead.
@@ -113,7 +115,7 @@ export default function VerifiablePresentationEditPage(): JSX.Element {
           error={error}
           t={tForErrors}
           variant="block"
-          title={t('verifiable-presentations:edit.loadError', 'Failed to load presentation definition')}
+          title={t('verifiable-presentations:edit.loadError', 'Failed to load verification profile')}
           onRetry={() => void refetch()}
           action={backButton}
         />
@@ -152,7 +154,7 @@ export default function VerifiablePresentationEditPage(): JSX.Element {
           {t('verifiable-presentations:edit.back')}
         </PageTitle.BackButton>
         <PageTitle.Header component="div">
-          <Stack direction="row" alignItems="center" spacing={1} mb={1}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 1}}>
             {isEditingName ? (
               <TextField
                 aria-label={t('verifiable-presentations:edit.name.ariaLabel')}
@@ -202,7 +204,7 @@ export default function VerifiablePresentationEditPage(): JSX.Element {
           </Stack>
         </PageTitle.Header>
         <PageTitle.SubHeader component="div">
-          <Stack direction="row" alignItems="flex-start" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'flex-start'}}>
             {isEditingDescription ? (
               <TextField
                 aria-label={t('verifiable-presentations:edit.description.ariaLabel')}
@@ -241,7 +243,7 @@ export default function VerifiablePresentationEditPage(): JSX.Element {
               />
             ) : (
               <>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{color: 'text.secondary'}}>
                   {description || t('verifiable-presentations:edit.description.empty')}
                 </Typography>
                 {can('vc', 'update') && (
@@ -274,9 +276,14 @@ export default function VerifiablePresentationEditPage(): JSX.Element {
         onSubmit={handleSubmit}
         onDelete={can('vc', 'delete') ? (): void => setDeleteOpen(true) : undefined}
         readOnly={!can('vc', 'update')}
-        error={
-          updateVP.error
+        issuerError={
+          updateVP.error && isIssuerError(updateVP.error)
             ? getErrorMessage(updateVP.error, tForErrors, 'update.error', 'Failed to update presentation definition')
+            : undefined
+        }
+        error={
+          updateVP.error && !isIssuerError(updateVP.error)
+            ? getErrorMessage(updateVP.error, tForErrors, 'update.error', 'Failed to update verification profile')
             : undefined
         }
         onErrorClear={() => {
