@@ -216,7 +216,7 @@ configuration:
     #     audience: "FEDERATED_CONSOLE"
     #     # A PEM file of the authorities the issuer's endpoints are verified against, for an issuer
     #     # whose certificate the system does not already trust. The chart mounts it from an existing
-    #     # Secret (or ConfigMap, with kind: configMap) at /opt/thunderid/config/trusted-issuer/ca.pem
+    #     # Secret (or ConfigMap, with kind: configMap) at /opt/choreo-iam/config/trusted-issuer/ca.pem
     #     # and points the server at it:
     #     #   kubectl create secret generic issuer-ca --from-file=ca.pem=<path to the PEM file>
     #     caCertRef:

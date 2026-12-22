@@ -211,7 +211,7 @@ export default function HowItWorks({gatewaysSource = undefined}: HowItWorksProps
   const {t} = useTranslation();
   const pipeline = usePipeline();
   const stages: PipelineStage[] = pipeline.data?.stages ?? [];
-  const manageGatewaysUrl = window.__THUNDERID_RUNTIME_CONFIG__?.deploy?.manage_environments_url;
+  const manageGatewaysUrl = window.__IAM_RUNTIME_CONFIG__?.deploy?.manage_environments_url;
 
   // What a gateway is for: the first is where a deploy enters. Which gateway follows which belongs to each
   // project's pipeline, so the diagram names no order for the rest.

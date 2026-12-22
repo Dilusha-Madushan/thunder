@@ -24,11 +24,7 @@ Two ready-to-use configurations are provided under `choreo-iam-config/`:
 
 Open the `.env` file in your chosen folder and fill in your values:
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-**`basic/choreo-iam.env`** only needs one value:
-=======
-**`basic/thunderid.env`** only needs two values:
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+**`basic/choreo-iam.env`** only needs two values:
 ```dotenv
 SAMPLE_APP_FLOW_SECRET=sample-app-flow-secret
 SAMPLE_APP_CLIENT_SECRET=sample-app-client-secret

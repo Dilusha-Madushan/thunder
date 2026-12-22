@@ -154,13 +154,8 @@ export default function SubjectMappingGroupEditor({
       </Stack>
       <Stack direction="column" spacing={1.5}>
         <Stack direction="row" spacing={1.5}>
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-          <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{flex: 1}}>
-            {t('subjectMapping.mappings.productAttribute', '{{productName}} attribute', {productName})}
-=======
           <Typography variant="caption" sx={{color: 'text.secondary', fontWeight: 600, flex: 1}}>
-            {t('subjectMapping.mappings.thunderIdAttribute', '{{productName}} attribute', {productName})}
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+            {t('subjectMapping.mappings.productAttribute', '{{productName}} attribute', {productName})}
           </Typography>
           <Box sx={{width: 40}} />
         </Stack>
@@ -193,17 +188,7 @@ export default function SubjectMappingGroupEditor({
                     <TextField
                       {...params}
                       id={`subject-mapping-attribute-${group.key}-${index + 1}`}
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
                       placeholder={t('subjectMapping.mappings.productAttributePlaceholder', 'e.g. email')}
-                      inputProps={{
-                        ...params.inputProps,
-                        'aria-label': t('subjectMapping.mappings.productAttribute', '{{productName}} attribute', {
-                          productName,
-                        }),
-                      }}
-=======
-                      placeholder={t('subjectMapping.mappings.thunderIdPlaceholder', 'e.g. email')}
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
                       error={duplicateAttribute}
                       helperText={
                         duplicateAttribute
@@ -219,7 +204,7 @@ export default function SubjectMappingGroupEditor({
 
                         htmlInput: {
                           ...params.slotProps.htmlInput,
-                          'aria-label': t('subjectMapping.mappings.thunderIdAttribute', '{{productName}} attribute', {
+                          'aria-label': t('subjectMapping.mappings.productAttribute', '{{productName}} attribute', {
                             productName,
                           }),
                         },

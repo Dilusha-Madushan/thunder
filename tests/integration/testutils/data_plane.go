@@ -171,22 +171,13 @@ func setServerPort(path string, port int) error {
 	return os.WriteFile(path, out, 0o644)
 }
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-// StartDataPlane starts the Data Plane PrepareDataPlane made and waits until it answers. Its output
-// goes to choreo-iam.log in its product home, so it does not interleave with the Control Plane's.
-=======
 // StartDataPlane starts the Data Planes PrepareDataPlane made and waits until each answers. Their output
-// goes to thunderid.log in each product home, so it does not interleave with the Control Plane's.
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+// goes to choreo-iam.log in each product home, so it does not interleave with the Control Plane's.
 func StartDataPlane() error {
 	if dataPlaneHome == "" {
 		return fmt.Errorf("the data plane is not prepared, call PrepareDataPlane first")
 	}
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-	logFile, err := os.Create(filepath.Join(dataPlaneHome, "choreo-iam.log"))
-=======
 	cmd, err := startDataPlaneAt(dataPlaneHome, DataPlaneURL)
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
 	if err != nil {
 		return err
 	}
@@ -202,7 +193,7 @@ func StartDataPlane() error {
 
 // startDataPlaneAt starts the Data Plane in a product home and waits until it answers at baseURL.
 func startDataPlaneAt(home, baseURL string) (*exec.Cmd, error) {
-	logFile, err := os.Create(filepath.Join(home, "thunderid.log"))
+	logFile, err := os.Create(filepath.Join(home, "choreo-iam.log"))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create the data plane log: %w", err)
 	}

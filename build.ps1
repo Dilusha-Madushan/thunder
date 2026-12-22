@@ -1139,20 +1139,11 @@ function Package-Quickstart {
         "    port: $QUICKSTART_DP_PORT,",
         "  },")
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    # The browser enforces the CP's own Content-Security-Policy, not auth-dp's, on every fetch the
-    # console page makes, including the cross-origin token exchange the trusted_issuer config above
-    # sends to auth-dp. The shared csp.yaml's default connect-src only allows the page's own origin.
-    # Patched into this copy only, as the first connect-src entry.
-    Add-QuickstartLine -Path (Join-Path $cp_dir "config/resources/server_configs/csp.yaml") `
-        -Pattern '^        connect-src:$' -Lines "          - `"https://localhost:$QUICKSTART_AUTH_DP_PORT`""
-=======
     # The browser enforces the CP's own Content-Security-Policy on every fetch the console page
     # makes, including those to the DP it signs in at and authors on. Patched into this copy only,
-    # right after the one other allowed connect-src entry.
+    # as the first connect-src entry.
     Add-QuickstartLine -Path (Join-Path $cp_dir "config/resources/server_configs/csp.yaml") `
-        -Pattern '"https://thunderid\.dev"' -Lines "          - `"https://localhost:$QUICKSTART_DP_PORT`""
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+        -Pattern '^        connect-src:$' -Lines "          - `"https://localhost:$QUICKSTART_DP_PORT`""
 
     # allow_private_addresses lets the Control Plane register and reach the Data Plane on
     # localhost, which it refuses by default: a gateway is otherwise reached on public addresses only.
@@ -1171,26 +1162,7 @@ function Package-Quickstart {
         Assert-QuickstartPatch $plane_deployment "server:`n  allow_private_addresses: true"
     }
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    # This pack signs users in through OAuth 2.0/OIDC and flows only, so the Direct API endpoints
-    # (/auth/**, /register/passkey/**) are not registered on either Data Plane, and the CP Console
-    # does not list them. The AuthZEN /access/** endpoints are not affected.
-    foreach ($plane_deployment in @((Join-Path $auth_dp_dir "deployment.yaml"), (Join-Path $dp_dir "deployment.yaml"))) {
-        Write-QuickstartFile -Path $plane_deployment -Content (
-            (Read-QuickstartFile $plane_deployment).TrimEnd("`n") + "`n`ndirect_api:`n  enabled: false`n")
-        Assert-QuickstartPatch $plane_deployment "direct_api:"
-    }
-    Add-QuickstartLine -Path (Join-Path $cp_dir "$CONSOLE_APP_DIST_DIR/config.js") -Pattern '^};$' -Before `
-        -Lines "  direct_api: { enabled: false },"
-    Assert-QuickstartPatch (Join-Path $cp_dir "$CONSOLE_APP_DIST_DIR/config.js") "direct_api: { enabled: false },"
-    Assert-QuickstartPatch (Join-Path $auth_dp_dir "bootstrap/control-plane-resource-server.yaml") "identifier: https://localhost:$QUICKSTART_CP_PORT"
-    Assert-QuickstartPatch (Join-Path $auth_dp_dir "deployment.yaml") "port: $QUICKSTART_AUTH_DP_PORT"
-    Assert-QuickstartPatch (Join-Path $dp_dir "bootstrap/01-default-resources.yaml") "Service Desk Administrators"
-    Assert-QuickstartPatch (Join-Path $cp_dir "bootstrap/01-default-resources.yaml") "Service Desk Administrators"
-    Assert-QuickstartPatch (Join-Path $dp_dir "$CONSOLE_APP_DIST_DIR/config.js") "client_id: 'ADMIN_CONSOLE'"
-=======
     Assert-QuickstartPatch (Join-Path $dp_dir "cp-sign-in/00-control-plane-resource-server.yaml") "identifier: https://localhost:$QUICKSTART_CP_PORT"
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
     Assert-QuickstartPatch (Join-Path $dp_dir "deployment.yaml") "  security:"
     Assert-QuickstartPatch (Join-Path $cp_dir "deployment.yaml") "jwks_url: `"https://localhost:$QUICKSTART_DP_PORT/oauth2/jwks`""
     Assert-QuickstartPatch (Join-Path $cp_dir "deployment.yaml") "audience: `"https://localhost:$QUICKSTART_CP_PORT`""
@@ -1736,11 +1708,7 @@ function Ensure-Certificates {
                 if ($Algorithm -eq "ECDSA") {
                     & openssl ecparam -name prime256v1 -genkey -noout -param_enc named_curve -out $local_key_file 2>$null
                     if ($LASTEXITCODE -ne 0) { throw "Error generating EC key: OpenSSL failed with exit code $LASTEXITCODE" }
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-                    & openssl req -new -x509 -nodes -key $local_key_file -out $local_cert_file -days 3650 -subj "/O=Choreo Labs/OU=$PRODUCT_NAME/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>$null
-=======
-                    & openssl req -new -x509 -nodes -key $local_key_file -out $local_cert_file -days 3650 -subj "/O=ThunderID/OU=$PRODUCT_NAME/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,URI:$($PUBLIC_URL.TrimEnd('/'))" 2>$null
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+                    & openssl req -new -x509 -nodes -key $local_key_file -out $local_cert_file -days 3650 -subj "/O=Choreo Labs/OU=$PRODUCT_NAME/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,URI:$($PUBLIC_URL.TrimEnd('/'))" 2>$null
                 }
                 else {
                     & openssl req -x509 -nodes -days 365 -newkey rsa:2048 `

@@ -428,14 +428,8 @@ if [ -z "$PHASE" ] || [ "$PHASE" = "2" ]; then
         stop_server
     fi
     start_fresh_server
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    import_config "$SCRIPT_DIR/thunderid-config.yaml" "" "E2E admin app"
     wayfinder_config="$PROJECT_ROOT/samples/apps/wayfinder-sample/choreo-iam-config/redirect"
     # choreo-iam.env ships SKYPASS_ISSUER_CERTIFICATE empty: each server generates its own signing
-=======
-    wayfinder_config="$PROJECT_ROOT/samples/apps/wayfinder-sample/thunderid-config/redirect"
-    # thunderid.env ships SKYPASS_ISSUER_CERTIFICATE empty: each server generates its own signing
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
     # certificate. The appended line wins over the empty one when the file becomes JSON.
     wayfinder_env=$(mktemp)
     { cat "$wayfinder_config/choreo-iam.env"; echo

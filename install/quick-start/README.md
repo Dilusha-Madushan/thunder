@@ -74,15 +74,9 @@ The Docker image bakes in default configuration files. You can override them wit
 
 | File in container | Purpose |
 |---|---|
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
 | `/opt/choreo-iam/deployment.yaml` | Backend server — bind address, public URL, Gate client redirect |
-| `/opt/choreo-iam/apps/console/config.js` | Admin Console frontend |
+| `/opt/choreo-iam/apps/console/config.js` | Console frontend |
 | `/opt/choreo-iam/apps/gate/config.js` | Gate login app frontend |
-=======
-| `/opt/thunderid/deployment.yaml` | Backend server — bind address, public URL, Gate client redirect |
-| `/opt/thunderid/apps/console/config.js` | Console frontend |
-| `/opt/thunderid/apps/gate/config.js` | Gate login app frontend |
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
 
 ### Step 1: Create Your Configuration Files
 

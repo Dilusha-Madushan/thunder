@@ -57,7 +57,7 @@ Extract the quickstart pack, run setup (which bootstraps both deployments and th
 ```bash
 mkdir -p tests/e2e/server
 unzip "target/dist/thunderid-[0-9]*.zip" -d tests/e2e/server
-cd tests/e2e/server/thunderid-[0-9]* && ADMIN_USERNAME=admin ADMIN_PASSWORD=admin ./setup.sh
+cd tests/e2e/server/choreo-iam-[0-9]* && ADMIN_USERNAME=admin ADMIN_PASSWORD=admin ./setup.sh
 ./start.sh &
 ```
 
@@ -79,7 +79,7 @@ The vanilla sample's Profile spec runs the sample from source on `https://localh
 
 ```bash
 cd <REPO_ROOT>/samples/apps/vanilla-sample
-CERTS="$(ls -d <REPO_ROOT>/tests/e2e/server/thunderid-[0-9]*)/dp/config/certs"
+CERTS="$(ls -d <REPO_ROOT>/tests/e2e/server/choreo-iam-[0-9]*)/dp/config/certs"
 (set -a && . ./.env.example && set +a && pnpm exec next dev -p 3001 --experimental-https \
   --experimental-https-key "$CERTS/server.key" --experimental-https-cert "$CERTS/server.cert" \
   --experimental-https-ca "$CERTS/server.cert") &

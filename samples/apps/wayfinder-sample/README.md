@@ -134,15 +134,10 @@ Import the bundle:
    docker compose -f oci://ghcr.io/wso2/choreo-iam-quick-start:latest cp choreo-iam:/opt/choreo-iam/config/certs/ecdsa-signing.cert .
    ```
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-   A gateway distribution keeps the certificate at `config/certs/ecdsa-signing.cert` instead. Running the sample with `npx choreo-iam try wayfinder` fills the value for you.
-3. On the **welcome screen** (shown on first login, or accessible from the user profile menu), choose **Open** and upload `choreo-iam-config/redirect/choreo-iam-config.yaml`. Then for environment variables, upload `choreo-iam-config/redirect/choreo-iam.env`.
-=======
    A gateway distribution keeps the certificate at `config/certs/ecdsa-signing.cert` instead.
 
-   Set `SKYPASS_CREDENTIAL_ISSUER` to the server's public URL, which the signing certificate names as a URI SAN. The file ships with `https://localhost:8090`. Running the sample with `npx thunderid try wayfinder` fills both values for you. If it moved the server off a busy port, it also signs the certificate again with the same key so the certificate names the new port.
-3. On the **welcome screen** (shown on first login, or accessible from the user profile menu), choose **Open** and upload `thunderid-config/redirect/thunderid-config.yaml`. Then for environment variables, upload `thunderid-config/redirect/thunderid.env`.
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+   Set `SKYPASS_CREDENTIAL_ISSUER` to the server's public URL, which the signing certificate names as a URI SAN. The file ships with `https://localhost:8090`. Running the sample with `npx choreo-iam try wayfinder` fills both values for you. If it moved the server off a busy port, it also signs the certificate again with the same key so the certificate names the new port.
+3. On the **welcome screen** (shown on first login, or accessible from the user profile menu), choose **Open** and upload `choreo-iam-config/redirect/choreo-iam-config.yaml`. Then for environment variables, upload `choreo-iam-config/redirect/choreo-iam.env`.
 
 The import creates:
 
@@ -180,11 +175,7 @@ The agent's client secret defaults to `wayfinder-agent-secret` (set in `choreo-i
 | Variable | Required | Description |
 |---|---|---|
 | `WAYFINDER_CLIENT_ID` | Yes | Client ID for the `WAYFINDER` application |
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-| `AGENT_OWNER_ID` | Yes | ID of the user that owns both agents. It must exist on the server you import into and, on the quickstart pack, on the Data Plane it syncs to; otherwise the import or the sync fails with `Owner not found`. The default is the quickstart pack's Service Desk Admin (`01900000-0000-7000-8000-0000000000f3`). On a standalone Data Plane, set it to the default admin (`01900000-0000-7000-8000-000000000030`). `app-native/choreo-iam.env` sets the same variable. |
-=======
-| `AGENT_OWNER_ID` | Yes | ID of the user that owns both agents. It must exist on the server you import into; otherwise the import fails with `Owner not found`. The default is the default admin (`01900000-0000-7000-8000-000000000030`), which every Data Plane, the quickstart pack's included, bootstraps. `app-native/thunderid.env` sets the same variable. |
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+| `AGENT_OWNER_ID` | Yes | ID of the user that owns both agents. It must exist on the server you import into; otherwise the import fails with `Owner not found`. The default is the default admin (`01900000-0000-7000-8000-000000000030`), which every Data Plane, the quickstart pack's included, bootstraps. `app-native/choreo-iam.env` sets the same variable. |
 | `AGENT_CLIENT_ID` | Yes | Client ID for the `WAYFINDER-CONCIERGE` agent |
 | `AGENT_CLIENT_SECRET` | Yes | Client secret for the Wayfinder Concierge |
 | `UPGRADE_AGENT_CLIENT_ID` | Yes | Client ID for the `WAYFINDER-UPGRADE-AGENT` |

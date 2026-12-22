@@ -937,20 +937,10 @@ function stage_quickstart_pack() {
     ' "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js" > "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js.tmp"
     mv "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js.tmp" "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js"
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    # The browser enforces the CP's own Content-Security-Policy, not auth-dp's, on every fetch the
-    # console page makes — including the cross-origin token exchange the trusted_issuer config
-    # above now sends to auth-dp. The shared csp.yaml's default connect-src only allows the page's
-    # own origin only, so without this the browser blocks that fetch outright
-    # (visible as a CSP console error, not an API error). Patched into this copy only, right after
-    # the console's own connect-src entry.
-    awk -v port="$QUICKSTART_AUTH_DP_PORT" '
-=======
     # The browser enforces the CP's own Content-Security-Policy on every fetch the console page
     # makes, including those to the DP it signs in at and authors on. Patched into this copy only,
     # right after the one other allowed connect-src entry.
     awk -v port="$QUICKSTART_DP_PORT" '
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
         { print }
         /^        connect-src:$/ { getline; print; print "          - \"https://localhost:" port "\"" }
     ' "$cp_dir/config/resources/server_configs/csp.yaml" > "$cp_dir/config/resources/server_configs/csp.yaml.tmp"
@@ -989,29 +979,7 @@ function stage_quickstart_pack() {
         fi
     done
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    # This pack signs users in through OAuth 2.0/OIDC and flows only, so the Direct API endpoints
-    # (/auth/**, /register/passkey/**) are not registered on either Data Plane, and the CP Console
-    # does not list them. The AuthZEN /access/** endpoints are not affected.
-    printf '\ndirect_api:\n  enabled: false\n' >> "$auth_dp_dir/deployment.yaml"
-    printf '\ndirect_api:\n  enabled: false\n' >> "$dp_dir/deployment.yaml"
-    awk '
-        /^};$/ { print "  direct_api: { enabled: false }," }
-        { print }
-    ' "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js" > "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js.tmp"
-    mv "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js.tmp" "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js"
-
-    assert_patched "$auth_dp_dir/deployment.yaml" "direct_api:"
-    assert_patched "$dp_dir/deployment.yaml" "direct_api:"
-    assert_patched "$cp_dir/$CONSOLE_APP_DIST_DIR/config.js" "direct_api: { enabled: false },"
-    assert_patched "$auth_dp_dir/bootstrap/control-plane-resource-server.yaml" "identifier: https://localhost:$QUICKSTART_CP_PORT"
-    assert_patched "$auth_dp_dir/deployment.yaml" "port: $QUICKSTART_AUTH_DP_PORT"
-    assert_patched "$dp_dir/bootstrap/01-default-resources.yaml" "Service Desk Administrators"
-    assert_patched "$cp_dir/bootstrap/01-default-resources.yaml" "Service Desk Administrators"
-    assert_patched "$dp_dir/$CONSOLE_APP_DIST_DIR/config.js" "client_id: 'ADMIN_CONSOLE'"
-=======
     assert_patched "$dp_dir/cp-sign-in/00-control-plane-resource-server.yaml" "identifier: https://localhost:$QUICKSTART_CP_PORT"
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
     assert_patched "$dp_dir/deployment.yaml" "  security:"
     assert_patched "$cp_dir/deployment.yaml" "jwks_url: \"https://localhost:$QUICKSTART_DP_PORT/oauth2/jwks\""
     assert_patched "$cp_dir/deployment.yaml" "audience: \"https://localhost:$QUICKSTART_CP_PORT\""
@@ -1391,13 +1359,8 @@ function ensure_certificates() {
                 openssl req -new -x509 -nodes -days 3650 \
                     -key "$local_key_file" \
                     -out "$local_cert_file" \
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
                     -subj "/O=Choreo Labs/OU=${PRODUCT_NAME}/CN=localhost" \
-                    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
-=======
-                    -subj "/O=ThunderID/OU=${PRODUCT_NAME}/CN=localhost" \
                     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,URI:${PUBLIC_URL%/}" \
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
                     2>&1 >/dev/null
             )
         else

@@ -193,26 +193,16 @@ describe('RouteConfig', () => {
     expect(RouteConfig.users.list()).toBe(`/${ROUTE_SEGMENTS.users}`);
   });
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-  describe('with the gateway page path the deployment sets', () => {
-    const runtimeConfig = window.__IAM_RUNTIME_CONFIG__;
-=======
   describe('with the runtime page path the deployment sets', () => {
-    const runtimeConfig = window.__THUNDERID_RUNTIME_CONFIG__;
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+    const runtimeConfig = window.__IAM_RUNTIME_CONFIG__;
 
     afterEach(() => {
       window.__IAM_RUNTIME_CONFIG__ = runtimeConfig;
       vi.resetModules();
     });
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    it("places a gateway's page there, within a project too", async () => {
-      window.__IAM_RUNTIME_CONFIG__ = {...runtimeConfig!, deploy: {gateway_path: 'environments'}};
-=======
     it("places a runtime's page there, within a project too", async () => {
-      window.__THUNDERID_RUNTIME_CONFIG__ = {...runtimeConfig!, deploy: {gateway_path: 'environments'}};
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+      window.__IAM_RUNTIME_CONFIG__ = {...runtimeConfig!, deploy: {gateway_path: 'environments'}};
       vi.resetModules();
       const {default: configured} = await import('../RouteConfig');
 

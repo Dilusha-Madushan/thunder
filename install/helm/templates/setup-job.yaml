@@ -218,7 +218,7 @@ spec:
             {{- if (dig "server" "security" "trustedIssuer" "caCertRef" "name" "" .Values.configuration) }}
             # The trusted issuer's CA file, from the Secret or ConfigMap the values name.
             - name: trusted-issuer-ca
-              mountPath: /opt/thunderid/config/trusted-issuer
+              mountPath: /opt/choreo-iam/config/trusted-issuer
               readOnly: true
             {{- end }}
             {{- include "thunderid.redisTLSVolumeMounts" . | nindent 12 }}
