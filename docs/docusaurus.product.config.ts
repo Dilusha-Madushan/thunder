@@ -55,6 +55,7 @@ export interface DocusaurusProductConfig {
   };
   local: {
     consoleUrl: string;
+    quickstartConsoleUrl: string;
     samples: {
       wayfinderUrl: string;
       wayfinderMailUrl: string;
@@ -101,7 +102,10 @@ const DocusaurusProductConfig = {
     },
   },
   local: {
+    // The console of a standalone server, as Docker Compose runs it.
     consoleUrl: 'https://localhost:8090/console',
+    // The console of the quickstart the CLI runs: the Control Plane's.
+    quickstartConsoleUrl: 'https://localhost:8095/console',
     samples: {
       wayfinderUrl: 'http://localhost:5173',
       wayfinderMailUrl: 'http://localhost:8788',
