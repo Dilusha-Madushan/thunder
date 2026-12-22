@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-$PRODUCT_NAME = "Choreo Identity & Access Management Control Plane"
+$PRODUCT_NAME = "Choreo Identity & Access Manager Control Plane"
 $BINARY_NAME = "choreo-iam-cp"
 
 # Check for PowerShell Version Compatibility

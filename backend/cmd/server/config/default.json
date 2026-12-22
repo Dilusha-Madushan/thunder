@@ -4,7 +4,7 @@
     "port": 8090,
     "http_only": false,
     "identifier": "default-deployment",
-    "product_name": "Choreo Identity & Access Management",
+    "product_name": "Choreo Identity & Access Manager",
     "system_ou_id": "",
     "trusted_proxies": [],
     "allow_private_addresses": false,

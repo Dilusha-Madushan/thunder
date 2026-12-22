@@ -16,7 +16,7 @@
 # under the License.
 
 # Default settings
-PRODUCT_NAME="Choreo Identity & Access Management Control Plane"
+PRODUCT_NAME="Choreo Identity & Access Manager Control Plane"
 BINARY_NAME="choreo-iam-cp"
 BACKEND_PORT=${BACKEND_PORT:-8095}
 DEBUG_PORT=${DEBUG_PORT:-2345}

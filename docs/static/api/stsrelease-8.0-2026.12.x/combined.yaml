@@ -2896,6 +2896,7 @@ paths:
                     isRegistrationFlowEnabled: true
                     recoveryFlowId: f60d3e8a-8c9a-4b2f-9e1a-5b3c8d7e2f4a
                     isRecoveryFlowEnabled: true
+                    signOutFlowId: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
                     isOwnedByOU: true
                   - id: 660e8400-e29b-41d4-a716-446655440001
                     name: Mobile App
@@ -2907,6 +2908,7 @@ paths:
                     isRegistrationFlowEnabled: false
                     recoveryFlowId: f60d3e8a-8c9a-4b2f-9e1a-5b3c8d7e2f4a
                     isRecoveryFlowEnabled: false
+                    signOutFlowId: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
                     isOwnedByOU: true
         "400":
           description: Bad request
@@ -3068,6 +3070,7 @@ paths:
                 isRegistrationFlowEnabled: true
                 recoveryFlowId: f60d3e8a-8c9a-4b2f-9e1a-5b3c8d7e2f4a
                 isRecoveryFlowEnabled: true
+                signOutFlowId: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
                 url: https://myapp.example.com
                 logoUrl: https://myapp.example.com/logo.png
                 tosUri: https://myapp.example.com/terms
@@ -3289,6 +3292,7 @@ paths:
                 isRegistrationFlowEnabled: true
                 recoveryFlowId: f60d3e8a-8c9a-4b2f-9e1a-5b3c8d7e2f4a
                 isRecoveryFlowEnabled: true
+                signOutFlowId: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
                 url: https://myapp.example.com
                 logoUrl: https://myapp.example.com/logo.png
                 tosUri: https://myapp.example.com/terms
@@ -3562,6 +3566,7 @@ paths:
                 isRegistrationFlowEnabled: true
                 recoveryFlowId: f60d3e8a-8c9a-4b2f-9e1a-5b3c8d7e2f4a
                 isRecoveryFlowEnabled: true
+                signOutFlowId: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
                 url: https://myapp.example.com
                 logoUrl: https://myapp.example.com/updated-logo.png
                 tosUri: https://myapp.example.com/terms
@@ -10992,13 +10997,18 @@ paths:
         a single call; omitting them returns the required inputs and an
         `executionId` to continue with.
 
-        An `ADMIN_INITIATED` flow is started by an administrator for the user
-        its `subject` input names, with an access token carrying a `system`
-        permission, and runs as that administrator, so it acts only on a user
-        the administrator may update. The user continues from the link the flow
-        sends, with the `executionId` and the invite token the link carries, and
-        no access token; those steps run with the permissions the administrator
-        still holds.
+        An `ADMIN_INITIATED` flow is started by an administrator for the user or
+        agent its `subject` input names, with an access token carrying a system
+        permission, and one the flow's PermissionValidator node accepts, and
+        runs as that administrator, so it acts only on a user or agent the
+        administrator may update. The shipped flows accept `system:user:update`
+        or `org:user:update` for a user, and `system:agent:update` or
+        `org:agent:update` for an agent; a broader permission such as `system`
+        covers them. For an agent, the flow verifies the agent's owner managed
+        in another identity system. The person the flow reaches continues from
+        the link it sends, with the `executionId` and the invite token the link
+        carries, and no access token; those steps run with the permissions the
+        administrator still holds.
       tags:
         - Flow Execution
       security:
@@ -11086,6 +11096,14 @@ paths:
                   inputs:
                     subject: 019fd0e4-de6c-7ea5-9541-7982f40beeb9
                     credential: password
+              adminInitiatedAgentOwnerVerificationRequest:
+                summary: Administrator-initiated verification of an agent's external owner
+                value:
+                  flowType: ADMIN_INITIATED
+                  handle: default-admin-agent-owner-verification-flow
+                  verbose: true
+                  inputs:
+                    subject: 019fd0e4-e2b1-7a3c-8f2e-41c6a2d9b0e7
               adminInitiatedFlowLinkRequest:
                 summary: The user continues an administrator-initiated flow from the emailed
                   link
@@ -21744,6 +21762,26 @@ paths:
         a whole group.
 
 
+        An edit that takes the resource server away from an organization unit
+        revokes every token issued
+
+        there for it that carries a scope, whoever holds it. Only a token that
+        states its unit in its `ouId`
+
+        claim is revoked; one that states none stays valid until it expires. If
+        revoking before the change
+
+        fails, the policy is left as it was. If revoking after it fails, the
+        change is saved but the request
+
+        returns an error.
+
+        The change is refused, and the policy kept, with `RVS-1001` when
+        revoking needs more entries than
+
+        one change may record.
+
+
         Refused for resource servers that load from resource files only.
       requestBody:
         $ref: "#/components/requestBodies/ResourceServerSharingPolicyUpdate"
@@ -21757,7 +21795,7 @@ paths:
         "404":
           $ref: "#/components/responses/ResourceServerSharingPolicyNotFound"
         "409":
-          $ref: "#/components/responses/ResourceServerSharingPolicyConflict"
+          $ref: "#/components/responses/ResourceServerSharingPolicyUpdateConflict"
         "500":
           $ref: "#/components/responses/ResourceServerSharingServerError"
       security:
@@ -21768,7 +21806,24 @@ paths:
         - Resource Server Sharing
       summary: Delete a sharing policy
       description: >
-        Removes the policy and the policies its sharees issued beneath it.
+        Removes the policy and the policies its sharees issued beneath it. In
+        each organization unit that
+
+        loses the resource server, every token issued there for it that carries
+        a scope is revoked, whoever
+
+        holds it. Only a token that states its unit in its `ouId` claim is
+        revoked; one that states none stays
+
+        valid until it expires. If revoking before the change fails, the policy
+        is left as it was. If revoking
+
+        after it fails, the change is saved but the request returns an error.
+
+        The change is refused, and the policy kept, with `RVS-1001` when
+        revoking needs more entries than
+
+        one change may record.
 
 
         A declared policy cannot be deleted here. Its existence belongs to the
@@ -21788,6 +21843,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/ResourceServerSharingNotFound"
+        "409":
+          $ref: "#/components/responses/ResourceServerSharingPolicyDeleteConflict"
         "500":
           $ref: "#/components/responses/ResourceServerSharingServerError"
       security:
@@ -32739,6 +32796,51 @@ components:
 
             variable reference; it is text only when it is itself a reference.
           example: true
+        verified:
+          type: boolean
+          readOnly: true
+          description: >
+            Whether an owner managed in another identity system, named by an
+            email address or mobile
+
+            number, proved control of it through an agent owner verification
+            flow, such as the shipped
+
+            `default-admin-agent-owner-verification-flow`.
+
+            Present only for such an owner; absent for a local owner, an owner
+            named by a user ID, an
+
+            owner that holds a variable reference, and the owner of a
+            declarative agent, which cannot be
+
+            verified, as a declarative user's contacts cannot. A control plane
+            states neither this field nor
+
+            `verifiedAt`. Changing to another owner named by an email address or
+            mobile number sets it to
+
+            `false`, and changing to any other owner removes it. An owner
+            written differently whose
+
+            canonical address or number is the same, for example with the email
+            domain in another case,
+
+            keeps its verification. It is ignored in requests.
+          example: true
+        verifiedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: >
+            When the owner proved control of its email address or mobile number.
+            Absent while the owner
+
+            is not verified, and on a control plane. Changing the owner removes
+            it, unless the new owner
+
+            has the same canonical address or number. It is ignored in requests.
+          example: 2026-11-09T10:12:00Z
     OwnerValueReference:
       type: string
       pattern: ^var:[A-Z_][A-Z0-9_]*$
@@ -32879,6 +32981,13 @@ components:
             to true will result in a 400 error.
           example: true
           default: false
+        signOutFlowId:
+          type: string
+          description: >
+            The ID of the sign-out flow, which ends the session established by
+            the authentication flow. When omitted, the default sign-out flow is
+            assigned if one exists.
+          example: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
         themeId:
           type: string
           format: uuid
@@ -33056,6 +33165,10 @@ components:
           type: boolean
           description: Indicates if the recovery flow is enabled for the application.
           example: true
+        signOutFlowId:
+          type: string
+          description: The ID of the sign-out flow.
+          example: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
         themeId:
           type: string
           format: uuid
@@ -33235,6 +33348,10 @@ components:
           type: boolean
           description: Indicates if the recovery flow is enabled for the application.
           example: true
+        signOutFlowId:
+          type: string
+          description: The ID of the sign-out flow.
+          example: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
         themeId:
           type: string
           format: uuid
@@ -33420,6 +33537,10 @@ components:
           type: boolean
           description: Indicates if the recovery flow is enabled for the application.
           example: true
+        signOutFlowId:
+          type: string
+          description: The ID of the sign-out flow.
+          example: 3b8f2c1d-6e4a-4f7b-9c2d-1a5e8b7f4c3d
         themeId:
           type: string
           format: uuid
@@ -38551,10 +38672,11 @@ components:
       type: object
       description: Initiates an administrator-initiated flow by its required handle,
         without an application ID. The request must carry an administrator's
-        access token with a `system` permission, as a bearer token. The flow
-        acts on the user the `subject` input names, never on the administrator,
-        and only when the administrator may update that user. The user finishes
-        it from the link it sends without a token; those steps run with the
+        access token, as a bearer token, with a system permission, and one the
+        flow's PermissionValidator node accepts. The flow acts on the user or
+        agent the `subject` input names, never on the administrator, and only
+        when the administrator may update it. The person the link reaches
+        finishes the flow from it without a token; those steps run with the
         permissions the administrator still holds.
       required:
         - flowType
@@ -38571,25 +38693,30 @@ components:
             emails the user a link to verify their email address, and
             `default-admin-user-credential-reset-flow`, which emails the user a
             link to set a new password or PIN and invalidates the current one
-            once the email is sent.
+            once the email is sent, and
+            `default-admin-agent-owner-verification-flow`, which sends an
+            agent's external owner a link, by email or SMS, to confirm their
+            email address or mobile number.
           example: default-admin-attribute-verification-flow
         inputs:
           type: object
-          description: "Input data for the flow. The start binds the flow to the user
-            whose ID the `subject` input names; later requests cannot change it.
-            The shipped verification flow verifies the email attribute the
-            `attribute` input names, `email` when it is absent. The shipped
-            credential reset flow resets the credential the `credential` input
-            names, such as `password` or `pin`, which the user's type must
-            declare. The link goes to the address stored on the user's profile:
-            an address in the start, or in a later request that continues it, is
-            not used. A reset whose email is not sent ends with the email step's
-            own error, such as `FET-1037` when the user has no email address,
-            and the credential still works. `FET-1139` means the same in a flow
-            whose email step may complete without sending. A reset that ends
-            with `FET-1140` sent a link that no longer works, and the credential
-            may already be removed, so start the reset again. Other flows may
-            read further inputs."
+          description: "Input data for the flow. The start binds the flow to the user or
+            agent whose ID the `subject` input names; later requests cannot
+            change it. The shipped verification flow verifies the email
+            attribute the `attribute` input names, `email` when it is absent.
+            The shipped credential reset flow resets the credential the
+            `credential` input names, such as `password` or `pin`, which the
+            user's type must declare. The shipped agent owner verification flow
+            verifies the agent's owner and needs no `attribute` input. The link
+            goes to the address stored on the user's profile, or to the agent's
+            owner: an address in the start, or in a later request that continues
+            it, is not used. A reset whose email is not sent ends with the email
+            step's own error, such as `FET-1037` when the user has no email
+            address, and the credential still works. `FET-1139` means the same
+            in a flow whose email step may complete without sending. A reset
+            that ends with `FET-1140` sent a link that no longer works, and the
+            credential may already be removed, so start the reset again. Other
+            flows may read further inputs."
           additionalProperties:
             type: string
           example:
@@ -42966,7 +43093,8 @@ components:
             before it is written. A policy left out of a document is never
             removed otherwise. Removing a policy, or narrowing one the document
             carries, revokes what was issued in the organization units a user,
-            application, or role loses, as the sharing policies API does.
+            application, role, or resource server loses, as the sharing policies
+            API does.
           items:
             type: object
             required:
@@ -43197,8 +43325,8 @@ components:
                 type: string
               initiatingOuId:
                 type: string
-                description: The organization unit that issued the policy. Omitted for the
-                  resource's owner.
+                description: The organization unit that issued the policy; for the owner's
+                  policy, the unit that owns the resource.
               reshare:
                 type: boolean
                 description: True if an organization unit issued the policy to pass the resource
@@ -52062,6 +52190,17 @@ components:
                   defaultValue: Roles of an organization unit this change takes the resource
                     server from still hold its permissions. Remove those
                     permissions from the roles first
+            revocationEntryLimitExceeded:
+              summary: Revoking the tokens needs more entries than one change may record
+              value:
+                code: RVS-1001
+                message:
+                  key: error.revocationservice.entry_limit_exceeded
+                  defaultValue: Too many revocation entries
+                description:
+                  key: error.revocationservice.entry_limit_exceeded_description
+                  defaultValue: The change would record 12000 revocation entries, more than the
+                    10000 allowed for one change
     ResourceServerSharingPolicyDeleteBadRequest:
       description: The policy exists but is not this endpoint's to remove.
       content:
@@ -52115,6 +52254,17 @@ components:
                   defaultValue: Roles of an organization unit this change takes the resource
                     server from still hold its permissions. Remove those
                     permissions from the roles first
+            revocationEntryLimitExceeded:
+              summary: Revoking the tokens needs more entries than one change may record
+              value:
+                code: RVS-1001
+                message:
+                  key: error.revocationservice.entry_limit_exceeded
+                  defaultValue: Too many revocation entries
+                description:
+                  key: error.revocationservice.entry_limit_exceeded_description
+                  defaultValue: The change would record 12000 revocation entries, more than the
+                    10000 allowed for one change
     ResourceServerOverlayRulesBadRequest:
       description: The request does not say which organization unit to resolve for.
       content:
@@ -52232,6 +52382,54 @@ components:
                   key: error.resourceservice.sharing_policy_version_mismatch_description
                   defaultValue: The sharing policy changed since it was read; read it again and
                     retry the edit
+    ResourceServerSharingPolicyUpdateConflict:
+      description: >
+        The policy is stale, or the resource server's sharing changed while its
+        tokens were being revoked.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            staleVersion:
+              summary: An edit against a stale version
+              value:
+                code: RES-1032
+                message:
+                  key: error.resourceservice.sharing_policy_version_mismatch
+                  defaultValue: Sharing policy version mismatch
+                description:
+                  key: error.resourceservice.sharing_policy_version_mismatch_description
+                  defaultValue: The sharing policy changed since it was read; read it again and
+                    retry the edit
+            sharingChangedDuringRevocation:
+              summary: The resource server's sharing changed while its tokens were being
+                revoked
+              value:
+                code: RES-1032
+                message:
+                  key: error.resourceservice.sharing_policy_version_mismatch
+                  defaultValue: Sharing policy version mismatch
+                description:
+                  key: error.sharingservice.sharing_changed_during_revocation_description
+                  defaultValue: The resource's sharing changed while access was being revoked;
+                    retry the change
+    ResourceServerSharingPolicyDeleteConflict:
+      description: The resource server's sharing changed while its tokens were being
+        revoked. Retry the delete.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: RES-1032
+            message:
+              key: error.resourceservice.sharing_policy_version_mismatch
+              defaultValue: Sharing policy version mismatch
+            description:
+              key: error.sharingservice.sharing_changed_during_revocation_description
+              defaultValue: The resource's sharing changed while access was being revoked;
+                retry the change
     ResourceServerSharingServerError:
       description: Internal server error
       content:
@@ -52712,6 +52910,17 @@ components:
                 description:
                   key: error.userservice.cannot_modify_declarative_resource_description
                   defaultValue: The user is declarative and cannot be modified or deleted
+            deployedUser:
+              summary: The owner's policy of a user a Control Plane deployed, on a Data Plane
+              value:
+                code: USR-1044
+                message:
+                  key: error.userservice.managed_user
+                  defaultValue: Cannot modify a user deployed by the control plane
+                description:
+                  key: error.userservice.managed_user_description
+                  defaultValue: The user was deployed by the control plane and can only be changed
+                    there
             noSection:
               summary: No section stated
               value:
@@ -52945,12 +53154,38 @@ components:
                   key: error.userservice.sharing_policy_declared_description
                   defaultValue: The sharing policy is declared in a resource file and cannot be
                     changed through the API
+            declarativeStore:
+              summary: An edit while users are in the declarative store mode
+              value:
+                code: USR-1025
+                message:
+                  key: error.userservice.cannot_modify_declarative_resource
+                  defaultValue: Cannot modify declarative resource
+                description:
+                  key: error.userservice.cannot_modify_declarative_resource_description
+                  defaultValue: The user is declarative and cannot be modified or deleted
+            deployedUser:
+              summary: An edit of the owner's policy of a user a Control Plane deployed, on a
+                Data Plane
+              value:
+                code: USR-1044
+                message:
+                  key: error.userservice.managed_user
+                  defaultValue: Cannot modify a user deployed by the control plane
+                description:
+                  key: error.userservice.managed_user_description
+                  defaultValue: The user was deployed by the control plane and can only be changed
+                    there
     UserSharingPolicyDeleteBadRequest:
       description: >
-        The policy exists but is not this endpoint's to remove. A policy that is
-        simply absent
+        The policy exists but cannot be removed here: a resource file or a
+        Control Plane owns it, the
 
-        answers 204, because a delete says what the state should be afterwards.
+        store is declarative, or revoking its tokens needs more criteria than
+        one change may record. A
+
+        policy that is simply absent answers 204, because a delete says what the
+        state should be afterwards.
       content:
         application/json:
           schema:
@@ -52967,6 +53202,40 @@ components:
                   key: error.userservice.sharing_policy_declared_description
                   defaultValue: The sharing policy is declared in a resource file and cannot be
                     changed through the API
+            declarativeStore:
+              summary: A delete while users are in the declarative store mode
+              value:
+                code: USR-1025
+                message:
+                  key: error.userservice.cannot_modify_declarative_resource
+                  defaultValue: Cannot modify declarative resource
+                description:
+                  key: error.userservice.cannot_modify_declarative_resource_description
+                  defaultValue: The user is declarative and cannot be modified or deleted
+            deployedUser:
+              summary: A delete of the owner's policy of a user a Control Plane deployed, on a
+                Data Plane
+              value:
+                code: USR-1044
+                message:
+                  key: error.userservice.managed_user
+                  defaultValue: Cannot modify a user deployed by the control plane
+                description:
+                  key: error.userservice.managed_user_description
+                  defaultValue: The user was deployed by the control plane and can only be changed
+                    there
+            entryLimit:
+              summary: A delete whose token revocation would need more criteria than one
+                change may record
+              value:
+                code: USR-1029
+                message:
+                  key: error.userservice.invalid_sharing_policy
+                  defaultValue: Invalid sharing policy
+                description:
+                  key: error.revocationservice.entry_limit_exceeded_description
+                  defaultValue: The change would record 10001 revocation entries, more than the
+                    10000 allowed for one change
     UserOverlayRulesBadRequest:
       description: The request does not say which organization unit to resolve for.
       content:

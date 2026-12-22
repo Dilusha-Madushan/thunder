@@ -2,11 +2,11 @@
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="frontend/apps/console/public/assets/images/logo-inverted.svg" />
 <source media="(prefers-color-scheme: light)" srcset="frontend/apps/console/public/assets/images/logo.svg" />
-<img src="frontend/apps/console/public/assets/images/logo.svg" alt="Choreo Identity & Access Management" width="60%" />
+<img src="frontend/apps/console/public/assets/images/logo.svg" alt="Choreo Identity & Access Manager" width="60%" />
 </picture>
 </a>
 
-# Choreo Identity & Access Management
+# Choreo Identity & Access Manager
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![GitHub last commit](https://img.shields.io/github/last-commit/wso2/identity-and-access-manager.svg)](https://github.com/wso2/identity-and-access-manager/commits/main)
@@ -14,7 +14,7 @@
 
 ---
 
-Choreo Identity & Access Management, from [Choreo Labs](https://choreolabs.com), is a lightweight, open-source IAM stack built to secure access for humans, AI agents, and machines.
+Choreo Identity & Access Manager, from [Choreo Labs](https://choreolabs.com), is a lightweight, open-source IAM stack built to secure access for humans, AI agents, and machines.
 
 Designed for the agentic era, it provides a developer-first IAM stack and supporting tools for securing applications, APIs, services, and agent-driven workflows. It works across traditional and decentralized identity ecosystems, with post-quantum-ready security built in from the start.
 
@@ -43,8 +43,8 @@ The quickstart pack runs a Control Plane and a Data Plane that are already wired
 ./build.sh build_quickstart
 
 cd target/dist
-unzip thunderid-[0-9]*.zip
-cd thunderid-[0-9]*/
+unzip choreo-iam-[0-9]*.zip
+cd choreo-iam-[0-9]*/
 ./setup.sh   # once
 ./start.sh
 ```

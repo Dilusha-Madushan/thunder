@@ -16,7 +16,7 @@
 # under the License.
 
 # Default settings
-PRODUCT_NAME="Choreo Identity & Access Management"
+PRODUCT_NAME="Choreo Identity & Access Manager"
 PRODUCT_NAME_LOWERCASE="$(echo "$PRODUCT_NAME" | tr '[:upper:]' '[:lower:]')"
 BINARY_NAME="choreo-iam"
 BACKEND_PORT=${BACKEND_PORT:-8090}

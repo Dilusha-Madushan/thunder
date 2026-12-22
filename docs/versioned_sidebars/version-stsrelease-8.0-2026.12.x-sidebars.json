@@ -726,16 +726,32 @@
             },
             {
               "type": "category",
-              "label": "Personal Assistants",
+              "label": "Personal Agents",
               "collapsible": true,
               "collapsed": true,
               "key": "personal-assistants",
+              "link": {
+                "type": "doc",
+                "id": "use-cases/ai-agents/personal-assistants/index"
+              },
               "items": [
                 {
                   "type": "doc",
                   "id": "use-cases/ai-agents/personal-assistants/overview",
                   "label": "Understand It",
                   "key": "personal-assistants-understand-it"
+                },
+                {
+                  "type": "doc",
+                  "id": "use-cases/ai-agents/personal-assistants/solve",
+                  "label": "Solve It",
+                  "key": "personal-assistants-solve-it"
+                },
+                {
+                  "type": "doc",
+                  "id": "use-cases/ai-agents/personal-assistants/design-decisions",
+                  "label": "Design Decisions & Alternatives",
+                  "key": "personal-assistants-design-decisions"
                 }
               ]
             }
@@ -939,6 +955,44 @@
                   "type": "doc",
                   "id": "guides/agents/authentication/agent-to-agent",
                   "label": "Agent to Agent"
+                }
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Personal Agents",
+              "key": "personal-agents",
+              "link": {
+                "type": "doc",
+                "id": "guides/agents/personal-agents/index"
+              },
+              "collapsed": true,
+              "collapsible": true,
+              "items": [
+                {
+                  "type": "doc",
+                  "id": "guides/agents/personal-agents/register",
+                  "label": "Register Personal Agents"
+                },
+                {
+                  "type": "doc",
+                  "id": "guides/agents/personal-agents/sign-in-and-tokens",
+                  "label": "Sign-In and Tokens"
+                },
+                {
+                  "type": "doc",
+                  "id": "guides/agents/personal-agents/owner-self-service",
+                  "label": "Owner Self-Service"
+                },
+                {
+                  "type": "doc",
+                  "id": "guides/agents/personal-agents/oversight",
+                  "label": "Oversee Personal Agents"
+                },
+                {
+                  "type": "doc",
+                  "id": "guides/agents/personal-agents/security",
+                  "label": "Secure Personal Agents"
                 }
               ]
             }
@@ -2756,7 +2810,7 @@
         {
           "type": "doc",
           "id": "sdks-and-tools/javascript/apis/user/schemas",
-          "label": "SCIM2 Schemas"
+          "label": "User Schemas"
         }
       ]
     },
@@ -3079,6 +3133,50 @@
           ]
         }
       ]
+    }
+  ],
+  "pythonSdkSidebar": [
+    {
+      "type": "doc",
+      "id": "sdks-and-tools/python/overview"
+    },
+    {
+      "type": "category",
+      "label": "APIs",
+      "collapsed": false,
+      "className": "sidebar-section-icon-apis",
+      "items": [
+        {
+          "type": "doc",
+          "id": "sdks-and-tools/python/apis/async-thunderid-client",
+          "label": "AsyncThunderIDClient"
+        },
+        {
+          "type": "doc",
+          "id": "sdks-and-tools/python/apis/configuration",
+          "label": "Configuration"
+        },
+        {
+          "type": "doc",
+          "id": "sdks-and-tools/python/apis/models",
+          "label": "Models"
+        },
+        {
+          "type": "doc",
+          "id": "sdks-and-tools/python/apis/storage",
+          "label": "Storage"
+        },
+        {
+          "type": "doc",
+          "id": "sdks-and-tools/python/apis/errors",
+          "label": "Errors"
+        }
+      ]
+    },
+    {
+      "type": "doc",
+      "id": "sdks-and-tools/python/security",
+      "label": "Security and Deployment"
     }
   ],
   "springSecurityIntegrationSidebar": [
