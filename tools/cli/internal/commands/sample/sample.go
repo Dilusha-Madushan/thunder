@@ -478,15 +478,9 @@ func writeResources(yamlPath string, vars map[string]string, thunderRoot string)
 	return nil
 }
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
 // setSkyPassIssuerCertificate fills SKYPASS_ISSUER_CERTIFICATE, which the Wayfinder choreo-iam.env
-// ships empty, with the server's credential signing certificate, so the Sky Pass presentation
-// definition trusts the passes this server issues. The bundle reads the value inside a
-=======
-// setSkyPassIssuerCertificate fills SKYPASS_ISSUER_CERTIFICATE, which the Wayfinder thunderid.env
 // ships empty, with the server's credential signing certificate, so the Sky Pass credential issuer
 // connection trusts the passes this server issues. The bundle reads the value inside a
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
 // double-quoted YAML string, so the PEM line breaks are written as \n escapes.
 func setSkyPassIssuerCertificate(vars map[string]string, thunderRoot string) error {
 	const key = "SKYPASS_ISSUER_CERTIFICATE"
@@ -502,7 +496,7 @@ func setSkyPassIssuerCertificate(vars map[string]string, thunderRoot string) err
 	return nil
 }
 
-// setSkyPassCredentialIssuer fills SKYPASS_CREDENTIAL_ISSUER, which the Wayfinder thunderid.env
+// setSkyPassCredentialIssuer fills SKYPASS_CREDENTIAL_ISSUER, which the Wayfinder choreo-iam.env
 // ships as https://localhost:8090, with the URL the server issues passes as, and makes the server's
 // credential signing certificate name it. An https URI SAN off localhost is the public URL the
 // server issues as. Otherwise the server issues as the localhost URL of the port it starts on, which

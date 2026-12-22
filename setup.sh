@@ -412,21 +412,12 @@ generate_x509_cert() {
     if [ "$algo" = "ecdsa" ]; then
         openssl ecparam -name prime256v1 -genkey -noout -param_enc named_curve -out "$key_file" >/dev/null 2>&1 || true
         openssl req -new -x509 -nodes -days 3650 -key "$key_file" -out "$cert_file" \
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
             -subj "/O=Choreo Labs/OU=${PRODUCT_NAME}/CN=localhost" \
-            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" >/dev/null 2>&1 || true
-    else
-        openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout "$key_file" -out "$cert_file" \
-            -subj "/O=Choreo Labs/OU=${PRODUCT_NAME}/CN=localhost" \
-            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" >/dev/null 2>&1 || true
-=======
-            -subj "/O=ThunderID/OU=${PRODUCT_NAME}/CN=localhost" \
             -addext "subjectAltName=${san}" >/dev/null 2>&1 || true
     else
         openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout "$key_file" -out "$cert_file" \
-            -subj "/O=ThunderID/OU=${PRODUCT_NAME}/CN=localhost" \
+            -subj "/O=Choreo Labs/OU=${PRODUCT_NAME}/CN=localhost" \
             -addext "subjectAltName=${san}" >/dev/null 2>&1 || true
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
     fi
     if [ ! -f "$cert_file" ] || [ ! -f "$key_file" ]; then
         log_error "Failed to generate certificate: $cert_file (is openssl installed?)"

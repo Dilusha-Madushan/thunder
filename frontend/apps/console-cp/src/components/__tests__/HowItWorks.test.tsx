@@ -101,13 +101,13 @@ describe('HowItWorks', () => {
   it('links to where the gateways are managed, when the deployment says where', () => {
     // A first render has the test providers set their whole runtime configuration, which the link adds to.
     render(<div />).unmount();
-    const previous = window.__THUNDERID_RUNTIME_CONFIG__;
-    window.__THUNDERID_RUNTIME_CONFIG__ = {
+    const previous = window.__IAM_RUNTIME_CONFIG__;
+    window.__IAM_RUNTIME_CONFIG__ = {
       ...previous!,
       deploy: {manage_environments_url: 'https://platform.test/environments'},
     };
     render(<HowItWorks />);
-    window.__THUNDERID_RUNTIME_CONFIG__ = previous;
+    window.__IAM_RUNTIME_CONFIG__ = previous;
 
     const manage = within(screen.getByRole('figure', {name: 'How it works'})).getByRole('link', {
       name: 'Manage runtimes',

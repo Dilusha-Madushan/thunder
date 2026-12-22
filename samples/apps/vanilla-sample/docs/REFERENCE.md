@@ -86,11 +86,7 @@ Required environment values:
   ```
   `$ADMIN_TOKEN` is a bearer token for an admin session (e.g. sign in to the Console and copy the `Authorization` header from any authenticated request in your browser's network tab). The response's `id` (a UUID) is the value to use for `SAMPLE_APP_SMS_SENDER_ID`. When the SMS OTP step runs, the OTP appears in the request body posted to your webhook URL rather than a real phone.
 
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-In both scenarios, the application resource declares `type: fullstack` with **no `inboundAuthConfig`**: no OAuth 2.0 profile means it's treated as an embedded application, which is what makes it eligible for a Flow Secret in the first place. See `flowSecret: {{.SAMPLE_APP_FLOW_SECRET}}` in each `choreo-iam-config.yaml`.
-=======
-In both scenarios, the application resource declares `type: fullstack` with an `inboundAuthConfig` whose OAuth 2.0 client (`VANILLA_SAMPLE`) allows only the token-exchange grant. An application that does not sign in by redirect and has the token-exchange grant is treated as a backend application, which is what makes it eligible for a Flow Secret. The OAuth client has to belong to this same application, because the assertion names the application in its `aud` claim and only that application's client may exchange it. See `flowSecret: {{.SAMPLE_APP_FLOW_SECRET}}` and `clientSecret: {{.SAMPLE_APP_CLIENT_SECRET}}` in each `thunderid-config.yaml`.
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+In both scenarios, the application resource declares `type: fullstack` with an `inboundAuthConfig` whose OAuth 2.0 client (`VANILLA_SAMPLE`) allows only the token-exchange grant. An application that does not sign in by redirect and has the token-exchange grant is treated as a backend application, which is what makes it eligible for a Flow Secret. The OAuth client has to belong to this same application, because the assertion names the application in its `aud` claim and only that application's client may exchange it. See `flowSecret: {{.SAMPLE_APP_FLOW_SECRET}}` and `clientSecret: {{.SAMPLE_APP_CLIENT_SECRET}}` in each `choreo-iam-config.yaml`.
 
 ## Supported Authentication Methods
 

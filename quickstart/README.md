@@ -50,25 +50,12 @@ The result is `target/dist/choreo-iam-<version>-<os>-<arch>.zip`.
 `package_quickstart` in [build.sh](../build.sh) assembles `dp/` and `cp/` from the normal Data Plane and Control Plane packages, then:
 
 - layers the bootstrap resources under [bootstrap/](bootstrap) onto each plane (see below)
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-- strips the default `CONSOLE` application from every plane's bootstrap, since none of them use it
-- removes auth-dp's console UI
-- ships `console-cp` (the console that runs every operation as a direct API call) as the Control Plane's console, and points it at auth-dp as its trusted issuer, with client `CP_CONSOLE`
-- adds the Control Plane resource server ([backend/cmd/cpserver/idp-bootstrap](../backend/cmd/cpserver/idp-bootstrap)) to auth-dp, because the console asks auth-dp for a token for the Control Plane's URL, and grants its `system` permission to auth-dp's admin group
-- points the managed dp's admin console at client `ADMIN_CONSOLE`
-- turns the default admin into the Service Desk Admin on dp and cp, with its own group and role under separate IDs, and leaves auth-dp's default `admin` as it is
-- sets auth-dp to port 8091
-- turns on `gateway.auto_apply` and `gateway.allow_private_addresses` in the Control Plane's `deployment.yaml`; the second lets it reach dp on `localhost`, which it refuses by default
-- turns on `server.allow_private_addresses` in the `deployment.yaml` of auth-dp, dp and cp, so identity providers, email and SMS providers, HTTP request steps and back-channel logout receivers you run on `localhost` work out of the box. Every other deployment refuses those addresses by default
-- turns off `direct_api` on auth-dp and dp, so the Direct API endpoints (`/auth/**`, `/register/passkey/**`) are not registered, and hides them in the Control Plane's console; the AuthZEN `/access/**` endpoints are not affected
-=======
 - puts the Control Plane sign-in resources in `dp/cp-sign-in/`, which `setup.sh` writes with the managed import rather than as bootstrap resources
 - strips the default `CONSOLE` application from the bootstrap of both planes, and leaves the Data Plane's console app out of `dp/`, since the Control Plane console manages the Data Plane
 - ships `console-cp` (the console that runs every operation as a direct API call) as the Control Plane's console, and points it at the Data Plane as its trusted issuer, with client `CP_CONSOLE`
 - makes the Control Plane trust the Data Plane as its issuer: `server.security.trusted_issuer` with the Data Plane's JWKS URL, the Control Plane's URL as the audience, and the Data Plane's certificate as `ca_cert_file`
 - turns on `gateway.allow_private_addresses` in the Control Plane's `deployment.yaml`, which lets it reach the Data Plane on `localhost`, refused by default
 - turns on `server.allow_private_addresses` in the `deployment.yaml` of dp and cp, so identity providers, email and SMS providers, HTTP request steps and back-channel logout receivers you run on `localhost` work out of the box. Every other deployment refuses those addresses by default
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
 - adds [bootstrap.sh](bootstrap.sh) as `quickstart-bootstrap.sh` next to `setup.sh` and `start.sh`
 
 ### Bootstrap resources
@@ -134,20 +121,11 @@ The two deployments keep their state in their own SQLite databases and key mater
 | Symptom | Cause |
 |---|---|
 | `environment variable ... is not set` during setup | Running an old `setup.sh` against a newly built pack, or the reverse. Rebuild and unzip fresh. |
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-| `port already in use` | Another process holds 8090, 8091 or 8095. The script clears them at start, but a process from another user may remain. |
-| The Control Plane logs `Failed to apply the latest version to the default gateway` with code `GTW-1017` | dp lacks a value the version refers to. A dry run names it: `POST /gateways/{id}/apply` with `{"version":"latest","dryRun":true}`, then read `missing`. Seeded values live in `seed_dp_values` in [bootstrap.sh](bootstrap.sh) and `Set-DpValues` in [bootstrap.ps1](bootstrap.ps1); a new one is usually a new upstream reference that needs seeding there. |
-| Nothing is logged after a change on the Control Plane | Auto-apply is off. Check that the Control Plane's `deployment.yaml` has `gateway.auto_apply: true`. |
-| Agents imported on the CP never reach the DP, or the import reports `Owner not found` | An agent's owner must be a user that exists on the CP and, once synced, on the DP. Both Wayfinder sample bundles take it from `AGENT_OWNER_ID` in `choreo-iam.env`, which defaults to the Service Desk Admin's ID, `01900000-0000-7000-8000-0000000000f3`. In the CP console's Add Agent form, choose that user as the owner. |
-| Signing into the CP console fails with `invalid_target` | auth-dp has no resource server for the Control Plane's URL. The pack registers it at package time, so rebuild and unzip fresh. |
-| Signing into the CP console is rejected on the redirect | The Control Plane's URL is not a redirect URI of `CP_CONSOLE` on auth-dp. Check `CP_CONSOLE_URL` and start with fresh databases. |
-=======
 | `port already in use` | Another process holds 8090 or 8095. The script clears them at start, but a process from another user may remain. |
 | `The Data Plane did not take the Control Plane's sign-in resources` during setup | The managed import refused them; the message carries the Data Plane's answer. Check that dp's `deployment.yaml` holds the `management_api_key_hash` setup wrote. |
 | Signing into the CP console fails with `invalid_target` | The Data Plane has no resource server for the Control Plane's URL. Setup writes it; run it again on fresh databases. |
 | Signing into the CP console is rejected on the redirect | The Control Plane's URL is not a redirect URI of `CP_CONSOLE` on the Data Plane. Check `CP_CONSOLE_URL` and start with fresh databases. |
 | The CP refuses a token with `401` | The token was not issued for the Control Plane's URL. Ask for it with `resource=https://localhost:8095`. |
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
 
 ## Local development without packaging
 

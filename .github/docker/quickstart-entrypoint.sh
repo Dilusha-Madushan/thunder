@@ -16,13 +16,8 @@
 # under the License.
 
 # Entrypoint of the quickstart image. Runs the pack's one-time setup on first start, then starts
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-# the three planes. Setup is skipped once it has completed, so key material and databases kept on
-# a volume mounted at /opt/choreo-iam-quickstart survive restarts.
-=======
 # the two planes. Setup is skipped once it has completed, so key material and databases kept on
-# a volume mounted at /opt/thunderid-quickstart survive restarts.
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
+# a volume mounted at /opt/choreo-iam-quickstart survive restarts.
 #
 # Setup is not interactive here. Set ADMIN_USERNAME and ADMIN_PASSWORD to choose the account; a
 # password left unset is generated and printed in the container log.

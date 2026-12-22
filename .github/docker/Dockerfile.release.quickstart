@@ -45,13 +45,8 @@ RUN set -eux; \
 # Listen on every interface so the published ports reach the planes. The pack's own URLs, and the
 # certificate it generates, stay on localhost, which is where the published ports are reached from.
 RUN set -eux; \
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
     cd /opt/choreo-iam-quickstart; \
-    for plane in auth-dp:8091 dp:8090 cp:8095; do \
-=======
-    cd /opt/thunderid-quickstart; \
     for plane in dp:8090 cp:8095; do \
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
       dir="${plane%%:*}"; port="${plane##*:}"; \
       sed -i 's/hostname: "localhost"/hostname: "0.0.0.0"/' "$dir/deployment.yaml"; \
       sed -i "/hostname: \"0.0.0.0\"/a\\  public_url: \"https://localhost:$port\"" "$dir/deployment.yaml"; \
@@ -83,14 +78,8 @@ COPY --from=dist --chown=choreo-iam:choreo-iam /opt/choreo-iam-quickstart /opt/c
 COPY --chown=choreo-iam:choreo-iam quickstart-entrypoint.sh /usr/local/bin/quickstart-entrypoint.sh
 
 RUN chmod +x /usr/local/bin/quickstart-entrypoint.sh setup.sh start.sh quickstart-bootstrap.sh \
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-      auth-dp/choreo-iam auth-dp/start.sh auth-dp/setup.sh auth-dp/scripts/init_script.sh \
       dp/choreo-iam dp/start.sh dp/setup.sh dp/scripts/init_script.sh \
       cp/choreo-iam-cp cp/start-cp.sh cp/setup-cp.sh cp/scripts/init_script.sh && \
-=======
-      dp/thunderid dp/start.sh dp/setup.sh dp/scripts/init_script.sh \
-      cp/thunderid-cp cp/start-cp.sh cp/setup-cp.sh cp/scripts/init_script.sh && \
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
     (find . -path '*/bootstrap/*.sh' -type f -exec chmod +x {} \; 2>/dev/null || true)
 
 EXPOSE 8090 8095

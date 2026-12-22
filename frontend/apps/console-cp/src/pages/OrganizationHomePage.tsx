@@ -225,19 +225,12 @@ export default function OrganizationHomePage({canCreateProject = true}: Organiza
   const versions = useVersions();
   const {projects, selectProject: select} = useProjectSelection();
   const projectList = useProjects();
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-  const applications = useAcross(projects, applicationsOf);
-  const agents = useAcross(projects, agentsOf);
-  const stages: PipelineStage[] = pipeline.data?.stages ?? [];
-  const manageGatewaysUrl = window.__IAM_RUNTIME_CONFIG__?.deploy?.manage_environments_url;
-=======
   const applications = useAcross(
     projects,
     applicationsOf,
     projectsRequired ? undefined : '/applications?includeAll=true',
   );
   const agents = useAcross(projects, agentsOf, projectsRequired ? undefined : '/agents?includeAll=true');
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
   const [picking, setPicking] = useState<Pick | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
 

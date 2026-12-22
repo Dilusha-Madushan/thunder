@@ -136,78 +136,8 @@ describe('OrganizationHomePage', () => {
     render(<OrganizationHomePage />);
 
     expect(screen.getByText('Hello, Jerad')).toBeInTheDocument();
-<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
-    const path = screen.getByTestId('organization-how-it-works');
-    expect(within(path).getByText('Configure here')).toBeInTheDocument();
-    expect(within(path).getAllByText('Deploy')).toHaveLength(1);
-    expect(within(path).getAllByText('Promote')).toHaveLength(1);
-    expect(within(path).queryByTestId('organization-gateway-more')).not.toBeInTheDocument();
-    // A gateway's page is the organization's, the same as the project home opens.
-    const open = within(screen.getByTestId('organization-gateway-gw-dev')).getByRole('link', {
-      name: 'Open Development (dev.auth.test)',
-    });
-    expect(open).toHaveAttribute('href', '/deploy/gateways/gw-dev');
-    expect(open).toHaveTextContent('Open gateway');
-    // The tiles lead the page, without a heading of their own.
-    expect(screen.queryByRole('heading', {name: 'Applications and agents'})).not.toBeInTheDocument();
-    expect(
-      screen.getByTestId('organization-applications-and-agents').compareDocumentPosition(path) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    // Nothing is waiting, so no deploy is offered.
-    expect(screen.queryByTestId('organization-pending')).not.toBeInTheDocument();
-    expect(within(path).getByText('Gateways come from the deployment configuration.')).toBeInTheDocument();
-  });
-
-  it('says configuration deploys to the one gateway, and offers to add another', () => {
-    pipeline.only = true;
-    render(<OrganizationHomePage />);
-    pipeline.only = false;
-
-    expect(
-      screen.getByText('Configure here, then deploy to your gateway. It has its own users and apps.'),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('organization-gateway-more')).toHaveTextContent('Add a gateway');
-  });
-
-  it('says when the gateways could not be read, and reads them again on retry', async () => {
-    pipeline.fails = true;
-    render(<OrganizationHomePage />);
-
-    const how = screen.getByTestId('organization-how-it-works');
-    expect(within(how).getByRole('alert')).toBeInTheDocument();
-    await userEvent.click(within(how).getByRole('button', {name: /refresh/i}));
-    pipeline.fails = false;
-    expect(pipelineRefetch).toHaveBeenCalled();
-  });
-
-  it("holds the diagram's place with a spinner while the gateways are read", () => {
-    pipeline.loading = true;
-    render(<OrganizationHomePage />);
-    pipeline.loading = false;
-
-    expect(screen.getByRole('progressbar', {name: 'Reading the gateways'})).toBeInTheDocument();
-    expect(screen.queryByRole('region', {name: 'Configuration flow diagram'})).not.toBeInTheDocument();
-  });
-
-  it('links to where the gateways are managed, when the deployment says where', () => {
-    // A first render has the test providers set their whole runtime configuration, which the link adds to.
-    render(<div />).unmount();
-    const previous = window.__IAM_RUNTIME_CONFIG__;
-    window.__IAM_RUNTIME_CONFIG__ = {
-      ...previous!,
-      deploy: {manage_environments_url: 'https://platform.test/environments'},
-    };
-    render(<OrganizationHomePage />);
-    window.__IAM_RUNTIME_CONFIG__ = previous;
-
-    const manage = within(screen.getByTestId('organization-how-it-works')).getByTestId('organization-manage-runtime');
-    expect(manage).toHaveAttribute('href', 'https://platform.test/environments');
-    expect(manage).toHaveAttribute('target', '_blank');
-=======
     expect(screen.getByTestId('default-endpoints-card')).toBeInTheDocument();
     expect(screen.queryByTestId('organization-how-it-works')).not.toBeInTheDocument();
->>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
   });
 
   it('lists the projects with their applications and agents, and opens one', async () => {

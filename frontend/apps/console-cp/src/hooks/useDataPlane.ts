@@ -59,7 +59,7 @@ export function isDataPlanePath(path: string): boolean {
 }
 
 /** Where the gateway chosen to work on is kept in the browser, for this viewer alone. */
-const CHOSEN_GATEWAY_KEY = 'thunderid:console-cp:data-plane-gateway';
+const CHOSEN_GATEWAY_KEY = 'iam:console-cp:data-plane-gateway';
 
 const listeners = new Set<() => void>();
 
