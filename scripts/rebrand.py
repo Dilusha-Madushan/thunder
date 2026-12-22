@@ -54,7 +54,7 @@ import sys
 PRODUCT_NAME = "Choreo Identity and Access Manager"
 DATA_PLANE = f"{PRODUCT_NAME} Data Plane"
 # server.product_name's default, as the server prints it at startup.
-SERVER_NAME = "Choreo Identity & Access Management"
+SERVER_NAME = "Choreo Identity & Access Manager"
 REPO_URL = "https://github.com/wso2/identity-and-access-manager"
 REPO_DIR = "identity-and-access-manager"
 
