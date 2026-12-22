@@ -113,7 +113,7 @@ export default function OperationModesSection({
 
   const wellKnown = (discovery as {wellKnown?: OidcDiscovery} | undefined)?.wellKnown;
   const availableTokenEndpointAuthMethods: string[] = wellKnown?.token_endpoint_auth_methods_supported ?? [];
-  const isTokenMethodLocked = oauth2Config.publicClient === true;
+  const isPublicClient = oauth2Config.publicClient === true;
   const effectiveTokenMethod = oauth2Config.publicClient ? 'none' : (oauth2Config.tokenEndpointAuthMethod ?? '');
 
   const isPkceForced = flags.isPkceForcedByPublicClient;
@@ -167,7 +167,7 @@ export default function OperationModesSection({
             <FormLabel htmlFor="agent-grant-types">
               {t('agents:edit.advanced.oauthAccess.grantTypes.label', 'Grant types')}
             </FormLabel>
-            <Typography variant="caption" color="text.secondary" sx={{display: 'block', mb: 1}}>
+            <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', mb: 1}}>
               {t(
                 'agents:edit.advanced.oauthAccess.grantTypes.hint',
                 'The greyed-out grants unlock once you turn on Delegated mode at the top of this tab.',
@@ -181,7 +181,7 @@ export default function OperationModesSection({
               value={selectedGrantTypes}
               onChange={(e) => updateGrants(e.target.value as string[])}
               renderValue={(selected) => (
-                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={0.5} useFlexGap sx={{flexWrap: 'wrap'}}>
                   {selected.map((grant) => (
                     <Chip key={grant} label={getGrantTypeLabel(grant, t)} size="small" />
                   ))}
@@ -234,12 +234,12 @@ export default function OperationModesSection({
           <Select
             id="agent_token_endpoint_auth_method"
             displayEmpty
-            disabled={!isEditable || isTokenMethodLocked}
+            disabled={!isEditable}
             value={effectiveTokenMethod}
             onChange={(e) => onOAuth2ConfigChange?.(applyTokenEndpointAuthMethodChange(oauth2Config, e.target.value))}
             renderValue={(selected) =>
               !selected ? (
-                <Typography color="text.secondary" variant="body2">
+                <Typography variant="body2" sx={{color: 'text.secondary'}}>
                   {t('agents:edit.credentials.tokenEndpointAuthMethod.placeholder', 'Select an auth method')}
                 </Typography>
               ) : (
@@ -247,29 +247,21 @@ export default function OperationModesSection({
               )
             }
           >
-            {availableTokenEndpointAuthMethods.map((method) => (
-              <MenuItem
-                key={method}
-                value={method}
-                disabled={
-                  method === TokenEndpointAuthMethods.NONE &&
-                  (flags.isPublicClientDisabledByGrants || flags.isPublicClientDisabledByIdJag)
-                }
-              >
-                {method}
-              </MenuItem>
-            ))}
+            {/* The Console does not make an agent a public client. An agent made public through the API keeps
+                its none method in the list, so it shows as it is stored and can be moved to another method. */}
+            {availableTokenEndpointAuthMethods
+              .filter((method) => method !== TokenEndpointAuthMethods.NONE || isPublicClient)
+              .map((method) => (
+                <MenuItem key={method} value={method}>
+                  {method}
+                </MenuItem>
+              ))}
           </Select>
-          <Typography variant="caption" color="text.secondary" sx={{mt: 0.5}}>
-            {isTokenMethodLocked
-              ? t(
-                  'agents:edit.credentials.tokenEndpointAuthMethod.lockedHint',
-                  'Set to "none" because this agent is a public client.',
-                )
-              : t(
-                  'agents:edit.credentials.tokenEndpointAuthMethod.hint',
-                  'How this agent proves its identity at protected endpoints.',
-                )}
+          <Typography variant="caption" sx={{color: 'text.secondary', mt: 0.5}}>
+            {t(
+              'agents:edit.credentials.tokenEndpointAuthMethod.hint',
+              'How this agent proves its identity at protected endpoints.',
+            )}
           </Typography>
         </FormControl>
 
@@ -290,7 +282,7 @@ export default function OperationModesSection({
               <Switch
                 checked={isPkceRequired}
                 disabled
-                inputProps={{'aria-label': t('agents:edit.advanced.security.pkce.label', 'Require PKCE')}}
+                slotProps={{input: {'aria-label': t('agents:edit.advanced.security.pkce.label', 'Require PKCE')}}}
               />
             }
             label={
@@ -299,7 +291,7 @@ export default function OperationModesSection({
               </Typography>
             }
           />
-          <Typography variant="caption" color="text.secondary" sx={{display: 'block', ml: '52px'}}>
+          <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', ml: '52px'}}>
             {getPkceCaption()}
           </Typography>
         </Box>
@@ -313,8 +305,10 @@ export default function OperationModesSection({
                 }
                 disabled={!isEditable || flags.isParDisabledByGrants}
                 onChange={(e) => onOAuth2ConfigChange?.({requirePushedAuthorizationRequests: e.target.checked})}
-                inputProps={{
-                  'aria-label': t('agents:edit.advanced.security.par.label', 'Require pushed authorization requests'),
+                slotProps={{
+                  input: {
+                    'aria-label': t('agents:edit.advanced.security.par.label', 'Require pushed authorization requests'),
+                  },
                 }}
               />
             }
@@ -324,7 +318,7 @@ export default function OperationModesSection({
               </Typography>
             }
           />
-          <Typography variant="caption" color="text.secondary" sx={{display: 'block', ml: '52px'}}>
+          <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', ml: '52px'}}>
             {flags.isParDisabledByGrants ? (
               <Trans
                 i18nKey="agents:edit.advanced.security.par.notApplicable"
@@ -351,11 +345,11 @@ export default function OperationModesSection({
           value={oauth2Config.token?.accessToken?.defaultAudience ?? ''}
           disabled={!isEditable}
           onChange={(e) => handleAudienceChange(e.target.value.trim())}
-          inputProps={{maxLength: 2048}}
           placeholder={t('applications:edit.advanced.audience.placeholder', 'e.g. https://api.example.com')}
           helperText={t('applications:edit.advanced.audience.hint', 'Leave empty to use the {{entity}} client ID.', {
             entity: 'agent',
           })}
+          slotProps={{htmlInput: {maxLength: 2048}}}
         />
       </Stack>
     </SettingsCard>

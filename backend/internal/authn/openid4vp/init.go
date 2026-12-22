@@ -29,6 +29,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/thunder-id/thunderid/internal/idp"
 	"github.com/thunder-id/thunderid/internal/system/config"
 	"github.com/thunder-id/thunderid/internal/system/jose/jwt"
 	kmprovider "github.com/thunder-id/thunderid/internal/system/kmprovider/common"
@@ -41,7 +42,7 @@ import (
 func Initialize(
 	mux *http.ServeMux, cryptoProvider providers.RuntimeCryptoProvider,
 	configCrypto kmprovider.ConfigCryptoProvider, jwtService jwt.JWTServiceInterface,
-	defSvc presentation.PresentationDefinitionServiceInterface,
+	defSvc presentation.PresentationDefinitionServiceInterface, idpService idp.IDPServiceInterface,
 	store providers.RuntimeStoreProvider,
 ) (OpenID4VPServiceInterface, error) {
 	runtime := config.GetServerRuntime()
@@ -108,7 +109,7 @@ func Initialize(
 		EnforceKeyBinding:     cfg.EnforceKeyBindingEnabled(),
 	}, newOpenID4VPStore(configCrypto, store), clientID,
 		cryptoProvider, providers.KeyRef{KeyID: cfg.SigningKeyID}, signingKey.Algorithm, x5c,
-		defSvc, jwtService, base)
+		defSvc, idpService, jwtService, base)
 	if err != nil {
 		return nil, err
 	}

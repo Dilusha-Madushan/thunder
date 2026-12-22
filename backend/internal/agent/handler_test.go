@@ -57,6 +57,9 @@ type InlineStubAgentService struct {
 	OnGetAgentList func(
 		ctx context.Context, limit, offset int, filters map[string]interface{}, inc bool,
 	) (*model.AgentListResponse, *tidcommon.ServiceError)
+	OnGetOrganizationAgentList func(
+		ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
+	) (*model.AgentListResponse, *tidcommon.ServiceError)
 	OnGetAgentListByProject func(
 		ctx context.Context, projectID string, limit, offset int, filters map[string]interface{}, inc bool,
 	) (*model.AgentListResponse, *tidcommon.ServiceError)
@@ -138,6 +141,15 @@ func (s *InlineStubAgentService) GetAgentList(
 ) (*model.AgentListResponse, *tidcommon.ServiceError) {
 	if s.OnGetAgentList != nil {
 		return s.OnGetAgentList(ctx, limit, offset, filters, inc)
+	}
+	return &model.AgentListResponse{Agents: []model.BasicAgentResponse{}, Links: []utils.Link{}}, nil
+}
+
+func (s *InlineStubAgentService) GetOrganizationAgentList(
+	ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
+) (*model.AgentListResponse, *tidcommon.ServiceError) {
+	if s.OnGetOrganizationAgentList != nil {
+		return s.OnGetOrganizationAgentList(ctx, limit, offset, filters, inc, includeAll)
 	}
 	return &model.AgentListResponse{Agents: []model.BasicAgentResponse{}, Links: []utils.Link{}}, nil
 }
@@ -827,8 +839,8 @@ func TestHandleAgentListRequest_Success(t *testing.T) {
 func TestHandleAgentListRequest_WithOrganizationUnitFilter(t *testing.T) {
 	var gotFilters map[string]interface{}
 	stubService := &InlineStubAgentService{
-		OnGetAgentList: func(
-			ctx context.Context, limit, offset int, filters map[string]interface{}, inc bool,
+		OnGetOrganizationAgentList: func(
+			ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
 		) (*model.AgentListResponse, *tidcommon.ServiceError) {
 			gotFilters = filters
 			return &model.AgentListResponse{}, nil
@@ -847,10 +859,10 @@ func TestHandleAgentListRequest_WithProject(t *testing.T) {
 	var gotProjectID string
 	var gotFilters map[string]interface{}
 	stubService := &InlineStubAgentService{
-		OnGetAgentList: func(
-			ctx context.Context, limit, offset int, filters map[string]interface{}, inc bool,
+		OnGetOrganizationAgentList: func(
+			ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
 		) (*model.AgentListResponse, *tidcommon.ServiceError) {
-			t.Fatal("GetAgentList must not be called when a project is given")
+			t.Fatal("GetOrganizationAgentList must not be called when a project is given")
 			return nil, nil
 		},
 		OnGetAgentListByProject: func(
@@ -869,6 +881,78 @@ func TestHandleAgentListRequest_WithProject(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Equal(t, "project-1", gotProjectID)
 	assert.Equal(t, map[string]interface{}{"ouId": "ou-1"}, gotFilters)
+}
+
+func TestHandleAgentListRequest_IncludeAll(t *testing.T) {
+	for name, tc := range map[string]struct {
+		query      string
+		includeAll bool
+	}{
+		"not given":      {query: "", includeAll: false},
+		"true":           {query: "?includeAll=true", includeAll: true},
+		"false":          {query: "?includeAll=false", includeAll: false},
+		"uppercase true": {query: "?includeAll=TRUE", includeAll: true},
+		"one":            {query: "?includeAll=1", includeAll: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var gotIncludeAll *bool
+			stubService := &InlineStubAgentService{
+				OnGetOrganizationAgentList: func(
+					ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
+				) (*model.AgentListResponse, *tidcommon.ServiceError) {
+					gotIncludeAll = &includeAll
+					return &model.AgentListResponse{}, nil
+				},
+			}
+			handler := newAgentHandler(stubService)
+			req := httptest.NewRequest(http.MethodGet, "/agents"+tc.query, nil)
+			w := httptest.NewRecorder()
+
+			handler.HandleAgentListRequest(w, req)
+			assert.Equal(t, http.StatusOK, w.Code)
+			require.NotNil(t, gotIncludeAll)
+			assert.Equal(t, tc.includeAll, *gotIncludeAll)
+		})
+	}
+}
+
+// An includeAll value that is not a boolean is refused.
+func TestHandleAgentListRequest_InvalidIncludeAll(t *testing.T) {
+	stubService := &InlineStubAgentService{
+		OnGetOrganizationAgentList: func(
+			ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
+		) (*model.AgentListResponse, *tidcommon.ServiceError) {
+			t.Fatal("GetOrganizationAgentList must not be called with an invalid includeAll")
+			return nil, nil
+		},
+	}
+	handler := newAgentHandler(stubService)
+	req := httptest.NewRequest(http.MethodGet, "/agents?includeAll=yes", nil)
+	w := httptest.NewRecorder()
+
+	handler.HandleAgentListRequest(w, req)
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Contains(t, w.Body.String(), ErrorInvalidIncludeAll.Code)
+}
+
+// A project listing ignores includeAll.
+func TestHandleAgentListRequest_WithProjectIgnoresIncludeAll(t *testing.T) {
+	called := false
+	stubService := &InlineStubAgentService{
+		OnGetAgentListByProject: func(
+			ctx context.Context, projectID string, limit, offset int, filters map[string]interface{}, inc bool,
+		) (*model.AgentListResponse, *tidcommon.ServiceError) {
+			called = true
+			return &model.AgentListResponse{}, nil
+		},
+	}
+	handler := newAgentHandler(stubService)
+	req := httptest.NewRequest(http.MethodGet, "/agents?projectId=project-1&includeAll=yes", nil)
+	w := httptest.NewRecorder()
+
+	handler.HandleAgentListRequest(w, req)
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.True(t, called)
 }
 
 func TestHandleAgentListRequest_InvalidFilter(t *testing.T) {
@@ -1134,8 +1218,8 @@ func TestParseFilterParams(t *testing.T) {
 
 func TestHandleAgentListRequest_ServiceError(t *testing.T) {
 	stubService := &InlineStubAgentService{
-		OnGetAgentList: func(
-			ctx context.Context, limit, offset int, filters map[string]interface{}, inc bool,
+		OnGetOrganizationAgentList: func(
+			ctx context.Context, limit, offset int, filters map[string]interface{}, inc, includeAll bool,
 		) (*model.AgentListResponse, *tidcommon.ServiceError) {
 			return nil, &tidcommon.InternalServerError
 		},

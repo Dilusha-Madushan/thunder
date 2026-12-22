@@ -67,7 +67,8 @@ func (s *FlowMgtHandlerTestSuite) TestListFlows_Success() {
 		Count: 2,
 	}
 
-	s.mockService.EXPECT().ListFlows(mock.Anything, 30, 0, providers.FlowType("")).Return(expectedList, nil)
+	s.mockService.EXPECT().ListOrganizationFlows(mock.Anything, 30, 0, providers.FlowType(""), false).
+		Return(expectedList, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/flows", nil)
 	w := httptest.NewRecorder()
@@ -85,7 +86,8 @@ func (s *FlowMgtHandlerTestSuite) TestListFlows_Success() {
 func (s *FlowMgtHandlerTestSuite) TestListFlows_WithPagination() {
 	expectedList := &FlowListResponse{Flows: []BasicFlowDefinition{}, Count: 0}
 
-	s.mockService.EXPECT().ListFlows(mock.Anything, 20, 10, providers.FlowType("")).Return(expectedList, nil)
+	s.mockService.EXPECT().ListOrganizationFlows(mock.Anything, 20, 10, providers.FlowType(""), false).
+		Return(expectedList, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/flows?limit=20&offset=10", nil)
 	w := httptest.NewRecorder()
@@ -98,7 +100,8 @@ func (s *FlowMgtHandlerTestSuite) TestListFlows_WithPagination() {
 func (s *FlowMgtHandlerTestSuite) TestListFlows_WithFlowType() {
 	expectedList := &FlowListResponse{Flows: []BasicFlowDefinition{}, Count: 0}
 
-	s.mockService.EXPECT().ListFlows(mock.Anything, 30, 0, providers.FlowTypeAuthentication).Return(expectedList, nil)
+	s.mockService.EXPECT().ListOrganizationFlows(mock.Anything, 30, 0, providers.FlowTypeAuthentication, false).
+		Return(expectedList, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/flows?flowType=AUTHENTICATION", nil)
 	w := httptest.NewRecorder()
@@ -106,6 +109,30 @@ func (s *FlowMgtHandlerTestSuite) TestListFlows_WithFlowType() {
 	s.handler.listFlows(w, req)
 
 	s.Equal(http.StatusOK, w.Code)
+}
+
+func (s *FlowMgtHandlerTestSuite) TestListFlows_WithIncludeAll() {
+	expectedList := &FlowListResponse{Flows: []BasicFlowDefinition{}, Count: 0}
+
+	s.mockService.EXPECT().ListOrganizationFlows(mock.Anything, 30, 0, providers.FlowTypeAuthentication, true).
+		Return(expectedList, nil)
+
+	req := httptest.NewRequest(http.MethodGet, "/flows?flowType=AUTHENTICATION&includeAll=true", nil)
+	w := httptest.NewRecorder()
+
+	s.handler.listFlows(w, req)
+
+	s.Equal(http.StatusOK, w.Code)
+}
+
+func (s *FlowMgtHandlerTestSuite) TestListFlows_InvalidIncludeAll() {
+	req := httptest.NewRequest(http.MethodGet, "/flows?includeAll=maybe", nil)
+	w := httptest.NewRecorder()
+
+	s.handler.listFlows(w, req)
+
+	s.Equal(http.StatusBadRequest, w.Code)
+	s.Contains(w.Body.String(), ErrorInvalidIncludeAll.Code)
 }
 
 func (s *FlowMgtHandlerTestSuite) TestListFlows_InvalidLimit() {
@@ -136,7 +163,7 @@ func (s *FlowMgtHandlerTestSuite) TestListFlows_InvalidOffset() {
 }
 
 func (s *FlowMgtHandlerTestSuite) TestListFlows_ServiceError() {
-	s.mockService.EXPECT().ListFlows(mock.Anything, 30, 0, providers.FlowType("")).
+	s.mockService.EXPECT().ListOrganizationFlows(mock.Anything, 30, 0, providers.FlowType(""), false).
 		Return(nil, &tidcommon.InternalServerError)
 
 	req := httptest.NewRequest(http.MethodGet, "/flows", nil)
@@ -798,7 +825,8 @@ func (s *FlowMgtHandlerTestSuite) TestListFlows_AFlowSharedWithTheUnitIsListedAs
 
 func (s *FlowMgtHandlerTestSuite) TestListFlows_WithoutAnOrganizationUnitEntriesAreAsTheyAlwaysWere() {
 	list := &FlowListResponse{Count: 1, Flows: []BasicFlowDefinition{{ID: "f", Handle: "h", Name: "F"}}}
-	s.mockService.EXPECT().ListFlows(mock.Anything, 30, 0, providers.FlowType("")).Return(list, nil)
+	s.mockService.EXPECT().ListOrganizationFlows(mock.Anything, 30, 0, providers.FlowType(""), false).
+		Return(list, nil)
 
 	w := httptest.NewRecorder()
 	s.handler.listFlows(w, httptest.NewRequest(http.MethodGet, "/flows", nil))

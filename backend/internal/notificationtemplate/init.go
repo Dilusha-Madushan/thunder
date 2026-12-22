@@ -43,8 +43,8 @@ import (
 func Initialize(mux *http.ServeMux, cacheManager cache.CacheManagerInterface,
 	ouService ou.OrganizationUnitServiceInterface,
 	authzService sysauthz.SystemAuthorizationServiceInterface, translation translationResolver,
-	projectValidator projectOUValidator, bus eventbus.EventBusInterface) (NotificationTemplateServiceInterface,
-	TemplateRendererInterface, declarativeresource.ResourceExporter, error) {
+	projectValidator projectOUValidator, projectsRequired bool, bus eventbus.EventBusInterface) (
+	NotificationTemplateServiceInterface, TemplateRendererInterface, declarativeresource.ResourceExporter, error) {
 	if bus == nil {
 		return nil, nil, nil, errNilEventBus
 	}
@@ -55,7 +55,7 @@ func Initialize(mux *http.ServeMux, cacheManager cache.CacheManagerInterface,
 
 	byHandle := cache.GetCache[templateDAO](cacheManager, "NotificationTemplateByHandleCache")
 	requireProject := projectValidator != nil &&
-		projectscope.ProjectRequired(security.ResourceTypeNotificationTemplate)
+		projectsRequired && projectscope.RequiredInProject(security.ResourceTypeNotificationTemplate)
 	store, err := selectStore(byHandle, requireProject, ouService)
 	if err != nil {
 		return nil, nil, nil, err

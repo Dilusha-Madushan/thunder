@@ -487,7 +487,7 @@ describe('UserTypesList', () => {
     });
   });
 
-  it('renders empty grid when no data', () => {
+  it('renders the empty notice in place of the grid when no data', () => {
     mockUseGetUserTypes.mockReturnValue({
       data: {
         totalResults: 0,
@@ -501,9 +501,8 @@ describe('UserTypesList', () => {
 
     render(<UserTypesList />);
 
-    const grid = screen.getByTestId('data-grid');
-    expect(grid).toBeInTheDocument();
-    expect(grid).toHaveAttribute('data-loading', 'false');
+    expect(screen.getByRole('heading', {level: 2})).toBeInTheDocument();
+    expect(screen.queryByTestId('data-grid')).not.toBeInTheDocument();
   });
 
   it('keeps delete dialog open on delete error', async () => {

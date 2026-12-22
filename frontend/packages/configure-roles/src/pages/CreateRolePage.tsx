@@ -14,13 +14,13 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {DocumentTitle, FullScreenCreationWizardLayout} from '@thunderid/components';
+import {DocumentTitle, FullScreenCreationWizardLayout, QueryErrorNotice} from '@thunderid/components';
 import {
   OrganizationUnitPickerScreen,
   useGetOrganizationUnit,
   useHasMultipleOUs,
 } from '@thunderid/configure-organization-units';
-import {useProjectScope} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
 import {useLogger} from '@thunderid/logger/react';
 import {getErrorMessage} from '@thunderid/utils';
 import {Box, Button, CircularProgress, Alert} from '@wso2/oxygen-ui';
@@ -49,19 +49,27 @@ export default function CreateRolePage(): JSX.Element {
     useRoleCreate();
 
   const {projectId} = useProjectScope();
-  // Inside a project the role goes to the system organization unit or one of the project's own,
-  // picked on the organization unit step. The step is offered only when the project has
-  // organization units; without any, the API places the role in the system organization unit.
+  // Inside a project the role can go to any organization unit, picked on the organization unit step.
+  // The step is offered only when there is more than one; otherwise the API places the role in the
+  // system organization unit.
   const isInProject = Boolean(projectId);
-  const {hasMultipleOUs, isLoading: isOuLoading, ouList} = useHasMultipleOUs(projectId);
+  const {
+    hasMultipleOUs,
+    isLoading: isOuLoading,
+    isError: isOuError,
+    error: ouError,
+    refetch: refetchOus,
+    ouList,
+  } = useHasMultipleOUs(projectId);
 
   // The organization unit is the wizard's first step whenever there's a choice to make. Single-OU
-  // deployments never need it, so once that's known, skip straight past it.
+  // deployments never need it, so once that's known, skip straight past it. A failed lookup says
+  // nothing about how many there are, so the step stays and shows the failure instead.
   useEffect(() => {
-    if (!isOuLoading && !hasMultipleOUs && currentStep === RoleCreateFlowStep.ORGANIZATION_UNIT) {
+    if (!isOuLoading && !isOuError && !hasMultipleOUs && currentStep === RoleCreateFlowStep.ORGANIZATION_UNIT) {
       setCurrentStep(RoleCreateFlowStep.BASIC_INFO);
     }
-  }, [isOuLoading, hasMultipleOUs, currentStep, setCurrentStep]);
+  }, [isOuLoading, isOuError, hasMultipleOUs, currentStep, setCurrentStep]);
 
   // The organization unit whose name is shown in the Details step's summary chip.
   const resolvedOuId = isInProject ? (hasMultipleOUs && ouId) || undefined : hasMultipleOUs ? ouId : ouList[0]?.id;
@@ -216,6 +224,21 @@ export default function CreateRolePage(): JSX.Element {
   const pageTitle = t('create.title', 'Create role');
 
   if (currentStep === RoleCreateFlowStep.ORGANIZATION_UNIT) {
+    if (ouError) {
+      return (
+        <Box sx={{minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', px: 2}}>
+          <DocumentTitle title={pageTitle} />
+          <QueryErrorNotice
+            error={ouError}
+            t={t}
+            title={t('create.organizationUnitsLoadError', 'The organization units could not be loaded.')}
+            onRetry={refetchOus}
+            action={<Button onClick={handleClose}>{t('common:actions.cancel', 'Cancel')}</Button>}
+          />
+        </Box>
+      );
+    }
+
     if (isOuLoading || !hasMultipleOUs) {
       return (
         <Box sx={{minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>

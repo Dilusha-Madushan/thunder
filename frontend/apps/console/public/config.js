@@ -35,6 +35,7 @@ window.__IAM_RUNTIME_CONFIG__ = {
       'verifiableCredentials.presentations': '',
       settings: '',
       importExport: '',
+      projects: '',
       'deployment.csp': 'deployment/configuration/#content-security-policy',
       'applications.templates.react.docs': 'getting-started/connect-your-application/react/',
       'applications.templates.react.playground': '',

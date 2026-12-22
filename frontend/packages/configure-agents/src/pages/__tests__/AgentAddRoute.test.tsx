@@ -14,7 +14,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {AdministrationModes, AdministrationProvider, ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
+import {AdministrationModes, AdministrationProvider} from '@thunderid/contexts';
 import {render, screen} from '@thunderid/test-utils';
 import {describe, it, expect, vi} from 'vitest';
 import AgentAddRoute from '../AgentAddRoute';

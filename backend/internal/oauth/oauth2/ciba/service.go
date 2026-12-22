@@ -102,6 +102,18 @@ func newCIBAService(
 	}
 }
 
+// refusePublicClient returns the refusal for a client that authenticates with the none method, because CIBA
+// requires a confidential client. It returns nil for any other client.
+func refusePublicClient(oauthApp *providers.OAuthClient) *CIBAError {
+	if oauthApp == nil || oauthApp.TokenEndpointAuthMethod != providers.TokenEndpointAuthMethodNone {
+		return nil
+	}
+	return &CIBAError{
+		Code:    oauth2const.ErrorInvalidClient,
+		Message: "The CIBA grant type requires a confidential client",
+	}
+}
+
 // InitiateBackchannelAuth validates the request, resolves the user, initiates an authentication flow,
 // persists a CIBA request, and returns the auth_req_id with polling metadata.
 func (s *cibaService) InitiateBackchannelAuth(
@@ -112,6 +124,9 @@ func (s *cibaService) InitiateBackchannelAuth(
 			Code:    oauth2const.ErrorUnauthorizedClient,
 			Message: "The client is not authorized to use the CIBA grant type",
 		}
+	}
+	if cibaErr := refusePublicClient(oauthApp); cibaErr != nil {
+		return nil, cibaErr
 	}
 
 	scopes := utils.ParseStringArray(request.Scope, " ")
@@ -181,8 +196,6 @@ func (s *cibaService) InitiateBackchannelAuth(
 		bindingMessage = defaultBindingMessage(authReqID)
 	}
 
-	// The user approves on another device, so the session records this client rather than that one.
-	client := session.ClientInfoFrom(ctx)
 	runtimeData := map[string]string{
 		flowcm.RuntimeKeyAuthorizationRequestID:      authReqID,
 		flowcm.RuntimeKeyCallbackType:                string(providers.GrantTypeCIBA),
@@ -195,8 +208,6 @@ func (s *cibaService) InitiateBackchannelAuth(
 		flowcm.RuntimeKeyUserAttributesCacheTTLSeconds: cacheTTL,
 		flowcm.RuntimeKeyBindingMessage:                bindingMessage,
 		flowcm.RuntimeKeyForceConsentReprompt:          "true",
-		flowcm.RuntimeKeyInitiatorClientIP:             client.IP,
-		flowcm.RuntimeKeyInitiatorUserAgent:            client.UserAgent,
 	}
 	if request.ACRValues != "" {
 		runtimeData[flowcm.RuntimeKeyRequestedAuthClasses] = request.ACRValues
@@ -215,10 +226,11 @@ func (s *cibaService) InitiateBackchannelAuth(
 	}
 
 	flowStep, flowErr := s.flowExecService.InitiateAndExecute(ctx, &flowexec.FlowInitContext{
-		ApplicationID: oauthApp.ID,
-		FlowType:      string(providers.FlowTypeAuthentication),
-		RuntimeData:   runtimeData,
-		ExpirySeconds: expiresIn,
+		ApplicationID:     oauthApp.ID,
+		FlowType:          string(providers.FlowTypeCIBA),
+		RuntimeData:       runtimeData,
+		SharedRuntimeData: calledFlowRuntimeData(runtimeData, session.ClientInfoFrom(ctx)),
+		ExpirySeconds:     expiresIn,
 		InitialInputs: map[string]string{
 			oauth2const.RequestParamLoginHint: loginHint,
 		},

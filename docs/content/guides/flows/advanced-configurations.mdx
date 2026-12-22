@@ -257,6 +257,8 @@ A **CALL** node invokes another flow as a sub-flow. When the callee flow reaches
 
 Any flow can call any other flow, regardless of `flowType`, with one exception: a flow that runs with the server's authority, such as an authentication or registration flow, cannot call an administration, user onboarding, or invitation flow. Such a call terminates the flow with the code `FES-1031`. See [Permissions for Administration Flows](../../users/manage-roles#permissions-for-administration-flows). The referenced flow is resolved at runtime by its ID, so the callee can be edited independently. Nested CALLs are supported up to a fixed maximum depth of 10; exceeding it terminates the flow with a call-depth-exceeded error.
 
+The caller and the callee share the signed-in user and the user inputs. Values that the callee's steps store in the flow's runtime data, such as authorized permissions and consent decisions, stay in the callee, so a step after the CALL node cannot change what the callee decided or asserted. A CIBA flow is the exception to the runtime data rule: the details of its backchannel authentication request that the callee reads stay readable in the callee. See [Create a CIBA Flow](../../protocols/oauth-oidc/backchannel-authentication#create-a-ciba-flow).
+
 **Node configuration**
 
 | Field | Required | Description |
@@ -389,8 +391,8 @@ Every flow you deploy must reference only executors that are registered on the s
 | **Validate Permission** | Checks that the request has required scope/permissions. | - |
 | **OU Creation** | Creates an organizational unit for the user. | - |
 | **Resolve OU** | Resolves or selects an organizational unit based on strategy. | Varies by strategy |
-| **Generate Invite** | Generates an invite link for user registration. | - |
-| **Verify Invite** | Verifies an invite token before completing registration. | Generate Invite must have run |
+| **Generate Invite** | Generates an invite link for user registration, or the approval link of a CIBA request. | - |
+| **Verify Invite** | Verifies an invite token before registration continues. In a CIBA flow, it is the step the **Call** node must follow. | Generate Invite must have run |
 | **Prepare Verification** | Pins the user's email address or mobile number to verify, before a code or link is sent. | A Self, Administrator-initiated, Recovery, Registration, or User Onboarding flow |
 | **Record Verification** | Records that the user verified the pinned email address or mobile number. | Prepare Verification, then a code or link that was sent to the pinned value and verified |
 | **Send Email** | Sends email using configured templates. | Email provider configured |
@@ -899,6 +901,7 @@ Validates the cryptographic response returned by the user's authenticator agains
 - `authenticatorData` (required): the authenticator data from the response. Default: `authenticatorData`
 - `signature` (required): the cryptographic signature from the response. Default: `signature`
 - `userHandle` (optional): the user handle from the authenticator; used in usernameless flows. Default: `userHandle`
+- `passkeyError` (optional): sent by the client in place of the response when the browser's passkey prompt fails or the user cancels it. The step then fails.
 
 **Example:**
 
@@ -920,7 +923,7 @@ Validates the cryptographic response returned by the user's authenticator agains
 - Session token missing (Request Passkey did not run)
 - User not found after successful verification
 
-**Retry behavior:** If the passkey response is invalid (client error), the executor returns `INCOMPLETE` instead of failing the flow, allowing the user to retry by providing the required inputs again.
+An `onFailure` prompt must lead back through Request Passkey. Returning straight to this step gives the client no challenge to answer.
 
 </details>
 
@@ -988,6 +991,7 @@ Completes the WebAuthn registration ceremony and stores the new credential in th
 - `clientDataJSON` (required): the client data from the registration response. Default: `clientDataJSON`
 - `attestationObject` (required): the attestation object from the registration response. Default: `attestationObject`
 - `credentialName` (optional): a user-friendly label for the passkey. Default: `credentialName` (falls back to `"Passkey"` if empty)
+- `passkeyError` (optional): sent by the client in place of the response when the browser's passkey prompt fails or the user cancels it. The step then fails.
 
 **Example:**
 
@@ -1007,7 +1011,9 @@ Completes the WebAuthn registration ceremony and stores the new credential in th
 **Failure conditions:**
 - Session token missing (Start Passkey Registration did not run)
 - Credential already registered
-- Invalid credential: allow the user to retry by providing the required inputs
+- Invalid credential
+
+An `onFailure` prompt must lead back through Start Passkey Registration. Returning straight to this step gives the client no challenge to answer.
 
 </details>
 
@@ -1467,7 +1473,7 @@ Looks up an existing user in the store by a submitted identifier (email, usernam
 |---|---|---|---|---|
 | `boundToUserType` | Bound to the user type | No | `false` | Accept only a user of the user type the flow resolved earlier, for example with **User Type Resolver**. A user of another type fails with `FET-1054`. If the flow resolved no user type, the execution fails with an error instead of following `onFailure` |
 | `continueOnNoMatch` | Continue when no user matches | No | `false` | When no user matches, follow `onIncomplete` without an error, keeping the submitted identifier for later steps. Without it, the prompt shows the "not found" error and the identifier is cleared |
-| `loginHintAttribute` | Identify from a CIBA login hint, then Login hint attribute | No | - | Applies only to [backchannel authentication (CIBA)](../../protocols/oauth-oidc/backchannel-authentication#configure-how-the-login-hint-identifies-the-user) requests, and other requests ignore it. The user attribute the `login_hint` value is matched against, such as `email` or `username`, or `userID` for `id_token_hint` requests. In a CIBA request, the step ignores its configured inputs, and a lookup with no match fails instead of prompting again |
+| `loginHintAttribute` | Identify from a CIBA login hint, then Login hint attribute | No | - | Applies only to [backchannel authentication (CIBA)](../../protocols/oauth-oidc/backchannel-authentication#configure-how-the-login-hint-identifies-the-user) requests, and other requests ignore it. The user attribute the `login_hint` value is matched against, such as `email` or `username`, or `userID` for `id_token_hint` requests. In a CIBA request, the step ignores its configured inputs, and a lookup with no match fails instead of prompting again. The user it finds is the only one a flow the request calls can sign in |
 
 **Failure conditions:**
 - No user found matching the submitted identifier (routes to **incomplete**: use this path to branch to registration)
@@ -2183,6 +2189,7 @@ Generates an invite token and link for user registration. Typically paired with 
 - **Administrative onboarding:** Admin invites external users to sign up
 - **Self-service with email confirmation:** User provides email, receives invite link
 - **B2B workflows:** Partner organization users invited to create accounts
+- **CIBA approval:** A CIBA flow sends the link to the user a backchannel request names, so the user can approve the request
 
 **Prerequisites:** None.
 
@@ -2229,7 +2236,7 @@ Recovery, sign-in, administrator-initiated and other flows never return the link
 
 Validates an invite token provided by the user and completes the invite verification step.
 
-**When to use:** After a user receives an invite link and clicks it, verifying the invite token before allowing registration to proceed.
+**When to use:** After a user receives an invite link and clicks it, verifying the invite token before allowing registration to proceed. A CIBA flow also needs it: its **Call** node must run only after this step succeeds, as a Device Grant flow's does after **Device Code**.
 
 **Prerequisites:**
 - An invite token must have been generated and delivered by Generate Invite in a prior flow execution. The token is typically passed as a URL query parameter when the user clicks the invite link.
@@ -2707,7 +2714,7 @@ Initiates an OpenID4VP presentation request and, on each subsequent poll, checks
 **Prerequisites:**
 - The OpenID4VP service must be configured in <ProductName /> with at least one presentation definition (see the [OpenID4VP protocol guide](../../protocols/openid4vc/openid4vp)).
 - A certificate-backed signing key and an ephemeral encryption key must be registered in the key store.
-- The presentation definition must have a subject claim. In the Console, turn on **Allow sign-in using this definition** under **Claims** and pick a mandatory claim.
+- The presentation definition must be able to sign users in. Every credential issuer connection in its trusted issuers must share one subject claim, and that claim must be a mandatory claim of the definition. The definition's `canSignIn` field shows whether this holds.
 
 **View pairing:** Use the **EUDI Wallet** widget (or manually pair with a custom View that renders `openid4vpWalletUri` as a QR code). The View must post back to the same TASK EXECUTION node to trigger the poll step.
 
@@ -2722,7 +2729,7 @@ Initiates an OpenID4VP presentation request and, on each subsequent poll, checks
 
 **How it works:**
 
-1. On **first execution** (no state in runtime data): calls the OpenID4VP service to initiate a new request. Fails the flow before showing a QR code if the presentation definition has no subject claim. Sets runtime data with the request state and surfaces the following additional data:
+1. On **first execution** (no state in runtime data): calls the OpenID4VP service to initiate a new request. Fails the flow before showing a QR code if the presentation definition cannot sign users in. Sets runtime data with the request state and surfaces the following additional data:
    - `openid4vpWalletUri`: the `openid4vp://` authorization URI for the wallet (QR code target or deep link)
    - `openid4vpClientId`: the verifier's `client_id`
    - `openid4vpRequestUri`: the signed request object URI
@@ -2730,7 +2737,7 @@ Initiates an OpenID4VP presentation request and, on each subsequent poll, checks
 
 2. On **subsequent executions** (state present in runtime data): polls the request state. Returns `INCOMPLETE` again (re-emitting the QR data) if the wallet has not yet responded; completes the flow if the credential is verified; fails the flow if verification fails or the request expires.
 
-3. On **completion**: resolves the holder through the link recorded for the presentation definition, the credential issuer, and the value of the definition's subject claim, the same way a federated sign-in resolves a user through its connection. If a local user holds that link, `AuthenticatedUser.UserID` is populated. A holder is never matched to an existing user by `sub` or any other disclosed attribute. The selectively disclosed credential claims are available to the rest of the flow. When `allowAuthenticationWithoutLocalUser` is `true`, the `userEligibleForProvisioning` runtime flag is set so a downstream **Provisioning** executor can create the account and record the link.
+3. On **completion**: resolves the holder through the link recorded for the credential issuer connection that verified the credential and the value of its subject claim, the same way a federated sign-in resolves a user through its connection. If a local user holds that link, `AuthenticatedUser.UserID` is populated. A disclosed attribute never signs a holder in directly. To match a holder without a link to an existing user, follow this node with an [Account Linking](#identity-and-user-resolution) node, which matches the connection's account linking attributes and has the user verify the account before linking it. The selectively disclosed credential claims are available to the rest of the flow. When `allowAuthenticationWithoutLocalUser` is `true`, the `userEligibleForProvisioning` runtime flag is set so a downstream **Provisioning** executor can create the account and record the link.
 
 **Example:**
 
@@ -2753,10 +2760,10 @@ Initiates an OpenID4VP presentation request and, on each subsequent poll, checks
 **Failure conditions:**
 - OpenID4VP service not configured in the server
 - Presentation definition ID not registered
-- Presentation definition has no subject claim (`FET-1143`)
-- Presentation definition has no trusted issuer certificate (`FET-1144`)
+- Presentation definition cannot sign users in (`FET-1143`)
+- Presentation definition references no credential issuer connection, or a referenced connection no longer exists or is no longer shared with its organization unit (`FET-1144`)
 - Request expired before the wallet responded (state TTL elapsed)
-- Credential issuer not trusted for sign-in: the credential `iss` does not match its certificate
+- Credential issuer not trusted for sign-in: no credential issuer connection matches the credential's `iss` and signing certificate
 - Subject claim value missing from the presentation or not a string
 - Wallet presented an untrusted credential (issuer not in the trust store)
 - Credential signature or key binding verification failed

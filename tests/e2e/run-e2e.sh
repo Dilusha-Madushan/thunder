@@ -18,9 +18,8 @@
 # run-e2e.sh - Local E2E test runner for ThunderID.
 #
 # Extracts the built quickstart pack (make build_quickstart) to tests/e2e/distribution/, runs its
-# setup.sh once, then starts its three deployments (auth-dp, the managed Data Plane and the Control
-# Plane). The suite exercises the Data Plane (https://localhost:8090): its Admin Console and the
-# applications it authenticates. The Data Plane's resources are imported directly through its
+# setup.sh once, then starts its two deployments (the Data Plane and the Control Plane). The suite exercises the Data Plane (https://localhost:8090), through the
+# Control Plane console (https://localhost:8095) and the applications it authenticates. The Data Plane's resources are imported directly through its
 # import API, authenticated with the management API key this script hands setup.sh (a Data Plane
 # takes deployment-wide resources such as server configuration only from that key), and the
 # Playwright test suite runs against it.
@@ -59,10 +58,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SAMPLE_APP_DIR="$PROJECT_ROOT/samples/apps/react-sdk-sample"
+VANILLA_SAMPLE_APP_DIR="$PROJECT_ROOT/samples/apps/vanilla-sample"
 WAYFINDER_APP_DIR="$PROJECT_ROOT/samples/apps/wayfinder-sample/frontend"
 SMTP_SERVER_DIR="$PROJECT_ROOT/samples/apps/wayfinder-sample/smtp-server"
-SERVER_URL="${BASE_URL:-https://localhost:8090}"
+SERVER_URL="${SERVER_URL:-https://localhost:8090}"
+CONSOLE_URL="${BASE_URL:-https://localhost:8095}"
 SAMPLE_URL="${SAMPLE_APP_URL:-https://localhost:3000}"
+VANILLA_SAMPLE_URL="${VANILLA_SAMPLE_APP_URL:-https://localhost:3001}"
 WAYFINDER_URL="${WAYFINDER_APP_URL:-http://localhost:5173}"
 MOCK_SMTP_INBOX_URL="${MOCK_SMTP_INBOX_URL:-http://localhost:8788}"
 # Extracts the port from a URL, falling back to the scheme's default port (443/80) when the URL
@@ -80,6 +82,7 @@ url_port() {
 }
 SERVER_PORT=$(url_port "$SERVER_URL")
 SAMPLE_PORT=$(url_port "$SAMPLE_URL")
+VANILLA_SAMPLE_PORT=$(url_port "$VANILLA_SAMPLE_URL")
 WAYFINDER_PORT=$(url_port "$WAYFINDER_URL")
 MOCK_SMTP_INBOX_PORT=$(url_port "$MOCK_SMTP_INBOX_URL")
 
@@ -116,7 +119,7 @@ DIST_FOLDER="choreo-iam-${VERSION}-${PKG_OS}-${GO_ARCH}"
 DIST_HOME="$SCRIPT_DIR/distribution"
 DIST_ZIP="$PROJECT_ROOT/target/dist/${DIST_FOLDER}.zip"
 
-# The Service Desk Admin: the account that signs into the Data Plane's Admin Console.
+# The pack's admin: the account that signs into the Data Plane's Console.
 ADMIN_USER="${ADMIN_USERNAME:-admin}"
 ADMIN_PASS="${ADMIN_PASSWORD:-admin}"
 
@@ -143,16 +146,16 @@ wait_for_url() {
     return 1
 }
 
-# The pack's three deployments: the managed Data Plane under test, auth-dp and the Control Plane.
+# The pack's two deployments: the Data Plane under test and the Control Plane.
 kill_pack_ports() {
     kill_port "$SERVER_PORT"
-    kill_port 8091
     kill_port 8095
 }
 
 cleanup() {
     echo "Cleaning up..."
     kill_port "$SAMPLE_PORT"
+    kill_port "$VANILLA_SAMPLE_PORT"
     kill_port "$WAYFINDER_PORT"
     kill_port "$MOCK_SMTP_INBOX_PORT"
     kill_pack_ports
@@ -195,12 +198,9 @@ EOF
         fi
     fi
 
-    # Run setup.sh to bootstrap the three deployments. The Service Desk Admin is the account the
-    # suite signs in with; the auth-dp admin only signs into the Control Plane, which the suite does
-    # not drive.
+    # Run setup.sh to bootstrap both deployments, with the admin the suite signs in with.
     echo "Running setup..."
-    (cd "$DIST_HOME" && ADMIN_USERNAME=admin ADMIN_PASSWORD=admin \
-        SERVICE_DESK_USERNAME="$ADMIN_USER" SERVICE_DESK_PASSWORD="$ADMIN_PASS" \
+    (cd "$DIST_HOME" && ADMIN_USERNAME="$ADMIN_USER" ADMIN_PASSWORD="$ADMIN_PASS" \
         QUICKSTART_GATEWAY_KEY="$MANAGEMENT_API_KEY" ./setup.sh)
 
     echo "Starting the quickstart pack..."
@@ -295,6 +295,29 @@ start_sample_app() {
     cd "$SCRIPT_DIR"
 }
 
+# Starts the vanilla sample from source, installed with the workspace. It runs the dev server, the only
+# one of its servers that does HTTPS: WebKit drops its Secure session cookies over plain HTTP. It serves
+# with the server's own certificate, also named as the CA so its server-side calls trust the server.
+# Its settings are .env.example's, which match the basic bundle imported above, passed to the process so
+# they win over any .env.local a developer keeps.
+start_vanilla_sample() {
+    echo "Setting up vanilla sample..."
+    local certs="$DIST_HOME/dp/config/certs"
+    cd "$VANILLA_SAMPLE_APP_DIR"
+    (
+        set -a
+        # shellcheck source=/dev/null
+        . ./.env.example
+        set +a
+        export THUNDERID_SERVER_URL="$SERVER_URL"
+        exec pnpm exec next dev -p "$VANILLA_SAMPLE_PORT" --experimental-https \
+            --experimental-https-key "$certs/server.key" --experimental-https-cert "$certs/server.cert" \
+            --experimental-https-ca "$certs/server.cert"
+    ) &
+    wait_for_url "$VANILLA_SAMPLE_URL" "Vanilla sample"
+    cd "$SCRIPT_DIR"
+}
+
 # Starts the standalone Wayfinder sample app (its own npm workspace, not pnpm) for the
 # tests/wayfinder/** tryout specs. A plain Vite dev server, no build step needed.
 start_wayfinder_app() {
@@ -329,11 +352,12 @@ setup_env() {
         echo "Creating default .env for E2E tests..."
         cp "$SCRIPT_DIR/defaults.env" "$SCRIPT_DIR/.env"
     fi
-    export BASE_URL="$SERVER_URL"
+    export BASE_URL="$CONSOLE_URL"
     export SERVER_URL="$SERVER_URL"
     export ADMIN_USERNAME="$ADMIN_USER"
     export ADMIN_PASSWORD="$ADMIN_PASS"
     export SAMPLE_APP_URL="$SAMPLE_URL"
+    export VANILLA_SAMPLE_APP_URL="$VANILLA_SAMPLE_URL"
     export WAYFINDER_APP_URL="$WAYFINDER_URL"
     export MANAGEMENT_API_KEY
 }
@@ -386,6 +410,7 @@ if [ -z "$PHASE" ] || [ "$PHASE" = "1" ]; then
     import_config "$SCRIPT_DIR/thunderid-config-sample-apps.yaml" "" "E2E sample-app infrastructure"
 
     start_sample_app
+    start_vanilla_sample
 
     echo "Running Playwright E2E tests (core)..."
     run_phase npx playwright test "$@" --grep-invert @wayfinder --pass-with-no-tests || rc1=$?
@@ -399,12 +424,18 @@ if [ -z "$PHASE" ] || [ "$PHASE" = "2" ]; then
         # Only phase 1's server/sample-app need tearing down when phase 1 just ran in this
         # invocation - a --phase=2 run never started them.
         kill_port "$SAMPLE_PORT"
+        kill_port "$VANILLA_SAMPLE_PORT"
         stop_server
     fi
     start_fresh_server
+<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
     import_config "$SCRIPT_DIR/thunderid-config.yaml" "" "E2E admin app"
     wayfinder_config="$PROJECT_ROOT/samples/apps/wayfinder-sample/choreo-iam-config/redirect"
     # choreo-iam.env ships SKYPASS_ISSUER_CERTIFICATE empty: each server generates its own signing
+=======
+    wayfinder_config="$PROJECT_ROOT/samples/apps/wayfinder-sample/thunderid-config/redirect"
+    # thunderid.env ships SKYPASS_ISSUER_CERTIFICATE empty: each server generates its own signing
+>>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
     # certificate. The appended line wins over the empty one when the file becomes JSON.
     wayfinder_env=$(mktemp)
     { cat "$wayfinder_config/choreo-iam.env"; echo
@@ -412,6 +443,9 @@ if [ -z "$PHASE" ] || [ "$PHASE" = "2" ]; then
     } > "$wayfinder_env"
     import_config "$wayfinder_config/choreo-iam-config.yaml" "$wayfinder_env" "Wayfinder bundle"
     rm -f "$wayfinder_env"
+    # After the Wayfinder bundle, whose CORS allowlist would otherwise replace this one's, which also
+    # allows the Wayfinder app and the Control Plane console.
+    import_config "$SCRIPT_DIR/thunderid-config.yaml" "" "E2E admin app"
     start_wayfinder_app
     start_mock_smtp_server
 

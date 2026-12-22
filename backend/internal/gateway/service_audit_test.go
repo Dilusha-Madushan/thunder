@@ -111,7 +111,7 @@ func (s *ServiceAuditTestSuite) TestEachRegistrationAttemptPublishesOneEvent() {
 				tc.arrange()
 			}
 			bus, published := newRecordingBus(s.T())
-			svc := newService(s.store, newPipeline(), bus)
+			svc := newService(s.store, newPipeline(false), bus)
 
 			_, svcErr := svc.Register(adminContext(), tc.request)
 
@@ -163,7 +163,7 @@ func (s *ServiceAuditTestSuite) TestEachUpdateAttemptPublishesOneEvent() {
 			s.registered()
 			s.store.err = tc.storeErr
 			bus, published := newRecordingBus(s.T())
-			svc := newService(s.store, newPipeline(), bus)
+			svc := newService(s.store, newPipeline(false), bus)
 
 			_, svcErr := svc.Update(adminContext(), tc.gatewayID, tc.request)
 
@@ -193,7 +193,7 @@ func (s *ServiceAuditTestSuite) TestEachDeleteAttemptPublishesOneEvent() {
 			s.registered()
 			s.store.err = tc.storeErr
 			bus, published := newRecordingBus(s.T())
-			svc := newService(s.store, newPipeline(), bus)
+			svc := newService(s.store, newPipeline(false), bus)
 
 			svcErr := svc.Delete(adminContext(), tc.gatewayID)
 
@@ -210,7 +210,7 @@ func (s *ServiceAuditTestSuite) TestEachDeleteAttemptPublishesOneEvent() {
 func (s *ServiceAuditTestSuite) TestARefusingBusDoesNotFailTheRegistration() {
 	failing := eventbusmock.NewEventBusInterfaceMock(s.T())
 	failing.EXPECT().Publish(mock.Anything, mock.Anything).Return(errors.New("audit queue is full")).Once()
-	svc := newService(s.store, newPipeline(), failing)
+	svc := newService(s.store, newPipeline(false), failing)
 
 	registration, svcErr := svc.Register(adminContext(), RegisterRequest{Name: testAuditGatewayName,
 		BaseURL: testAuditGatewayURL})

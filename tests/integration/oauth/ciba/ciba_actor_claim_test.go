@@ -33,7 +33,7 @@ const (
 	cibaAgentClientSecret    = "ciba_agent_test_secret"
 )
 
-// createCIBAAppWithActClaim creates a CIBA-enabled application bound to the shared test auth flow
+// createCIBAAppWithActClaim creates a CIBA-enabled application bound to the shared test auth and CIBA flows
 // with includeActClaim turned on.
 func (ts *CIBATestSuite) createCIBAAppWithActClaim(clientID, clientSecret string) string {
 	app := map[string]interface{}{
@@ -42,6 +42,7 @@ func (ts *CIBATestSuite) createCIBAAppWithActClaim(clientID, clientSecret string
 		"ouId":                      ts.ouID,
 		"type":                      "fullstack",
 		"authFlowId":                ts.flowID,
+		"cibaFlowId":                ts.cibaFlowID,
 		"isRegistrationFlowEnabled": false,
 		"allowedUserTypes":          []string{"ciba-test-person"},
 		"inboundAuthConfig": []map[string]interface{}{
@@ -81,7 +82,7 @@ func (ts *CIBATestSuite) createCIBAAppWithActClaim(clientID, clientSecret string
 	return respData["id"].(string)
 }
 
-// createCIBAAgent creates a CIBA-enabled agent bound to the shared test auth flow. The agent carries
+// createCIBAAgent creates a CIBA-enabled agent bound to the shared test auth and CIBA flows. The agent carries
 // no includeActClaim setting: an agent's act claim is implicit.
 func (ts *CIBATestSuite) createCIBAAgent(clientID, clientSecret string) string {
 	agent := map[string]interface{}{
@@ -89,6 +90,7 @@ func (ts *CIBATestSuite) createCIBAAgent(clientID, clientSecret string) string {
 		"ouId":             ts.ouID,
 		"attributes":       map[string]interface{}{"name": "CIBA Act Claim Test Agent"},
 		"authFlowId":       ts.flowID,
+		"cibaFlowId":       ts.cibaFlowID,
 		"allowedUserTypes": []string{"ciba-test-person"},
 		"inboundAuthConfig": []map[string]interface{}{
 			{

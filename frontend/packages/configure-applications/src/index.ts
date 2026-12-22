@@ -89,6 +89,7 @@ export {default as SettingsLockNotice} from './components/common/SettingsLockNot
 export {default as TokenAudienceSelector} from './components/common/TokenAudienceSelector';
 export type {TokenAudienceOption} from './components/common/TokenAudienceSelector';
 export {default as AuthenticationFlowSection} from './components/edit-application/flows-settings/AuthenticationFlowSection';
+export {default as CibaFlowSection} from './components/edit-application/flows-settings/CibaFlowSection';
 export {default as DeviceGrantFlowSection} from './components/edit-application/flows-settings/DeviceGrantFlowSection';
 export {default as RegistrationFlowSection} from './components/edit-application/flows-settings/RegistrationFlowSection';
 export {default as ClientAccessTokenSection} from './components/edit-application/token-settings/ClientAccessTokenSection';
@@ -109,6 +110,8 @@ export {
   isIdJagEnabled,
 } from './utils/oauth2Rules';
 export type {OAuth2Flags} from './utils/oauth2Rules';
+export {getOAuth2ConfigIssues} from './utils/oauth2Issues';
+export type {OAuth2ConfigIssue} from './utils/oauth2Issues';
 export {default as validateBackchannelLogoutUri} from './utils/validateBackchannelLogoutUri';
 export {default as getBackchannelLogoutUriServerError} from './utils/getBackchannelLogoutUriServerError';
 

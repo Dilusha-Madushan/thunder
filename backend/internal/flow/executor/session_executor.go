@@ -428,6 +428,8 @@ var requestScopedSnapshotDenyList = map[string]struct{}{
 	common.RuntimeKeyRequiredLocales:               {},
 	common.RuntimeKeyClientID:                      {},
 	common.RuntimeKeyAuthorizationRequestID:        {},
+	// The user the request names is the request's, not the session's.
+	common.RuntimeKeyRequestedSubjectID: {},
 	// The client and redirect hosts name the establishing client; a replayed copy would show them for
 	// another client at its consent.
 	common.RuntimeKeyClientIDHost:    {},
@@ -506,7 +508,7 @@ func buildCompletedSteps(history map[string]*providers.NodeExecutionRecord) map[
 			continue
 		}
 		if record.ExecutorType != providers.ExecutorTypeAuthentication ||
-			record.Status != providers.FlowStatusComplete {
+			record.Status != providers.FlowStatusComplete || provesNoFactor(record) {
 			continue
 		}
 		steps[nodeID] = session.StepFact{

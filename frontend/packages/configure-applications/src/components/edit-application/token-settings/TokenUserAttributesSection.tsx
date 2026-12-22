@@ -432,7 +432,7 @@ export default function TokenUserAttributesSection({
       <Card>
         <CardContent>
           {isLoadingUserAttributes && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{color: 'text.secondary'}}>
               {t('applications:edit.token.loading_attributes', 'Loading user attributes...')}
             </Typography>
           )}
@@ -446,7 +446,7 @@ export default function TokenUserAttributesSection({
             </Alert>
           )}
           {!isLoadingUserAttributes && (userAttributes.length > 0 || currentAttrs.length > 0) && (
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap'}}>
               {availableAttributes.sort().map((attr) => {
                 const isAdded = currentAttrs.includes(attr);
                 const isPendingAddition = pendingAdditions.has(attr) && isPendingTab;
@@ -553,7 +553,7 @@ export default function TokenUserAttributesSection({
         <Typography variant="body2" sx={{mb: 1}}>
           {t('applications:edit.token.configure_attributes', 'Add or remove attributes')}
         </Typography>
-        <Typography variant="body2" color="text.disabled" sx={{mb: 2}}>
+        <Typography variant="body2" sx={{color: 'text.disabled', mb: 2}}>
           {t('applications:edit.token.configure_attributes.hint', 'Click on user attributes to add them to the token.')}
         </Typography>
         {attributeCard}
@@ -736,7 +736,7 @@ export default function TokenUserAttributesSection({
                           <Typography variant="subtitle2" sx={{mb: 1}}>
                             {t('applications:edit.token.id_token.response_format_heading', 'Response format')}
                           </Typography>
-                          <Typography variant="body2" color="text.disabled" sx={{mb: 2}}>
+                          <Typography variant="body2" sx={{color: 'text.disabled', mb: 2}}>
                             {t(
                               'applications:edit.token.id_token.response_format_hint',
                               'Configure the format and encryption of the ID token response.',
@@ -755,7 +755,7 @@ export default function TokenUserAttributesSection({
                                 disabled={disabled}
                                 renderValue={(selected) =>
                                   !selected ? (
-                                    <Typography color="text.secondary" variant="body2">
+                                    <Typography variant="body2" sx={{color: 'text.secondary'}}>
                                       {t(
                                         'applications:edit.token.id_token.response_type_placeholder',
                                         'Select response type',
@@ -773,7 +773,7 @@ export default function TokenUserAttributesSection({
                                       <Box>
                                         <Typography variant="body2">{option.label}</Typography>
                                         {option.description && (
-                                          <Typography variant="caption" color="text.secondary">
+                                          <Typography variant="caption" sx={{color: 'text.secondary'}}>
                                             {option.description}
                                           </Typography>
                                         )}
@@ -787,10 +787,8 @@ export default function TokenUserAttributesSection({
                             {/* Read-only signing algorithm (determined by the server key). Only
                                 shown for signed formats, and only once resolved from discovery. */}
                             {signingAlg && (idTokenResponseType ?? 'JWT') !== 'JWE' && (
-                              <Typography variant="caption" color="text.secondary">
-                                {t('applications:edit.token.signed_with', 'Signed with {{alg}}.', {
-                                  alg: signingAlg,
-                                })}
+                              <Typography variant="caption" sx={{color: 'text.secondary'}}>
+                                {t('applications:edit.token.signed_with', 'Signed with {{alg}}.', {alg: signingAlg})}
                               </Typography>
                             )}
 
@@ -807,7 +805,7 @@ export default function TokenUserAttributesSection({
 
                             {/* Row 2: Encryption fields */}
                             {isEncryptedFormat(idTokenResponseType) && (
-                              <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+                              <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap: 'wrap'}}>
                                 <FormControl size="small" sx={{flex: 1, minWidth: 140}}>
                                   <FormLabel>
                                     {t('applications:edit.token.id_token.encryption_alg', 'Encryption algorithm')}
@@ -819,7 +817,7 @@ export default function TokenUserAttributesSection({
                                     disabled={disabled}
                                     renderValue={(selected) =>
                                       !selected ? (
-                                        <Typography color="text.secondary" variant="body2">
+                                        <Typography variant="body2" sx={{color: 'text.secondary'}}>
                                           {t(
                                             'applications:edit.token.id_token.encryption_alg_placeholder',
                                             'Select encryption algorithm',
@@ -849,7 +847,7 @@ export default function TokenUserAttributesSection({
                                     disabled={disabled}
                                     renderValue={(selected) =>
                                       !selected ? (
-                                        <Typography color="text.secondary" variant="body2">
+                                        <Typography variant="body2" sx={{color: 'text.secondary'}}>
                                           {t(
                                             'applications:edit.token.id_token.encryption_enc_placeholder',
                                             'Select content encryption',
@@ -913,7 +911,7 @@ export default function TokenUserAttributesSection({
                           <Typography variant="subtitle2" sx={{mb: 1}}>
                             {t('applications:edit.token.user_info.response_format_heading', 'Response format')}
                           </Typography>
-                          <Typography variant="body2" color="text.disabled" sx={{mb: 2}}>
+                          <Typography variant="body2" sx={{color: 'text.disabled', mb: 2}}>
                             {t(
                               'applications:edit.token.user_info.response_format_hint',
                               'Configure the format and security of the User Info endpoint response.',
@@ -932,7 +930,7 @@ export default function TokenUserAttributesSection({
                                 disabled={disabled}
                                 renderValue={(selected) =>
                                   !selected ? (
-                                    <Typography color="text.secondary" variant="body2">
+                                    <Typography variant="body2" sx={{color: 'text.secondary'}}>
                                       {t(
                                         'applications:edit.token.user_info.response_type_placeholder',
                                         'Select response type',
@@ -950,7 +948,7 @@ export default function TokenUserAttributesSection({
                                       <Box>
                                         <Typography variant="body2">{option.label}</Typography>
                                         {option.description && (
-                                          <Typography variant="caption" color="text.secondary">
+                                          <Typography variant="caption" sx={{color: 'text.secondary'}}>
                                             {option.description}
                                           </Typography>
                                         )}
@@ -965,10 +963,8 @@ export default function TokenUserAttributesSection({
                                 server key). Only shown once resolved from discovery. */}
                             {signingAlg &&
                               (userInfoResponseType === 'JWS' || userInfoResponseType === 'NESTED_JWT') && (
-                                <Typography variant="caption" color="text.secondary">
-                                  {t('applications:edit.token.signed_with', 'Signed with {{alg}}.', {
-                                    alg: signingAlg,
-                                  })}
+                                <Typography variant="caption" sx={{color: 'text.secondary'}}>
+                                  {t('applications:edit.token.signed_with', 'Signed with {{alg}}.', {alg: signingAlg})}
                                 </Typography>
                               )}
 
@@ -985,7 +981,7 @@ export default function TokenUserAttributesSection({
 
                             {/* Row 2: Encryption fields */}
                             {isEncryptedFormat(userInfoResponseType) && (
-                              <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+                              <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap: 'wrap'}}>
                                 <FormControl size="small" sx={{flex: 1, minWidth: 140}}>
                                   <FormLabel>
                                     {t('applications:edit.token.user_info.encryption_alg', 'Encryption algorithm')}
@@ -997,7 +993,7 @@ export default function TokenUserAttributesSection({
                                     disabled={disabled}
                                     renderValue={(selected) =>
                                       !selected ? (
-                                        <Typography color="text.secondary" variant="body2">
+                                        <Typography variant="body2" sx={{color: 'text.secondary'}}>
                                           {t(
                                             'applications:edit.token.user_info.encryption_alg_placeholder',
                                             'Select encryption algorithm',
@@ -1027,7 +1023,7 @@ export default function TokenUserAttributesSection({
                                     disabled={disabled}
                                     renderValue={(selected) =>
                                       !selected ? (
-                                        <Typography color="text.secondary" variant="body2">
+                                        <Typography variant="body2" sx={{color: 'text.secondary'}}>
                                           {t(
                                             'applications:edit.token.user_info.encryption_enc_placeholder',
                                             'Select content encryption',
@@ -1066,13 +1062,13 @@ export default function TokenUserAttributesSection({
                             }
                             label={
                               <Box sx={{ml: 0.5}}>
-                                <Typography variant="body2" fontWeight={500}>
+                                <Typography variant="body2" sx={{fontWeight: 500}}>
                                   {t(
                                     'applications:edit.token.inherit_from_id_token',
                                     'Use same attributes as ID token',
                                   )}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" sx={{color: 'text.secondary'}}>
                                   {t(
                                     'applications:edit.token.user_info.inherit_hint',
                                     'When enabled, the User Info endpoint returns the same attributes configured for the ID Token',

@@ -68,8 +68,8 @@ beforeEach(() => {
   http = fakeHttp({
     'GET /gateways/pipeline': {
       stages: [
-        {name: 'Development', adminConsoleUrl: 'https://dev.test/console', gateway: dev},
-        {name: 'Production', adminConsoleUrl: 'https://prod.test/console', gateway: prod},
+        {name: 'Development', consoleUrl: 'https://dev.test/console', gateway: dev},
+        {name: 'Production', consoleUrl: 'https://prod.test/console', gateway: prod},
       ],
     },
     'GET /configuration-versions': versions,
@@ -82,7 +82,7 @@ beforeEach(() => {
 });
 
 describe('useResourceDeploy', () => {
-  it('deploys one resource of the latest version to the first gateway, with the path shown', async () => {
+  it('deploys one resource of the latest version to the first runtime, with the path shown', async () => {
     render(<DeployOne />);
 
     await userEvent.click(screen.getByRole('button', {name: 'bring'}));
@@ -97,7 +97,7 @@ describe('useResourceDeploy', () => {
     expect(applies[0].data).toMatchObject({version: 'hash-3', dryRun: true});
   });
 
-  it('promotes one resource to a later gateway from the version the gateway before it runs', async () => {
+  it('promotes one resource to a later runtime from the version the runtime before it runs', async () => {
     render(<DeployOne target="Production" />);
 
     await userEvent.click(screen.getByRole('button', {name: 'bring'}));

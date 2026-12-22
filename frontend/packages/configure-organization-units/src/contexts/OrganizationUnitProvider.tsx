@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {useProjectScope} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
 import {useState, useMemo, useCallback} from 'react';
 import type {PropsWithChildren, JSX} from 'react';
 import {Outlet} from 'react-router';

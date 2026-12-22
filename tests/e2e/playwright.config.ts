@@ -66,10 +66,13 @@ const BROWSERS = [
 const SERVER_STATE_SPECS = [
   "**/sample-app-authentication/sample-app-mfa-login.spec.ts",
   "**/sample-app-authentication/sample-app-social-login.spec.ts",
+  // Creates an authentication flow in beforeAll. Flows created from several browser projects at once can fail
+  // with a server error, so it runs once, which is the whole coverage of the Gate screens it checks.
+  "**/authentication/totp-sign-in.spec.ts",
 ];
 
 /**
- * The accessibility audits scan the Admin Console's pages, which are the same in every browser, so
+ * The accessibility audits scan the Console's pages, which are the same in every browser, so
  * one browser's run is the whole coverage. They run on chromium only.
  */
 const ACCESSIBILITY_SPECS = ["**/accessibility/**/*.spec.ts"];
@@ -162,7 +165,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     actionTimeout: Timeouts.DEFAULT_ACTION,
-    baseURL: process.env.BASE_URL || "https://localhost:8090",
+    baseURL: process.env.BASE_URL || "https://localhost:8095",
     // Add context options for better reliability
     viewport: { width: 1280, height: 720 },
     userAgent: "Playwright E2E Tests",

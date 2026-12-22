@@ -511,9 +511,11 @@ export default function CreateAgentTypePage(): JSX.Element {
       footer={
         <Stack
           direction="row"
-          justifyContent={activeSteps.indexOf(currentStep) > 0 ? 'space-between' : 'flex-end'}
-          alignItems="center"
           spacing={2}
+          sx={{
+            justifyContent: activeSteps.indexOf(currentStep) > 0 ? 'space-between' : 'flex-end',
+            alignItems: 'center',
+          }}
         >
           {activeSteps.indexOf(currentStep) > 0 && (
             <Button

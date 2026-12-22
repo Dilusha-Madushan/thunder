@@ -115,7 +115,7 @@ function SimulationOptionsFooter({
       }}
     >
       {isComplete && (
-        <Stack direction="row" spacing={1} alignItems="center" sx={{color: 'success.main', py: 0.5}}>
+        <Stack direction="row" spacing={1} sx={{alignItems: 'center', color: 'success.main', py: 0.5}}>
           <CheckCircle size={16} />
           <Typography variant="body2">
             {t('flows:core.simulation.complete', 'Flow complete — no outgoing transitions')}
@@ -124,7 +124,7 @@ function SimulationOptionsFooter({
       )}
       {!isComplete && options.length > 0 && (
         <>
-          <Typography variant="overline" color="text.secondary" sx={{display: 'block', mb: 1, lineHeight: 1.5}}>
+          <Typography variant="overline" sx={{color: 'text.secondary', display: 'block', mb: 1, lineHeight: 1.5}}>
             {t('flows:core.simulation.chooseNext', 'Choose how the user proceeds from this step')}
           </Typography>
           <Stack direction="column" spacing={1}>
@@ -169,9 +169,8 @@ function SimulationOptionsFooter({
         <Stack
           direction="row"
           spacing={1}
-          alignItems="center"
           data-testid="simulation-screen-hint"
-          sx={{color: 'text.secondary', pt: options.length > 0 ? 1.25 : 0.5, pb: 0.5}}
+          sx={{alignItems: 'center', color: 'text.secondary', pt: options.length > 0 ? 1.25 : 0.5, pb: 0.5}}
         >
           <MousePointerClick size={15} />
           <Typography variant="caption">

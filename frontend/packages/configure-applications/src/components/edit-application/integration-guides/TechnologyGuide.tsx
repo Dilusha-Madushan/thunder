@@ -174,7 +174,7 @@ export default function TechnologyGuide({
       {llmPrompt && (
         <Card variant="outlined">
           <CardContent sx={{p: 3}}>
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" spacing={2} sx={{alignItems: 'center'}}>
               <Box
                 sx={{
                   display: 'flex',
@@ -192,7 +192,7 @@ export default function TechnologyGuide({
                 <Typography variant="subtitle1" sx={{mb: 0.5, fontWeight: 600}}>
                   {t('applications:edit.overview.agentPrompt.title', 'Integrate with a coding agent')}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{color: 'text.secondary'}}>
                   {t(
                     'applications:edit.overview.agentPrompt.description',
                     'Copy a ready-made prompt for Claude, Cursor, or any agent.',

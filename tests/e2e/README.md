@@ -1,8 +1,8 @@
 # ThunderID Data Plane E2E Tests
 
-End-to-end automation test suite for the Data Plane, built with [Playwright](https://playwright.dev/). It runs against the quickstart pack (a Control Plane, the Data Plane it manages, and auth-dp) and drives the Data Plane at `https://localhost:8090`: its Admin Console (users, agents, groups, roles), and the business applications that sign in through it (the React SDK sample, the Wayfinder sample).
+End-to-end automation test suite for the Data Plane, built with [Playwright](https://playwright.dev/). It runs against the quickstart pack (a Data Plane and a Control Plane) and drives the Data Plane at `https://localhost:8090` (`SERVER_URL`) through the Control Plane console at `https://localhost:8095` (`BASE_URL`), which signs in at the Data Plane and manages it, and through the business applications that sign in at it (the React SDK sample, the vanilla sample, the Wayfinder sample).
 
-Applications, connections, flows, user types and settings are authored on the Control Plane or through the API, so the Console pages for them are not part of this suite; the API and component tests cover them.
+Applications, connections, flows, user types and settings are authored on the default gateway, the Data Plane, through the console or the API. The console pages for them are not part of this suite, and no test here covers the Control Plane console's version flows (create a version, the deploy dialog, the runtime switcher); the API and component tests cover what they call.
 
 ## 📋 Overview
 
@@ -52,12 +52,12 @@ This produces the quickstart pack and the sample app packages under `target/dist
 
 ### Start the Server
 
-Extract the quickstart pack, run setup (which bootstraps all three deployments and the Service Desk Admin account the suite signs in with), then start it:
+Extract the quickstart pack, run setup (which bootstraps both deployments and the admin account the suite signs in with), then start it:
 
 ```bash
 mkdir -p tests/e2e/server
 unzip "target/dist/thunderid-[0-9]*.zip" -d tests/e2e/server
-cd tests/e2e/server/thunderid-[0-9]* && SERVICE_DESK_USERNAME=admin SERVICE_DESK_PASSWORD=admin ./setup.sh
+cd tests/e2e/server/thunderid-[0-9]* && ADMIN_USERNAME=admin ADMIN_PASSWORD=admin ./setup.sh
 ./start.sh &
 ```
 
@@ -73,6 +73,16 @@ unzip "target/dist/sample-app-vanilla-*.zip"      -d tests/e2e/sample-app-vanill
 unzip "target/dist/sample-app-react-sdk-*.zip"    -d tests/e2e/sample-app-sdk
 
 cd tests/e2e/sample-app-sdk && ./start.sh &
+```
+
+The vanilla sample's Profile spec runs the sample from source on `https://localhost:3001`, over HTTPS because WebKit drops its Secure session cookies over plain HTTP. It serves with the server's certificate, also named as the CA so its server-side calls trust the server. Its settings come from `.env.example`, passed to the process so they win over any `.env.local`:
+
+```bash
+cd <REPO_ROOT>/samples/apps/vanilla-sample
+CERTS="$(ls -d <REPO_ROOT>/tests/e2e/server/thunderid-[0-9]*)/dp/config/certs"
+(set -a && . ./.env.example && set +a && pnpm exec next dev -p 3001 --experimental-https \
+  --experimental-https-key "$CERTS/server.key" --experimental-https-cert "$CERTS/server.cert" \
+  --experimental-https-ca "$CERTS/server.cert") &
 ```
 
 ### Configuration
@@ -98,7 +108,7 @@ To customize the CI environment, add the following to **Settings > Secrets and v
 
 | Name                            | Type       | Purpose             | Fallback                 |
 | :------------------------------ | :--------- | :------------------ | :----------------------- |
-| `PLAYWRIGHT_BASE_URL`           | Variable   | App URL             | `https://localhost:8090` |
+| `PLAYWRIGHT_BASE_URL`           | Variable   | Console URL         | `https://localhost:8095` |
 | `PLAYWRIGHT_ADMIN_USERNAME`     | Variable   | Admin Login         | `admin`                  |
 | `PLAYWRIGHT_ADMIN_PASSWORD`     | **Secret** | Admin Password      | `admin`                  |
 | `PLAYWRIGHT_TEST_USER_USERNAME` | Variable   | Test User Login     | `testuser`               |

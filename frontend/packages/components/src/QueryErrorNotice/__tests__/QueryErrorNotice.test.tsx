@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {render, screen, fireEvent} from '@testing-library/react';
+import {fireEvent, render, screen} from '@thunderid/test-utils';
 import {describe, it, expect, vi} from 'vitest';
 import QueryErrorNotice from '../QueryErrorNotice';
 

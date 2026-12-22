@@ -15,7 +15,7 @@
 // under the License.
 
 import {GatewayExplorerPage} from '@thunderid/configure-gateways';
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import type {JSX} from 'react';
 
 /** The map of what a gateway runs, for the whole organization: a gateway belongs to no project. */

@@ -34,13 +34,14 @@ vi.mock('react-router', async () => {
   };
 });
 
+const mockLogger = {
+  error: vi.fn(),
+  info: vi.fn(),
+  warn: vi.fn(),
+  debug: vi.fn(),
+};
 vi.mock('@thunderid/logger/react', () => ({
-  useLogger: () => ({
-    error: vi.fn(),
-    info: vi.fn(),
-    warn: vi.fn(),
-    debug: vi.fn(),
-  }),
+  useLogger: () => mockLogger,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -113,6 +114,21 @@ describe('RolesListPage', () => {
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/roles/create');
+    });
+  });
+
+  it('should log an error when navigating to the create page fails', async () => {
+    const user = userEvent.setup();
+    const navigationError = new Error('navigation failed');
+    mockNavigate.mockRejectedValue(navigationError);
+    render(<RolesListPage />);
+
+    await user.click(screen.getByRole('button', {name: /add role/i}));
+
+    await waitFor(() => {
+      expect(mockLogger.error).toHaveBeenCalledWith('Failed to navigate to create role page', {
+        error: navigationError,
+      });
     });
   });
 });

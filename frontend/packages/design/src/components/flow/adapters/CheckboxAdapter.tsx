@@ -68,7 +68,7 @@ export default function CheckboxAdapter({
         label={t(resolve(component.label)!)}
       />
       {hasError && (
-        <Typography variant="caption" color="error.main">
+        <Typography variant="caption" sx={{color: 'error.main'}}>
           {fieldErrors?.[ref]}
         </Typography>
       )}

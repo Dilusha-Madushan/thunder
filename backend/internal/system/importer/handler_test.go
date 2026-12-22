@@ -30,6 +30,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
+	"github.com/thunder-id/thunderid/internal/gateway"
 	"github.com/thunder-id/thunderid/internal/system/config"
 )
 
@@ -183,4 +184,19 @@ func (suite *ImportHandlerTestSuite) TestHandleImportRequest_AnswersWithinTheImp
 	suite.Require().NoError(err, "the import lost its connection at the server's write timeout")
 	suite.Equal(http.StatusOK, resp.StatusCode)
 	suite.Require().NoError(resp.Body.Close())
+}
+
+// A default gateway that denies the caller the import is answered with 403.
+func (suite *ImportHandlerTestSuite) TestHandleImportRequest_DefaultGatewayDenied() {
+	suite.service.importFn = func(context.Context, *ImportRequest) (*ImportResponse, *tidcommon.ServiceError) {
+		return nil, &gateway.ErrorDefaultGatewayDeniedImport
+	}
+	req := httptest.NewRequest("POST", "/import", strings.NewReader(`{"content":"x"}`))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+
+	suite.handler.HandleImportRequest(w, req)
+
+	assert.Equal(suite.T(), http.StatusForbidden, w.Code)
+	assert.Contains(suite.T(), w.Body.String(), gateway.ErrorDefaultGatewayDeniedImport.Code)
 }

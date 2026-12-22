@@ -65,11 +65,11 @@ function ImageAdapter({resource}: ImageAdapterPropsInterface): ReactElement {
   // Placeholder UI
   const placeholderUI = (
     <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      justifyContent="center"
       sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
         width: '100%',
         minHeight: 120,
         backgroundColor: 'rgba(0, 0, 0, 0.04)',
@@ -87,11 +87,11 @@ function ImageAdapter({resource}: ImageAdapterPropsInterface): ReactElement {
   if (isDynamicSrc) {
     return (
       <Box
-        display="flex"
-        flexDirection="column"
-        alignItems="center"
-        justifyContent="center"
         sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
           width: '100%',
           minHeight: 120,
           backgroundColor: 'background.default',
@@ -117,7 +117,7 @@ function ImageAdapter({resource}: ImageAdapterPropsInterface): ReactElement {
   }
 
   return (
-    <Box display="flex" alignItems="center" justifyContent="center">
+    <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <img
         src={src}
         alt={imageElement?.alt}

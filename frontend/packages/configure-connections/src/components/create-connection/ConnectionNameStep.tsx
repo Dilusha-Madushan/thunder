@@ -55,7 +55,7 @@ export default function ConnectionNameStep({
           helperText={nameError ?? undefined}
           onChange={(e) => onNameChange(e.target.value)}
           placeholder={t('wizard.name.placeholder', 'Enter your connection name')}
-          inputProps={{'data-testid': 'connection-name-input'}}
+          slotProps={{htmlInput: {'data-testid': 'connection-name-input'}}}
         />
 
         <NameSuggestion onSelect={onNameChange} />

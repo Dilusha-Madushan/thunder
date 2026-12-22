@@ -14,8 +14,9 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {EditOrViewAction, QueryErrorNotice} from '@thunderid/components';
-import {useCapabilitiesContext, useProjectScope} from '@thunderid/contexts';
+import {EditOrViewAction, type EmptyListActionProps, EmptyListNotice, QueryErrorNotice} from '@thunderid/components';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {useCapabilitiesContext} from '@thunderid/contexts';
 import {useDataGridLocaleText} from '@thunderid/hooks';
 import {useLogger} from '@thunderid/logger/react';
 import {Box, DataGrid, IconButton, ListingTable, Stack, Tooltip, Typography} from '@wso2/oxygen-ui';
@@ -32,19 +33,23 @@ import type {AuthorizationDetailType} from '../../models/authorization-detail-ty
  * Lists the RFC 9396 authorization details types, opens them for editing, and deletes them. Types
  * defined in declarative configuration can only be viewed. Inside a project only the project's types are listed.
  */
-export default function AuthorizationDetailTypesList(): JSX.Element {
+export default function AuthorizationDetailTypesList({
+  emptyAction = undefined,
+  onEmptyChange = undefined,
+}: EmptyListActionProps): JSX.Element {
   const {t} = useTranslation();
   const navigate = useNavigate();
   const routes = useAuthorizationDetailTypeRoutes();
   const logger = useLogger('AuthorizationDetailTypesList');
   const dataGridLocaleText = useDataGridLocaleText();
   const {can} = useCapabilitiesContext();
-  const {projectId} = useProjectScope();
+  const {projectId, includeAll} = useProjectScope();
   const [paginationModel, setPaginationModel] = useState<DataGrid.GridPaginationModel>({pageSize: 10, page: 0});
   const {data, isLoading, isPlaceholderData, error, refetch} = useGetAuthorizationDetailTypes({
     limit: paginationModel.pageSize,
     offset: paginationModel.page * paginationModel.pageSize,
     projectId,
+    includeAll,
   });
   // A page left empty, as when its last type is deleted, gives way to the page before it.
   if (!isPlaceholderData && data?.types.length === 0 && paginationModel.page > 0) {
@@ -98,7 +103,7 @@ export default function AuthorizationDetailTypesList(): JSX.Element {
         flex: 1,
         minWidth: 200,
         renderCell: (params: DataGrid.GridRenderCellParams<AuthorizationDetailType>) => (
-          <Typography variant="body2" fontWeight={500}>
+          <Typography variant="body2" sx={{fontWeight: 500}}>
             {params.row.name}
           </Typography>
         ),
@@ -120,10 +125,9 @@ export default function AuthorizationDetailTypesList(): JSX.Element {
           <Box sx={{display: 'flex', alignItems: 'center', height: '100%', overflow: 'hidden'}}>
             <Typography
               variant="body2"
-              color="text.secondary"
               noWrap
               title={params.row.type}
-              sx={{fontFamily: 'monospace', fontSize: '0.8rem'}}
+              sx={{color: 'text.secondary', fontFamily: 'monospace', fontSize: '0.8rem'}}
             >
               {params.row.type}
             </Typography>
@@ -184,6 +188,14 @@ export default function AuthorizationDetailTypesList(): JSX.Element {
     [can, t, openEditor],
   );
 
+  // An empty list shows what is missing and why it is useful, in place of an empty grid.
+  const isEmpty = !isLoading && !error && !data?.totalResults;
+
+  // The page hides its own create action while the empty notice offers it.
+  useEffect(() => {
+    onEmptyChange?.(isEmpty);
+  }, [isEmpty, onEmptyChange]);
+
   return (
     <Stack spacing={2} ref={listRef} tabIndex={-1} sx={{outline: 'none'}}>
       {error ? (
@@ -191,8 +203,17 @@ export default function AuthorizationDetailTypesList(): JSX.Element {
           error={error}
           t={tForErrors}
           variant="block"
-          title={t('authorizationDetailTypes:listing.error', 'Failed to load intents')}
+          title={t('authorizationDetailTypes:listing.error', 'Failed to load authorization intents')}
           onRetry={() => void refetch()}
+        />
+      ) : isEmpty ? (
+        <EmptyListNotice
+          action={emptyAction}
+          title={t('authorizationDetailTypes:listing.empty.title', 'No authorization intents yet')}
+          description={t(
+            'authorizationDetailTypes:listing.empty.description',
+            'Create an authorization intent to describe the fine-grained access clients can ask users to approve.',
+          )}
         />
       ) : (
         <ListingTable.Provider variant="data-grid-card" loading={isLoading}>

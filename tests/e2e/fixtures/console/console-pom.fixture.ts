@@ -20,21 +20,27 @@
  * Provides page object models as Playwright fixtures.
  *
  * - `signinPage`: Uses standard `page` (no auth required)
+ * - `totpSigninPage`: Uses standard `page` (no auth required)
  * - `usersPage`: Uses `authenticatedPage` (enforces auth)
  */
 
 import { test as base } from "./console-auth.fixture";
-import { ConsoleSigninPage } from "../../pages/authentication";
+import { ConsoleSigninPage, TotpSigninPage } from "../../pages/authentication";
 import { UsersPage } from "../../pages/user-management";
+import { RolesPage } from "../../pages/roles";
 import { AgentOnboardingPage, AgentDetailsPage } from "../../pages/agents";
+import { ProjectsPage } from "../../pages/projects";
 
 const baseUrl = process.env.BASE_URL || "";
 
 type POMFixtures = {
   signinPage: ConsoleSigninPage;
+  totpSigninPage: TotpSigninPage;
   usersPage: UsersPage;
+  rolesPage: RolesPage;
   agentOnboardingPage: AgentOnboardingPage;
   agentDetailsPage: AgentDetailsPage;
+  projectsPage: ProjectsPage;
 };
 
 export const test = base.extend<POMFixtures>({
@@ -43,9 +49,19 @@ export const test = base.extend<POMFixtures>({
     await use(new ConsoleSigninPage(page, baseUrl));
   },
 
+  // The Gate's authenticator app screens do NOT need auth, uses raw page
+  totpSigninPage: async ({ page }, use) => {
+    await use(new TotpSigninPage(page));
+  },
+
   // Users page requires auth, uses authenticatedPage fixture
   usersPage: async ({ authenticatedPage }, use) => {
     await use(new UsersPage(authenticatedPage, baseUrl));
+  },
+
+  // Roles page requires auth, uses authenticatedPage fixture
+  rolesPage: async ({ authenticatedPage }, use) => {
+    await use(new RolesPage(authenticatedPage, baseUrl));
   },
 
   // Agent onboarding page requires auth, uses authenticatedPage fixture
@@ -57,9 +73,16 @@ export const test = base.extend<POMFixtures>({
   agentDetailsPage: async ({ authenticatedPage }, use) => {
     await use(new AgentDetailsPage(authenticatedPage, baseUrl));
   },
+
+  // Projects page requires auth, uses authenticatedPage fixture
+  projectsPage: async ({ authenticatedPage }, use) => {
+    await use(new ProjectsPage(authenticatedPage, baseUrl));
+  },
 });
 
 export { expect } from "@playwright/test";
-export { ConsoleSigninPage } from "../../pages/authentication";
+export { ConsoleSigninPage, TotpSigninPage } from "../../pages/authentication";
 export { UsersPage, type UserFormData } from "../../pages/user-management";
+export { RolesPage } from "../../pages/roles";
 export { AgentOnboardingPage, AgentDetailsPage } from "../../pages/agents";
+export { ProjectsPage, type ProjectFormData } from "../../pages/projects";

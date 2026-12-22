@@ -15,15 +15,15 @@
 // under the License.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { UPSTREAM_TIMEOUT_MS, USERS_ENDPOINT } from '@/lib/server/thunderid';
-import { getSessionAssertion } from '@/lib/server/session';
+import { UPSTREAM_TIMEOUT_MS, USERS_ENDPOINT, isAccessTokenRejected } from '@/lib/server/thunderid';
+import { getSessionAccessToken, sessionEndedResponse } from '@/lib/server/session';
 
 /**
  * Proxies a password update for the current user.
  */
 export async function POST(request: NextRequest) {
-    const assertion = await getSessionAssertion();
-    if (!assertion) {
+    const accessToken = await getSessionAccessToken();
+    if (!accessToken) {
         return NextResponse.json({ message: { defaultValue: 'Not authenticated.' } }, { status: 401 });
     }
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
             headers: {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
-                Authorization: `Bearer ${assertion}`,
+                Authorization: `Bearer ${accessToken}`,
             },
             body: JSON.stringify(body),
             signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
@@ -52,6 +52,9 @@ export async function POST(request: NextRequest) {
             { message: { defaultValue: 'A network error occurred while contacting the ThunderID server.' } },
             { status: 503 },
         );
+    }
+    if (isAccessTokenRejected(response)) {
+        return sessionEndedResponse();
     }
 
     // 204 No Content on success. A Response cannot carry a body at this status.

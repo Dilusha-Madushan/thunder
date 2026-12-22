@@ -380,7 +380,7 @@ function I18nContent({
           renderInput={(params: AutocompleteRenderInputParams) => (
             <TextField {...params} placeholder={labels.selectKeyPlaceholder} size="small" />
           )}
-          renderOption={({key, ...props}: React.HTMLAttributes<HTMLLIElement> & {key: string}, option: string) => (
+          renderOption={({key, ...props}: React.HTMLAttributes<HTMLLIElement> & {key: React.Key}, option: string) => (
             <li key={key} {...props}>
               <span>{option}</span>
             </li>
@@ -398,7 +398,7 @@ function I18nContent({
             borderColor: 'divider',
           }}
         >
-          <Typography variant="caption" color="text.secondary" sx={{display: 'block', mb: 0.5}}>
+          <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', mb: 0.5}}>
             {labels.resolvedValueLabel}
           </Typography>
           <Typography variant="body2" sx={{wordBreak: 'break-word'}}>
@@ -559,13 +559,15 @@ export default function I18nTextInput({
               }
             : undefined
         }
-        InputProps={{
-          endAdornment: (
-            <InputAdornment position="end">
-              {/* A disabled button fires no events, so its tooltip could never show. */}
-              {disabled ? trigger : <Tooltip title={labels.triggerTooltip}>{trigger}</Tooltip>}
-            </InputAdornment>
-          ),
+        slotProps={{
+          input: {
+            endAdornment: (
+              <InputAdornment position="end">
+                {/* A disabled button fires no events, so its tooltip could never show. */}
+                {disabled ? trigger : <Tooltip title={labels.triggerTooltip}>{trigger}</Tooltip>}
+              </InputAdornment>
+            ),
+          },
         }}
       />
       {isDynamic && resolvedValue && (
@@ -579,7 +581,7 @@ export default function I18nTextInput({
             borderColor: 'divider',
           }}
         >
-          <Typography variant="caption" color="text.secondary" sx={{display: 'block', mb: 0.5}}>
+          <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', mb: 0.5}}>
             {labels.resolvedValueLabel}
           </Typography>
           <Typography variant="body2" sx={{wordBreak: 'break-word'}}>

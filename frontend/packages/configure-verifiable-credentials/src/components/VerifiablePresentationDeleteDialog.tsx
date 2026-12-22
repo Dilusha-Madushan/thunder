@@ -66,7 +66,7 @@ export default function VerifiablePresentationDeleteDialog({
         onSuccess?.();
       },
       onError: (err: Error) => {
-        setError(getErrorMessage(err, tForErrors, 'delete.error', 'Failed to delete presentation definition'));
+        setError(getErrorMessage(err, tForErrors, 'delete.error', 'Failed to delete verification profile'));
       },
     });
   };

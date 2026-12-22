@@ -38,6 +38,7 @@ const (
 	AuthenticatorOIDC        = "OIDCAuthenticator"
 	AuthenticatorPasskey     = "Passkey"
 	AuthenticatorOpenID4VP   = "OpenID4VPAuthenticator"
+	AuthenticatorTOTP        = "TOTPAuthenticator"
 )
 
 // AuthenticationFactor represents the type of authentication factor.

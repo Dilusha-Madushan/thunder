@@ -146,8 +146,8 @@ export default function TemplateContentEditor({
               activeField.current = 'subject';
             }}
             inputRef={subjectRef}
-            InputProps={{readOnly}}
             sx={{mb: 2.5}}
+            slotProps={{input: {readOnly}}}
           />
         </>
       )}
@@ -175,14 +175,16 @@ export default function TemplateContentEditor({
             activeField.current = 'body';
           }}
           inputRef={bodyRef}
-          InputProps={{
-            readOnly,
-            sx: {fontFamily: 'monospace', fontSize: '0.8125rem', alignItems: 'flex-start', height: '100%'},
-          }}
           sx={{
             height: '100%',
             '& .MuiOutlinedInput-root': {height: '100%', borderRadius: 0, alignItems: 'flex-start'},
             '& .MuiOutlinedInput-notchedOutline': {border: 0},
+          }}
+          slotProps={{
+            input: {
+              readOnly,
+              sx: {fontFamily: 'monospace', fontSize: '0.8125rem', alignItems: 'flex-start', height: '100%'},
+            },
           }}
         />
         <TokenCatalog

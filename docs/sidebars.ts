@@ -289,6 +289,22 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'category',
+          label: 'Contact Verification',
+          collapsible: true,
+          collapsed: true,
+          key: 'use-cases-contact-verification',
+          items: [
+            {type: 'doc', id: 'use-cases/contact-verification/overview', label: 'Understand It', key: 'contact-verification-understand-it'},
+            {
+              type: 'doc',
+              id: 'use-cases/contact-verification/architecture-decisions',
+              label: 'Design Decisions & Alternatives',
+              key: 'contact-verification-architecture-decisions',
+            },
+          ],
+        },
+        {
+          type: 'category',
           label: 'AI Agents',
           collapsible: true,
           collapsed: true,
@@ -748,6 +764,11 @@ const sidebars: SidebarsConfig = {
                   type: 'doc',
                   id: 'guides/identity-providers/add-oauth-provider',
                   label: 'Add OAuth 2.0 Provider',
+                },
+                {
+                  type: 'doc',
+                  id: 'guides/identity-providers/add-credential-issuer',
+                  label: 'Add Credential Issuer',
                 },
                 {
                   type: 'doc',

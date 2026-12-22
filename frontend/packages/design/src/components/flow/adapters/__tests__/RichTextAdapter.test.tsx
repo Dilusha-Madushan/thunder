@@ -45,6 +45,7 @@ vi.mock('@wso2/oxygen-ui', () => ({
   extendTheme: vi.fn(),
   OxygenUIThemeProvider: ({children}: any) => children,
   Snackbar: ({children}: any) => children,
+  Stack: ({children}: any) => children,
 }));
 
 const baseComponent: FlowComponent = {

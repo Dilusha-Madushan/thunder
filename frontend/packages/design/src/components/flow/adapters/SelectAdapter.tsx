@@ -112,7 +112,7 @@ export default function SelectAdapter({
         <FormLabel htmlFor={ref} className={cn('Label--root')}>
           {t(resolve(component.label)!)}
         </FormLabel>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{color: 'text.secondary'}}>
           {t('common:messages.noOptions', 'No options available')}
         </Typography>
       </FormControl>
@@ -126,9 +126,12 @@ export default function SelectAdapter({
   const missingValueLabel = selectedOption?.value === value ? selectedOption.label : value;
   const isEmpty = loadedOptions !== undefined && options.length === 0 && !loading && !watchesEnd;
 
+  // The combobox is a div, which a label's `for` cannot name, so the label is referenced by id instead.
+  const labelId = `${ref}-label`;
+
   return (
     <FormControl fullWidth className={cn('Flow--select', 'FormControl--root')}>
-      <FormLabel htmlFor={ref} className={cn('Label--root')}>
+      <FormLabel id={labelId} className={cn('Label--root')}>
         {t(resolve(component.label)!)}
       </FormLabel>
       <Select
@@ -136,6 +139,7 @@ export default function SelectAdapter({
         size="small"
         className={cn('Select--root')}
         id={ref}
+        labelId={labelId}
         name={ref}
         required={component.required}
         fullWidth
@@ -188,12 +192,12 @@ export default function SelectAdapter({
         {isEmpty && <MenuItem disabled>{t('common:messages.noResults', 'No results found')}</MenuItem>}
       </Select>
       {hasError && (
-        <Typography variant="caption" color="error.main" sx={{mt: 0.5}}>
+        <Typography variant="caption" sx={{color: 'error.main', mt: 0.5}}>
           {fieldErrors?.[ref]}
         </Typography>
       )}
       {hint && (
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{color: 'text.secondary'}}>
           {hint}
         </Typography>
       )}

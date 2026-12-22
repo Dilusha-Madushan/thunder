@@ -15,7 +15,8 @@
 // under the License.
 
 import {useQuery, type UseQueryResult} from '@tanstack/react-query';
-import {useConfig, useProjectScope} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {useConfig} from '@thunderid/contexts';
 import {GroupQueryKeys, useThunderID, type Group, type GroupListResponse} from '@thunderid/react';
 import fetchAllPages from '../utils/fetchAllPages';
 

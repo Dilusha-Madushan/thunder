@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {FlowVariableDefinition, FlowVariableType} from '@thunderid/react';
 import {describe, it, expect, vi, beforeEach} from 'vitest';
@@ -359,6 +359,9 @@ describe('VariableBinding', () => {
     renderBinding({}, null);
     await user.click(screen.getByTestId('variable-binding-idpId'));
 
+    // The menu opens on why there is nothing to pick, and the add entry is the next one down.
+    await waitFor(() => expect(screen.getByTestId('variable-binding-none')).toHaveFocus());
+    await user.keyboard('{ArrowDown}');
     expect(screen.getByTestId('variable-binding-add')).toHaveFocus();
   });
 });

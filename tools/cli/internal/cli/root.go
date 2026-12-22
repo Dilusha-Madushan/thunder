@@ -20,6 +20,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -250,12 +251,24 @@ func Run(verbose, forceSetup bool) {
 	}
 	fmt.Printf("\r\033[2K  %s %s started on port %d  %s\n",
 		ui.Green("✓"), product.Name, port, ui.Dim("logs: "+setup.LogDir(path)))
-	if dpPort := setup.DataPlanePort(path); dpPort > 0 {
-		fmt.Printf("  %s Control Plane console: https://localhost:%d/console\n", ui.Green("✓"), port)
-		fmt.Printf("  %s Data Plane Admin Console: https://localhost:%d/console\n", ui.Green("✓"), dpPort)
-	}
+	printQuickstartURLs(os.Stdout, path, port)
 
 	replLoop(runVersion, path, proc, verbose, isFirstRun, newVersion, nodeWarning, port, creds)
+}
+
+// printQuickstartURLs lists, for a quickstart, the Control Plane console on port and the Data Plane
+// beside it: its console when the pack ships one, or else the URL its applications sign in at.
+func printQuickstartURLs(w io.Writer, path string, port int) {
+	dpPort := setup.DataPlanePort(path)
+	if dpPort <= 0 {
+		return
+	}
+	_, _ = fmt.Fprintf(w, "  %s Control Plane console: https://localhost:%d/console\n", ui.Green("✓"), port)
+	if setup.DataPlaneHasConsole(path) {
+		_, _ = fmt.Fprintf(w, "  %s Data Plane console: https://localhost:%d/console\n", ui.Green("✓"), dpPort)
+		return
+	}
+	_, _ = fmt.Fprintf(w, "  %s Data Plane: https://localhost:%d\n", ui.Green("✓"), dpPort)
 }
 
 // replLoop runs the REPL repeatedly, re-entering after no-op upgrades or version switches.
@@ -644,12 +657,8 @@ func runSetupPhase(version, installPath string, verbose bool, port int) *setup.A
 	}
 	fmt.Printf("  %s Setup complete\n", ui.Green("✓"))
 	// Prefer the interactively collected credentials; fall back to whatever setup.sh
-	// generated and printed (non-interactive path). The quickstart's second account is
-	// only ever settled by setup, so it is carried over either way.
+	// generated and printed (non-interactive path).
 	if promptCreds != nil {
-		if setupCreds != nil {
-			promptCreds.ServiceDesk = setupCreds.ServiceDesk
-		}
 		return promptCreds
 	}
 	return setupCreds

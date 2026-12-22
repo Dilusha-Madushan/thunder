@@ -15,7 +15,7 @@
 // under the License.
 
 import {GatewayPage, type GatewaySection} from '@thunderid/configure-gateways';
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import type {JSX} from 'react';
 
 /**

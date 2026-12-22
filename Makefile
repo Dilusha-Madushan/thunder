@@ -45,7 +45,7 @@ I18N_EXTRACTOR_GOLANGCI_LINT ?= $(I18N_EXTRACTOR_TOOL_BIN)/golangci-lint
 CLI_E2E_DIR := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))/tests/e2e-cli
 
 # Tools versions
-GOLANGCI_LINT_VERSION ?= v2.14.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 MOCKERY_VERSION ?= v3.8.0
 MOCKERY_XTOOLS_VERSION ?= v0.51.0
 
@@ -108,9 +108,8 @@ test_integration:
 test_integration_cp:
 	INTEGRATION_PLANE=control ./build.sh test_integration "$(OS)" "$(ARCH)" "$(RUN)" "$(PACKAGE)"
 
-# Runs tests/integration/pack against the quickstart pack (build_quickstart): auth-dp, the Data
-# Plane and the Control Plane, as shipped. Needs ports 8090, 8091 and 8095, so it does not run
-# beside test_integration_cp.
+# Runs tests/integration/pack against the quickstart pack (build_quickstart): the Data Plane and the
+# Control Plane, as shipped. Needs ports 8090 and 8095, so it does not run beside test_integration_cp.
 test_integration_pack:
 	INTEGRATION_PLANE=pack ./build.sh test_integration "$(OS)" "$(ARCH)" "$(RUN)" "$(PACKAGE)"
 
@@ -287,9 +286,9 @@ help:
 	@echo "  build_with_coverage  		   - Build with coverage flags, run unit and integration tests, and generate combined coverage report."
 	@echo "  build_with_coverage_only      - Build with coverage instrumentation (unit tests only, no integration tests)."
 	@echo "  test                          - Run all tests (unit and integration)."
-	@echo "  run                           - Build and run the quickstart (auth-dp, Data Plane and Control Plane) locally."
-	@echo "  run_dp                        - Build and run the Data Plane and its Admin Console locally."
-	@echo "  run_cp                        - Build and run the Control Plane, its console and auth-dp locally."
+	@echo "  run                           - Build and run the quickstart (Data Plane and Control Plane) locally."
+	@echo "  run_dp                        - Build and run the Data Plane locally."
+	@echo "  run_cp                        - Build and run the Control Plane, its console and the Data Plane it signs in at locally."
 	@echo "  run_backend                   - Build and run the $(PRODUCT_NAME) backend locally."
 	@echo "  debug_backend                 - Build and run the $(PRODUCT_NAME) backend locally in debug mode."
 	@echo "  run_frontend                  - Build and run the frontend applications locally."

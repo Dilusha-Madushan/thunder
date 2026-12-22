@@ -24,6 +24,23 @@ export interface UserProfile {
     attributes: Record<string, unknown>;
 }
 
+/** A failed request to one of the profile proxies, with the HTTP status it answered. */
+class ProfileRequestError extends Error {
+    readonly status: number;
+
+    constructor(message: string, status: number) {
+        super(message);
+        this.status = status;
+    }
+}
+
+/**
+ * Whether the proxy answered 401, as it does once the session has ended. The caller re-checks the
+ * session, which also covers a 401 that leaves it alive, such as a request for a more recent sign-in.
+ */
+export const isSessionEnded = (error: unknown): boolean =>
+    error instanceof ProfileRequestError && error.status === 401;
+
 const getErrorMessage = async (response: Response, fallback: string) => {
     const errorData = await response.json().catch(() => ({})) as {
         message?: { defaultValue?: string } | string;
@@ -61,7 +78,7 @@ const normalizeUserProfile = (data: Partial<UserProfile>): UserProfile => ({
 
 /**
  * Fetches the current user's profile via the same-origin proxy. No bearer token is passed from
- * here; the proxy attaches the session's auth assertion server-side.
+ * here; the proxy attaches the session's access token server-side.
  */
 export const getCurrentUserProfile = async (): Promise<UserProfile> => {
     const response = await fetch('/api/profile', {
@@ -70,7 +87,7 @@ export const getCurrentUserProfile = async (): Promise<UserProfile> => {
     });
 
     if (!response.ok) {
-        throw new Error(await getErrorMessage(response, 'Failed to load user profile.'));
+        throw new ProfileRequestError(await getErrorMessage(response, 'Failed to load user profile.'), response.status);
     }
 
     return normalizeUserProfile(await response.json() as Partial<UserProfile>);
@@ -89,7 +106,7 @@ export const updateCurrentUserProfile = async (
     });
 
     if (!response.ok) {
-        throw new Error(await getErrorMessage(response, 'Failed to update user profile.'));
+        throw new ProfileRequestError(await getErrorMessage(response, 'Failed to update user profile.'), response.status);
     }
 
     return normalizeUserProfile(await response.json() as Partial<UserProfile>);
@@ -110,6 +127,6 @@ export const updateCurrentUserPassword = async (currentPassword: string, newPass
     });
 
     if (!response.ok) {
-        throw new Error(await getErrorMessage(response, 'Failed to update password.'));
+        throw new ProfileRequestError(await getErrorMessage(response, 'Failed to update password.'), response.status);
     }
 };

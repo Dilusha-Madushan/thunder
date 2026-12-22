@@ -109,7 +109,7 @@ export default function CspDirectiveRow({
   const options = directiveOptions ? [...new Set([directive, ...directiveOptions])] : [directive];
 
   return (
-    <Stack direction="row" spacing={1} alignItems="flex-start" data-componentid={testId}>
+    <Stack direction="row" spacing={1} data-componentid={testId} sx={{alignItems: 'flex-start'}}>
       <Select
         size="small"
         value={directive}
@@ -171,9 +171,13 @@ export default function CspDirectiveRow({
             }
             error={Boolean(error)}
             helperText={error}
-            inputProps={{
-              ...params.inputProps,
-              'aria-label': t('settings:csp.sources.label', 'Sources for {{directive}}', {directive}),
+            slotProps={{
+              ...params.slotProps,
+
+              htmlInput: {
+                ...params.slotProps.htmlInput,
+                'aria-label': t('settings:csp.sources.label', 'Sources for {{directive}}', {directive}),
+              },
             }}
           />
         )}

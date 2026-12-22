@@ -14,6 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
+import getTreeItemDetails from './getTreeItemDetails';
 import OrganizationUnitTreeConstants from '../constants/organization-unit-tree-constants';
 import type {OrganizationUnit} from '../models/organization-unit';
 import type {OrganizationUnitTreeItem} from '../models/organization-unit-tree';
@@ -21,23 +22,14 @@ import type {OrganizationUnitTreeItem} from '../models/organization-unit-tree';
 export default function buildTreeItems(ous: OrganizationUnit[]): OrganizationUnitTreeItem[] {
   return ous.map((ou) => ({
     id: ou.id,
-    label: ou.name,
-    handle: ou.handle,
-    description: ou.description,
-    logoUrl: ou.logoUrl,
-    isReadOnly: ou.isReadOnly,
-    // The system organization unit is offered as a placement on its own, so it cannot be expanded.
-    ...(ou.isSystem
-      ? {}
-      : {
-          children: [
-            {
-              id: `${ou.id}${OrganizationUnitTreeConstants.PLACEHOLDER_SUFFIX}`,
-              label: '',
-              handle: '',
-              isPlaceholder: true,
-            },
-          ],
-        }),
+    ...getTreeItemDetails(ou),
+    children: [
+      {
+        id: `${ou.id}${OrganizationUnitTreeConstants.PLACEHOLDER_SUFFIX}`,
+        label: '',
+        handle: '',
+        isPlaceholder: true,
+      },
+    ],
   }));
 }

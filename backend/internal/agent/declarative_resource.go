@@ -54,11 +54,14 @@ type agentExporter struct {
 	service        AgentServiceInterface
 	entityService  entity.EntityServiceInterface
 	sharingService sharing.SharingServiceInterface
+	inboundClient  inboundclient.InboundClientServiceInterface
 	logger         *log.Logger
 	// references writes a credential as a secret reference rather than a template placeholder, as a
 	// control plane's export does for every other credential.
 	references bool
 }
+
+var _ declarativeresource.ProjectScopedExporter = (*agentExporter)(nil)
 
 func newAgentExporter(service AgentServiceInterface, entityService entity.EntityServiceInterface,
 	sharingService sharing.SharingServiceInterface) *agentExporter {
@@ -93,12 +96,30 @@ func (e *agentExporter) GetParameterizerType() string {
 // GetAllResourceIDs returns IDs of all mutable (non-declarative) agents.
 // In composite mode declarative agents are excluded so they are not re-exported.
 func (e *agentExporter) GetAllResourceIDs(ctx context.Context) ([]string, *tidcommon.ServiceError) {
+	return mutableAgentIDs(func(limit, offset int) (*model.AgentListResponse, *tidcommon.ServiceError) {
+		return e.service.GetAgentList(ctx, limit, offset, nil, false)
+	})
+}
+
+// GetProjectResourceIDs returns the IDs of the project's agents, leaving out declarative ones as
+// GetAllResourceIDs does.
+func (e *agentExporter) GetProjectResourceIDs(ctx context.Context,
+	projectID string) ([]string, *tidcommon.ServiceError) {
+	return mutableAgentIDs(func(limit, offset int) (*model.AgentListResponse, *tidcommon.ServiceError) {
+		return e.service.GetAgentListByProject(ctx, projectID, limit, offset, nil, false)
+	})
+}
+
+// mutableAgentIDs pages through an agent list and returns the IDs of its database-backed agents.
+func mutableAgentIDs(
+	list func(limit, offset int) (*model.AgentListResponse, *tidcommon.ServiceError),
+) ([]string, *tidcommon.ServiceError) {
 	offset := 0
 	limit := serverconst.MaxPageSize
 	ids := []string{}
 
 	for {
-		agents, err := e.service.GetAgentList(ctx, limit, offset, nil, false)
+		agents, err := list(limit, offset)
 		if err != nil {
 			return nil, err
 		}
@@ -116,6 +137,14 @@ func (e *agentExporter) GetAllResourceIDs(ctx context.Context) ([]string, *tidco
 	}
 
 	return ids, nil
+}
+
+// GetResourceProjectID returns the project an exported agent belongs to.
+func (e *agentExporter) GetResourceProjectID(resource interface{}) string {
+	if a, ok := resource.(*model.AgentGetResponse); ok {
+		return a.ProjectID
+	}
+	return ""
 }
 
 // GetResourceByID retrieves an agent by its ID for export.
@@ -150,8 +179,10 @@ func (e *agentExporter) GetResourceByID(
 		return nil, "", &tidcommon.InternalServerError
 	}
 	if len(held) > 0 {
-		a.Credentials = declarativeresource.CredentialPlaceholders(resourceTypeAgent, a.ID, held, e.references)
+		a.Credentials = declarativeresource.CredentialPlaceholders(resourceTypeAgent, a.ID, held,
+			e.references || declarativeresource.WritesValueReferences(ctx))
 	}
+	e.dropDeletedDesign(ctx, a)
 	// An export that silently lost the agent's sharing would declare an agent no other unit can use, so
 	// a failure to read it fails the export.
 	replayable, sharingErr := e.sharingService.ExportPolicies(ctx, agentSharingType, id)
@@ -162,6 +193,14 @@ func (e *agentExporter) GetResourceByID(
 		a.SharingPolicies = append(a.SharingPolicies, r.Request)
 	}
 	return a, a.Display, nil
+}
+
+// dropDeletedDesign leaves out a theme or layout deleted since the agent chose it, which a read falls back to the
+// default for and an import would refuse.
+func (e *agentExporter) dropDeletedDesign(ctx context.Context, a *model.AgentGetResponse) {
+	if e.inboundClient != nil {
+		a.ThemeID, a.LayoutID = e.inboundClient.DropDeletedDesign(ctx, a.ThemeID, a.LayoutID)
+	}
 }
 
 // GetResourceID returns the ID of an exported agent.
@@ -243,7 +282,8 @@ func (e *agentExporter) GetResourceRules() *declarativeresource.ResourceRules {
 // A control plane's export refers to the owner, so that each gateway names its own, except a personal
 // agent's, which is the user the agent acts for. A template export writes the owner as it is: a template
 // is filled in as text, which an owner's ID, being free text, could break.
-func (e *agentExporter) GetResourceRulesForResource(resource interface{}) *declarativeresource.ResourceRules {
+func (e *agentExporter) GetResourceRulesForResource(ctx context.Context,
+	resource interface{}) *declarativeresource.ResourceRules {
 	a, ok := resource.(*model.AgentGetResponse)
 	if !ok {
 		return e.GetResourceRules()
@@ -264,7 +304,8 @@ func (e *agentExporter) GetResourceRulesForResource(resource interface{}) *decla
 	}
 
 	variables := []string{"InboundAuthConfig[].OAuthConfig.ClientID"}
-	if e.references && a.Owner != nil && a.Kind != providers.AgentKindPersonalAssistant {
+	if (e.references || declarativeresource.WritesValueReferences(ctx)) && a.Owner != nil &&
+		a.Kind != providers.AgentKindPersonalAssistant {
 		variables = append(variables, ownerVariables...)
 	}
 	var secrets []string
@@ -376,6 +417,8 @@ func makeAgentEntityParser(
 				AuthFlowHandle:            req.AuthFlowHandle,
 				DeviceGrantFlowID:         req.DeviceGrantFlowID,
 				DeviceGrantFlowHandle:     req.DeviceGrantFlowHandle,
+				CIBAFlowID:                req.CIBAFlowID,
+				CIBAFlowHandle:            req.CIBAFlowHandle,
 				RegistrationFlowID:        req.RegistrationFlowID,
 				RegistrationFlowHandle:    req.RegistrationFlowHandle,
 				IsRegistrationFlowEnabled: req.IsRegistrationFlowEnabled,
@@ -496,6 +539,8 @@ func makeAgentInboundParser(agentSvc AgentServiceInterface) func([]byte) (*inbou
 				AuthFlowHandle:            req.AuthFlowHandle,
 				DeviceGrantFlowID:         req.DeviceGrantFlowID,
 				DeviceGrantFlowHandle:     req.DeviceGrantFlowHandle,
+				CIBAFlowID:                req.CIBAFlowID,
+				CIBAFlowHandle:            req.CIBAFlowHandle,
 				RegistrationFlowID:        req.RegistrationFlowID,
 				RegistrationFlowHandle:    req.RegistrationFlowHandle,
 				IsRegistrationFlowEnabled: req.IsRegistrationFlowEnabled,

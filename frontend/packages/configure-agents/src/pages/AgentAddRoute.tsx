@@ -14,7 +14,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {AdministrationModes, useAdministrationOperation, useProjectScope} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {AdministrationModes, useAdministrationOperation} from '@thunderid/contexts';
 import {type JSX} from 'react';
 import {Navigate} from 'react-router';
 import AgentAddFormPage from './AgentAddFormPage';

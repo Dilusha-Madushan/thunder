@@ -27,7 +27,7 @@ Once running, ThunderID is available at:
 | URL | Description |
 |------|-------------|
 | `https://localhost:8090` | ThunderID Server |
-| `https://localhost:8090/console` | ThunderID Admin Console (users, agents, groups, roles) |
+| `https://localhost:8090/console` | ThunderID Console |
 
 > **Admin credentials:** the username is `admin`; the password is randomly generated during setup and printed to the console output of the `choreo-iam-setup` service. If you ran `docker compose up` in the foreground, look for the "Admin credentials" block in the terminal output. If you ran it detached (`-d`), retrieve it with:
 > ```bash
@@ -74,9 +74,15 @@ The Docker image bakes in default configuration files. You can override them wit
 
 | File in container | Purpose |
 |---|---|
+<<<<<<< d3e74172d5e8152aa741f327048e7609ead9d892
 | `/opt/choreo-iam/deployment.yaml` | Backend server — bind address, public URL, Gate client redirect |
 | `/opt/choreo-iam/apps/console/config.js` | Admin Console frontend |
 | `/opt/choreo-iam/apps/gate/config.js` | Gate login app frontend |
+=======
+| `/opt/thunderid/deployment.yaml` | Backend server — bind address, public URL, Gate client redirect |
+| `/opt/thunderid/apps/console/config.js` | Console frontend |
+| `/opt/thunderid/apps/gate/config.js` | Gate login app frontend |
+>>>>>>> 1b0ea8fac8020b5340c9c1dc2a95a70d2e525898
 
 ### Step 1: Create Your Configuration Files
 
@@ -86,7 +92,7 @@ Create the following three files in the same directory as `docker-compose.yml`:
 .
 ├── docker-compose.yml
 ├── deployment.yaml       ← backend configuration
-├── console-config.js     ← ThunderID Admin Console configuration
+├── console-config.js     ← ThunderID Console configuration
 └── gate-config.js        ← Gate login app configuration
 ```
 

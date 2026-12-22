@@ -15,7 +15,7 @@
 // under the License.
 
 import {resolveFlowTemplateLiterals, useThunderID} from '@thunderid/react';
-import {useCallback} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 
 /**
@@ -33,7 +33,17 @@ import {useTranslation} from 'react-i18next';
  */
 export default function useFlowTextResolver(): (text?: string) => string | undefined {
   const {meta} = useThunderID();
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
+  // Translations loaded after the first render, such as a gateway's own, change what a label resolves to, so they
+  // resolve it again.
+  const [loaded, setLoaded] = useState(0);
+  useEffect(() => {
+    const onAdded = (): void => setLoaded((count: number) => count + 1);
+    i18n.on('added', onAdded);
+    return () => {
+      i18n.off('added', onAdded);
+    };
+  }, [i18n]);
 
   return useCallback(
     (text?: string): string | undefined =>
@@ -43,6 +53,7 @@ export default function useFlowTextResolver(): (text?: string) => string | undef
             t: (key: string): string => t(key.replace('.', ':')),
           })
         : undefined,
-    [meta, t],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [meta, t, loaded],
   );
 }

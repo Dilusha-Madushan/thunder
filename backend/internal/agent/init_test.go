@@ -122,7 +122,7 @@ func (suite *InitializeTestSuite) TestInitialize_EntityLoadError_AllDeclarativeM
 
 			svc, exporter, err := Initialize(http.NewServeMux(), nil, mockEntity, mockSharing, mockInbound, mockOU,
 				mockRole, nil, nil, newAllowAllAuthz(suite.T()), nil, nil, nil,
-				newEntityDBProvider(suite.T()), nil, nil, discardingBus{}, nil, nil)
+				newEntityDBProvider(suite.T()), nil, nil, false, discardingBus{}, nil, nil)
 
 			suite.EqualError(err, "entity load error")
 			suite.Nil(svc)
@@ -154,7 +154,7 @@ func (suite *InitializeTestSuite) TestInitialize_InboundLoadError_AllDeclarative
 			mux := http.NewServeMux()
 			svc, exporter, err := Initialize(
 				mux, nil, mockEntity, mockSharing, mockInbound, mockOU, mockRole, nil, nil, newAllowAllAuthz(suite.T()),
-				nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, discardingBus{}, nil, nil)
+				nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, false, discardingBus{}, nil, nil)
 
 			suite.Error(err)
 			suite.Equal("inbound load error", err.Error())
@@ -184,7 +184,7 @@ func (suite *InitializeTestSuite) TestInitialize_DeclarativeMode_Success() {
 	mux := http.NewServeMux()
 	svc, exporter, err := Initialize(
 		mux, nil, mockEntity, mockSharing, mockInbound, mockOU, mockRole, nil, nil, newAllowAllAuthz(suite.T()),
-		nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, discardingBus{}, nil, nil)
+		nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, false, discardingBus{}, nil, nil)
 
 	suite.NoError(err)
 	suite.NotNil(svc)
@@ -217,7 +217,8 @@ func (suite *InitializeTestSuite) TestInitialize_SharingLoadError_AllDeclarative
 
 			svc, exporter, err := Initialize(
 				http.NewServeMux(), nil, mockEntity, mockSharing, mockInbound, mockOU, mockRole, nil, nil,
-				newAllowAllAuthz(suite.T()), nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, discardingBus{},
+				newAllowAllAuthz(suite.T()), nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, false,
+				discardingBus{},
 				nil, nil)
 
 			suite.EqualError(err, "sharing load error")
@@ -240,7 +241,7 @@ func (suite *InitializeTestSuite) TestInitialize_MutableMode_SkipsDeclarativeLoa
 	mux := http.NewServeMux()
 	svc, exporter, err := Initialize(
 		mux, nil, mockEntity, mockSharing, mockInbound, mockOU, mockRole, nil, nil, newAllowAllAuthz(suite.T()),
-		nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, discardingBus{}, nil, nil)
+		nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, false, discardingBus{}, nil, nil)
 
 	suite.NoError(err)
 	suite.NotNil(svc)
@@ -266,7 +267,8 @@ func (suite *InitializeTestSuite) TestInitialize_OwnerSuspensionRoutesNeedARevok
 				inboundclientmock.NewInboundClientServiceInterfaceMock(suite.T()),
 				oumock.NewOrganizationUnitServiceInterfaceMock(suite.T()),
 				rolemock.NewRoleServiceInterfaceMock(suite.T()), nil, nil,
-				newAllowAllAuthz(suite.T()), nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, discardingBus{},
+				newAllowAllAuthz(suite.T()), nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, false,
+				discardingBus{},
 				revoker, nil)
 			suite.Require().NoError(err)
 
@@ -296,7 +298,8 @@ func (suite *InitializeTestSuite) TestInitialize_IndexedAttributesLoadError() {
 
 	svc, exporter, err := Initialize(
 		http.NewServeMux(), nil, mockEntity, mockSharing, mockInbound, mockOU, mockRole, nil, nil,
-		newAllowAllAuthz(suite.T()), nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, discardingBus{}, nil, nil)
+		newAllowAllAuthz(suite.T()), nil, nil, nil, newEntityDBProvider(suite.T()), nil, nil, false, discardingBus{},
+		nil, nil)
 
 	suite.EqualError(err, "indexed load error")
 	suite.Nil(svc)
@@ -313,7 +316,7 @@ func (suite *InitializeTestSuite) TestInitialize_TransactionerError() {
 	svc, exporter, err := Initialize(http.NewServeMux(), nil, mockEntity, nil,
 		inboundclientmock.NewInboundClientServiceInterfaceMock(suite.T()),
 		oumock.NewOrganizationUnitServiceInterfaceMock(suite.T()), rolemock.NewRoleServiceInterfaceMock(suite.T()), nil,
-		nil, newAllowAllAuthz(suite.T()), nil, nil, nil, dbProvider, nil, nil, discardingBus{}, nil, nil)
+		nil, newAllowAllAuthz(suite.T()), nil, nil, nil, dbProvider, nil, nil, false, discardingBus{}, nil, nil)
 
 	suite.EqualError(err, "entity db unavailable")
 	suite.Nil(svc)
@@ -348,7 +351,7 @@ func newEntityDBProvider(t *testing.T) *providermock.DBProviderInterfaceMock {
 
 func (suite *InitializeTestSuite) TestInitialize_RefusesANilEventBus() {
 	svc, exporter, err := Initialize(http.NewServeMux(), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
-		nil, nil, nil, nil, nil, nil)
+		nil, nil, nil, false, nil, nil, nil)
 
 	suite.ErrorIs(err, errNilEventBus)
 	suite.Nil(svc)

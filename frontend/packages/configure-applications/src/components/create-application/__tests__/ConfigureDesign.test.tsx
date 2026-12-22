@@ -15,7 +15,7 @@
 // under the License.
 
 import userEvent from '@testing-library/user-event';
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import {render, screen} from '@thunderid/test-utils';
 import {describe, it, expect, beforeEach, vi} from 'vitest';
 import {ApplicationCreateFlowSignInApproach} from '../../../models/application-create-flow';

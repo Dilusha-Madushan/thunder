@@ -15,3 +15,4 @@
 // under the License.
 
 export { SampleAppLoginPage } from "./sample-app-login.page";
+export { VanillaSamplePage } from "./vanilla-sample.page";

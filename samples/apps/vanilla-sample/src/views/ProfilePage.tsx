@@ -38,7 +38,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Layout from '../components/Layout';
 import useAuth from '../hooks/useAuth';
+import { setSignInNotice, signOut } from '../services/authService';
 import {
+    isSessionEnded,
     updateCurrentUserPassword,
     updateCurrentUserProfile,
 } from '../services/userProfileService';
@@ -102,7 +104,7 @@ const buildFormState = (attributes: Record<string, unknown>) => {
 };
 
 const ProfilePage = () => {
-    const { isAuthenticated, userProfile, refreshUserProfile } = useAuth();
+    const { isAuthenticated, userProfile, refreshUserProfile, completeAuthentication, logout } = useAuth();
     const router = useRouter();
 
     const [formState, setFormState] = useState<Record<string, string>>({});
@@ -226,6 +228,9 @@ const ProfilePage = () => {
             setSuccessMessage('Profile updated successfully.');
         } catch (saveError) {
             setError(saveError instanceof Error ? saveError.message : 'Failed to update user profile.');
+            if (isSessionEnded(saveError)) {
+                void completeAuthentication();
+            }
         } finally {
             setSaving(false);
         }
@@ -271,17 +276,20 @@ const ProfilePage = () => {
 
         try {
             await updateCurrentUserPassword(passwordState.currentPassword, trimmedPassword);
-            setPasswordState({
-                currentPassword: '',
-                newPassword: '',
-                confirmPassword: '',
-            });
-            setSuccessMessage('Password updated successfully.');
         } catch (saveError) {
             setError(saveError instanceof Error ? saveError.message : 'Failed to update password.');
-        } finally {
+            if (isSessionEnded(saveError)) {
+                void completeAuthentication();
+            }
             setSavingPassword(false);
+            return;
         }
+
+        // The server revokes the user's tokens when the password changes, this session's included, so
+        // the user signs in again with the new password.
+        setSignInNotice('Password updated. Sign in with your new password.');
+        await signOut(logout);
+        router.push('/');
     };
 
     const profileHeading = (
@@ -385,11 +393,7 @@ const ProfilePage = () => {
                                                     {usernameValue}
                                                 </Typography>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                                                    <Typography
-                                                        variant="body1"
-                                                        color="text.secondary"
-                                                        sx={{ opacity: 0.78 }}
-                                                    >
+                                                    <Typography variant="body1" sx={{ color: "text.secondary", opacity: 0.78 }}>
                                                         {userProfile.id || '-'}
                                                     </Typography>
                                                     <IconButton
@@ -447,13 +451,13 @@ const ProfilePage = () => {
                                         }}
                                     >
                                         <Box sx={{ minWidth: 0 }}>
-                                            <Typography variant="body2" color="text.secondary">User Type</Typography>
+                                            <Typography variant="body2" sx={{ color: "text.secondary" }}>User Type</Typography>
                                             <Typography sx={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
                                                 {userProfile.type || '-'}
                                             </Typography>
                                         </Box>
                                         <Box sx={{ minWidth: 0 }}>
-                                            <Typography variant="body2" color="text.secondary">Organization Unit</Typography>
+                                            <Typography variant="body2" sx={{ color: "text.secondary" }}>Organization Unit</Typography>
                                             <Typography sx={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
                                                 {userProfile.ouHandle || userProfile.ouId || '-'}
                                             </Typography>
@@ -481,7 +485,7 @@ const ProfilePage = () => {
                                                 />
                                             ) : (
                                                 <Box key={fieldKey} sx={{ minWidth: 0 }}>
-                                                    <Typography variant="body2" color="text.secondary">
+                                                    <Typography variant="body2" sx={{ color: "text.secondary" }}>
                                                         {fieldLabels[fieldKey] || fieldKey}
                                                     </Typography>
                                                     <Typography sx={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
@@ -494,7 +498,7 @@ const ProfilePage = () => {
 
                                     {complexAttributes.length > 0 && (
                                         <Box>
-                                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                                            <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
                                                 Additional Attributes
                                             </Typography>
                                             <pre style={{ margin: 0 }}>
@@ -535,7 +539,7 @@ const ProfilePage = () => {
                                             },
                                         }}
                                     >
-                                        <Box display="flex" flexDirection="column" gap={0.5} sx={{ gridColumn: '1 / -1' }}>
+                                        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, gridColumn: '1 / -1' }}>
                                             <InputLabel htmlFor="current-password">Current Password</InputLabel>
                                             <OutlinedInput
                                                 id="current-password"
@@ -546,7 +550,7 @@ const ProfilePage = () => {
                                                 onChange={(event) => handlePasswordChange('currentPassword', event.target.value)}
                                             />
                                         </Box>
-                                        <Box display="flex" flexDirection="column" gap={0.5}>
+                                        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                                             <InputLabel htmlFor="new-password">New Password</InputLabel>
                                             <OutlinedInput
                                                 id="new-password"
@@ -568,7 +572,7 @@ const ProfilePage = () => {
                                                 }
                                             />
                                         </Box>
-                                        <Box display="flex" flexDirection="column" gap={0.5}>
+                                        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                                             <InputLabel htmlFor="confirm-password">Confirm Password</InputLabel>
                                             <OutlinedInput
                                                 id="confirm-password"

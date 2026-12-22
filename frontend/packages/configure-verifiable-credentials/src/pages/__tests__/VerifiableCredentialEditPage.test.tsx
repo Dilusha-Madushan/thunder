@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {ProjectScopeProvider} from '@thunderid/contexts';
+import {ProjectScopeProvider} from '@thunderid/configure-projects';
 import {render, screen} from '@thunderid/test-utils';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import VerifiableCredentialEditPage from '../VerifiableCredentialEditPage';

@@ -93,11 +93,7 @@ export interface ReorderableComponentPropsInterface
   /**
    * Additional props to be passed to the Box component.
    */
-  slotProps?: {
-    ContentContainer?: {
-      sx?: BoxProps['sx'];
-    };
-  };
+  slotProps?: {ContentContainer?: {sx?: BoxProps['sx']}};
   /**
    * Additional props to be passed to the Box component.
    */
@@ -341,11 +337,11 @@ function ReorderableElement({
     >
       <ValidationErrorBoundary resource={element} key={element.id}>
         <Box
-          display="flex"
-          alignItems="center"
           className={classNames({'reorderable-component': !hideChrome}, className)}
           onDoubleClick={handlePropertyPanelOpen}
           sx={{
+            display: 'flex',
+            alignItems: 'center',
             position: 'relative',
             ...(hideChrome
               ? {}

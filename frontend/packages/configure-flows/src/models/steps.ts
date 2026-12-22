@@ -108,6 +108,7 @@ export const ExecutionTypes = {
   OAuthExecutor: 'OAuthExecutor',
   OIDCAuthExecutor: 'OIDCAuthExecutor',
   PasskeyAuth: 'PasskeyAuthExecutor',
+  TOTPAuth: 'TOTPAuthExecutor',
   MagicLinkExecutor: 'MagicLinkExecutor',
   OTPExecutor: 'OTPExecutor',
   ConsentExecutor: 'ConsentExecutor',

@@ -27,13 +27,13 @@ describe('DraftTextField', () => {
   });
 
   it('should render the committed value', () => {
-    render(<DraftTextField value="initial" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    render(<DraftTextField value="initial" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />);
 
     expect(screen.getByLabelText('field')).toHaveValue('initial');
   });
 
   it('should show keystrokes without committing them', () => {
-    render(<DraftTextField value="" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    render(<DraftTextField value="" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />);
 
     const input = screen.getByLabelText('field');
     fireEvent.change(input, {target: {value: 'a'}});
@@ -45,7 +45,7 @@ describe('DraftTextField', () => {
   });
 
   it('should commit on blur', () => {
-    render(<DraftTextField value="" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    render(<DraftTextField value="" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />);
 
     const input = screen.getByLabelText('field');
     fireEvent.change(input, {target: {value: 'abc'}});
@@ -55,7 +55,7 @@ describe('DraftTextField', () => {
   });
 
   it('should commit on Enter', () => {
-    render(<DraftTextField value="" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    render(<DraftTextField value="" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />);
 
     const input = screen.getByLabelText('field');
     fireEvent.change(input, {target: {value: 'abc'}});
@@ -65,7 +65,9 @@ describe('DraftTextField', () => {
   });
 
   it('should not commit on Enter for a multiline field', () => {
-    render(<DraftTextField value="" onCommit={mockOnCommit} multiline inputProps={{'aria-label': 'field'}} />);
+    render(
+      <DraftTextField value="" onCommit={mockOnCommit} multiline slotProps={{htmlInput: {'aria-label': 'field'}}} />,
+    );
 
     const input = screen.getByLabelText('field');
     fireEvent.change(input, {target: {value: 'abc'}});
@@ -75,7 +77,7 @@ describe('DraftTextField', () => {
   });
 
   it('should not commit an unchanged value on blur', () => {
-    render(<DraftTextField value="initial" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    render(<DraftTextField value="initial" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />);
 
     fireEvent.blur(screen.getByLabelText('field'));
 
@@ -83,7 +85,7 @@ describe('DraftTextField', () => {
   });
 
   it('should not commit twice when Enter is followed by blur', () => {
-    render(<DraftTextField value="" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    render(<DraftTextField value="" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />);
 
     const input = screen.getByLabelText('field');
     fireEvent.change(input, {target: {value: 'abc'}});
@@ -94,7 +96,9 @@ describe('DraftTextField', () => {
   });
 
   it('should commit a pending edit when the field unmounts while focused', () => {
-    const {unmount} = render(<DraftTextField value="" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    const {unmount} = render(
+      <DraftTextField value="" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
+    );
 
     // No blur: removing a focused input does not reliably fire one.
     fireEvent.change(screen.getByLabelText('field'), {target: {value: 'abc'}});
@@ -105,7 +109,7 @@ describe('DraftTextField', () => {
 
   it('should not commit on unmount when the draft is unchanged', () => {
     const {unmount} = render(
-      <DraftTextField value="initial" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />,
+      <DraftTextField value="initial" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
     );
 
     unmount();
@@ -114,7 +118,9 @@ describe('DraftTextField', () => {
   });
 
   it('should not commit again on unmount after a blur commit', () => {
-    const {unmount} = render(<DraftTextField value="" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    const {unmount} = render(
+      <DraftTextField value="" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
+    );
 
     const input = screen.getByLabelText('field');
     fireEvent.change(input, {target: {value: 'abc'}});
@@ -130,7 +136,7 @@ describe('DraftTextField', () => {
         value="10"
         onCommit={mockOnCommit}
         normalize={(raw) => clampToInteger(raw, 1, 20)}
-        inputProps={{'aria-label': 'field'}}
+        slotProps={{htmlInput: {'aria-label': 'field'}}}
       />,
     );
 
@@ -146,7 +152,7 @@ describe('DraftTextField', () => {
         value="10"
         onCommit={mockOnCommit}
         normalize={(raw) => clampToInteger(raw, 1, 20)}
-        inputProps={{'aria-label': 'field'}}
+        slotProps={{htmlInput: {'aria-label': 'field'}}}
       />,
     );
 
@@ -158,21 +164,25 @@ describe('DraftTextField', () => {
 
   it('should re-sync when the committed value changes externally', () => {
     const {rerender} = render(
-      <DraftTextField value="first" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />,
+      <DraftTextField value="first" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
     );
 
-    rerender(<DraftTextField value="second" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    rerender(
+      <DraftTextField value="second" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
+    );
 
     expect(screen.getByLabelText('field')).toHaveValue('second');
   });
 
   it('should discard an uncommitted draft when the committed value changes externally', () => {
     const {rerender} = render(
-      <DraftTextField value="first" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />,
+      <DraftTextField value="first" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
     );
 
     fireEvent.change(screen.getByLabelText('field'), {target: {value: 'typing'}});
-    rerender(<DraftTextField value="second" onCommit={mockOnCommit} inputProps={{'aria-label': 'field'}} />);
+    rerender(
+      <DraftTextField value="second" onCommit={mockOnCommit} slotProps={{htmlInput: {'aria-label': 'field'}}} />,
+    );
 
     expect(screen.getByLabelText('field')).toHaveValue('second');
     expect(mockOnCommit).not.toHaveBeenCalled();
@@ -185,7 +195,7 @@ describe('DraftTextField', () => {
           value="10"
           onCommit={mockOnCommit}
           normalize={(raw) => clampToInteger(raw, 1, 20)}
-          inputProps={{'aria-label': 'field'}}
+          slotProps={{htmlInput: {'aria-label': 'field'}}}
         />,
       );
 
@@ -203,7 +213,7 @@ describe('DraftTextField', () => {
           value="10"
           onCommit={mockOnCommit}
           normalize={(raw) => clampToInteger(raw, 1, 20)}
-          inputProps={{'aria-label': 'field'}}
+          slotProps={{htmlInput: {'aria-label': 'field'}}}
         />,
       );
 
@@ -222,7 +232,7 @@ describe('DraftTextField', () => {
           value="20"
           onCommit={mockOnCommit}
           normalize={(raw) => clampToInteger(raw, 1, 20)}
-          inputProps={{'aria-label': 'field'}}
+          slotProps={{htmlInput: {'aria-label': 'field'}}}
         />,
       );
 
@@ -245,7 +255,7 @@ describe('DraftTextField', () => {
           value=""
           onCommit={mockOnCommit}
           normalize={(raw) => clampToInteger(raw, 1, 20)}
-          inputProps={{'aria-label': 'field'}}
+          slotProps={{htmlInput: {'aria-label': 'field'}}}
         />,
       );
 
@@ -260,7 +270,7 @@ describe('DraftTextField', () => {
           value="10"
           onCommit={mockOnCommit}
           normalize={(raw) => clampToInteger(raw, 1, 20)}
-          inputProps={{'aria-label': 'field'}}
+          slotProps={{htmlInput: {'aria-label': 'field'}}}
         />,
       );
 

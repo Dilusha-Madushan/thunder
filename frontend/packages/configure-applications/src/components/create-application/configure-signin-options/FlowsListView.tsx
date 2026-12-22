@@ -82,7 +82,7 @@ export default function FlowsListView({
   return (
     <>
       <Divider>
-        <Typography variant="body2" color="text.secondary" sx={{px: 2}}>
+        <Typography variant="body2" sx={{color: 'text.secondary', px: 2}}>
           {t('common:or')}
         </Typography>
       </Divider>
@@ -108,7 +108,7 @@ export default function FlowsListView({
           >
             <Workflow size={18} />
           </Box>
-          <Typography variant="body1" fontWeight={600} sx={{flex: 1, minWidth: 0}}>
+          <Typography variant="body1" sx={{fontWeight: 600, flex: 1, minWidth: 0}}>
             {t('applications:onboarding.configure.SignInOptions.preConfiguredFlows.toggleLabel')}
           </Typography>
           {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -140,7 +140,7 @@ export default function FlowsListView({
                   <Box sx={{display: 'flex', alignItems: 'center', gap: 1, width: '100%'}}>
                     <Workflow size={20} />
                     <Box>
-                      <Typography variant="body2" fontWeight="medium">
+                      <Typography variant="body2" sx={{fontWeight: 'medium'}}>
                         {option.name}
                       </Typography>
                     </Box>

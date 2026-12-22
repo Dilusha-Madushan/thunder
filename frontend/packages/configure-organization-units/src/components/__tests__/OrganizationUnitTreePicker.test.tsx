@@ -296,6 +296,48 @@ describe('OrganizationUnitTreePicker', () => {
     });
   });
 
+  it('should show the new name of a renamed organization unit once the list is refetched', async () => {
+    const childOUResponse: OrganizationUnitListResponse = {
+      totalResults: 1,
+      startIndex: 1,
+      count: 1,
+      organizationUnits: [
+        {id: 'ou-child-1', handle: 'child1', name: 'Fetched Child', description: null, parent: 'ou-1'},
+      ],
+    };
+    mockHttpRequest.mockResolvedValue({data: childOUResponse});
+
+    const {rerender} = renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Root Organization')).toBeInTheDocument();
+    });
+    fireEvent.click(document.querySelectorAll('.MuiTreeItem-iconContainer')[0]);
+    await waitFor(() => {
+      expect(screen.getByText('Fetched Child')).toBeInTheDocument();
+    });
+
+    mockUseGetOrganizationUnits.mockReturnValue({
+      data: {
+        ...mockOUData,
+        organizationUnits: [
+          {...mockOUData.organizationUnits[0], name: 'Renamed Organization', handle: 'renamed'},
+          mockOUData.organizationUnits[1],
+        ],
+      },
+      isLoading: false,
+      error: null,
+    });
+    rerender(<OrganizationUnitTreePicker {...defaultProps} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Renamed Organization')).toBeInTheDocument();
+    });
+    expect(screen.getByText('renamed')).toBeInTheDocument();
+    expect(screen.queryByText('Root Organization')).not.toBeInTheDocument();
+    expect(screen.getByText('Fetched Child')).toBeInTheDocument();
+  });
+
   it('should show "no children" placeholder when expanded node has no children', async () => {
     const emptyChildResponse: OrganizationUnitListResponse = {
       totalResults: 0,
@@ -338,6 +380,37 @@ describe('OrganizationUnitTreePicker', () => {
         expect.objectContaining({parentId: 'ou-1'}),
       );
     });
+  });
+
+  it('should show the child load failure on the unit and retry the same lookup', async () => {
+    const childOUResponse: OrganizationUnitListResponse = {
+      totalResults: 1,
+      startIndex: 1,
+      count: 1,
+      organizationUnits: [
+        {id: 'ou-child-1', handle: 'child1', name: 'Fetched Child', description: null, parent: 'ou-1'},
+      ],
+    };
+    mockHttpRequest.mockRejectedValueOnce(new Error('Network failure')).mockResolvedValueOnce({data: childOUResponse});
+
+    renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Root Organization')).toBeInTheDocument();
+    });
+
+    fireEvent.click(document.querySelectorAll('.MuiTreeItem-iconContainer')[0]);
+
+    expect(await screen.findByText('Failed to load child organization units')).toBeInTheDocument();
+    expect(screen.queryByText('Network failure')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fetched Child')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Refresh'));
+
+    expect(await screen.findByText('Fetched Child')).toBeInTheDocument();
+    expect(mockHttpRequest).toHaveBeenCalledTimes(2);
+    expect(mockHttpRequest.mock.calls[1]).toEqual(mockHttpRequest.mock.calls[0]);
+    expect(screen.queryByText('Failed to load child organization units')).not.toBeInTheDocument();
   });
 
   it('should show load more button when there are more root items', async () => {
@@ -602,8 +675,8 @@ describe('OrganizationUnitTreePicker', () => {
       expect(screen.getByText('Root Organization')).toBeInTheDocument();
     });
 
-    // The Mui-selected class should be applied to the selected item
-    const selectedElements = document.querySelectorAll('.Mui-selected');
+    // The tree view marks the selected item's content with `data-selected`
+    const selectedElements = document.querySelectorAll('.MuiTreeItem-content[data-selected]');
     expect(selectedElements.length).toBeGreaterThan(0);
   });
 
@@ -697,6 +770,43 @@ describe('OrganizationUnitTreePicker', () => {
         expect(screen.getByText('Child One')).toBeInTheDocument();
         expect(screen.getByText('Child Two')).toBeInTheDocument();
       });
+    });
+
+    it('should show the new names of a renamed root OU and child once they are refetched', async () => {
+      mockUseGetOrganizationUnit.mockReturnValue({data: rootOu, isLoading: false, error: null});
+      mockUseGetChildOrganizationUnits.mockReturnValue({data: childOUsResponse, isLoading: false, error: null});
+
+      const {rerender} = renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} rootOuId="root-ou-1" />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Child One')).toBeInTheDocument();
+      });
+
+      mockUseGetOrganizationUnit.mockReturnValue({
+        data: {...rootOu, name: 'Renamed Root'},
+        isLoading: false,
+        error: null,
+      });
+      mockUseGetChildOrganizationUnits.mockReturnValue({
+        data: {
+          ...childOUsResponse,
+          organizationUnits: [
+            {...childOUsResponse.organizationUnits[0], name: 'Renamed Child'},
+            childOUsResponse.organizationUnits[1],
+          ],
+        },
+        isLoading: false,
+        error: null,
+      });
+      rerender(<OrganizationUnitTreePicker {...defaultProps} rootOuId="root-ou-1" />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Renamed Root')).toBeInTheDocument();
+      });
+      expect(screen.getByText('Renamed Child')).toBeInTheDocument();
+      expect(screen.queryByText('Root OU')).not.toBeInTheDocument();
+      expect(screen.queryByText('Child One')).not.toBeInTheDocument();
+      expect(screen.getByText('Child Two')).toBeInTheDocument();
     });
 
     it('should render only the root OU children when the root is hidden', async () => {
@@ -1066,197 +1176,81 @@ describe('OrganizationUnitTreePicker', () => {
   });
 
   describe('projectId mode', () => {
-    const placementData: OrganizationUnitListResponse = {
-      totalResults: 2,
+    const allRootsData: OrganizationUnitListResponse = {
+      totalResults: 3,
       startIndex: 1,
-      count: 2,
+      count: 3,
       organizationUnits: [
-        {id: 'system-ou', handle: 'default', name: 'Default', parent: null, isSystem: true},
-        {id: 'ou-p1', handle: 'shop', name: 'Shop', parent: null, projectId: 'project-1'},
+        {id: 'system-ou', handle: 'default', name: 'Default', parent: null},
+        {id: 'ou-org', handle: 'org', name: 'Org', parent: null},
+        {id: 'ou-p2', handle: 'other', name: 'Other Project', parent: null, projectId: 'project-2'},
       ],
     };
 
     beforeEach(() => {
-      mockUseGetOrganizationUnits.mockReturnValue({data: placementData, isLoading: false, error: null});
+      mockUseGetOrganizationUnits.mockReturnValue({data: allRootsData, isLoading: false, error: null});
     });
 
-    it('lists the system organization unit, then the project organization units, from the placement listing', async () => {
+    it('lists every root organization unit, project roots included', async () => {
       renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} value="system-ou" projectId="project-1" />);
 
       await waitFor(() => {
         expect(screen.getByText('Default')).toBeInTheDocument();
       });
-      expect(screen.getByText('Shop')).toBeInTheDocument();
-      expect(mockUseGetOrganizationUnits).toHaveBeenCalledWith({projectId: 'project-1', placement: true}, true);
+      expect(screen.getByText('Org')).toBeInTheDocument();
+      expect(screen.getByText('Other Project')).toBeInTheDocument();
+      expect(mockUseGetOrganizationUnits).toHaveBeenCalledWith({includeAll: true}, true);
     });
 
-    it('selects the system organization unit when nothing is selected', async () => {
+    it('selects nothing on its own unless asked to', async () => {
       const onChange = vi.fn();
       renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} onChange={onChange} projectId="project-1" />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Default')).toBeInTheDocument();
+      });
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('selects the first root organization unit when asked to', async () => {
+      const onChange = vi.fn();
+      renderWithProviders(
+        <OrganizationUnitTreePicker {...defaultProps} onChange={onChange} projectId="project-1" autoSelectFirst />,
+      );
 
       await waitFor(() => {
         expect(onChange).toHaveBeenCalledWith('system-ou');
       });
     });
 
-    it('keeps an already-selected organization unit', async () => {
-      const onChange = vi.fn();
-      renderWithProviders(
-        <OrganizationUnitTreePicker {...defaultProps} value="ou-p1" onChange={onChange} projectId="project-1" />,
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('Shop')).toBeInTheDocument();
-      });
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
-    it("calls onChange with a project organization unit's id when it is chosen", async () => {
+    it("calls onChange with another project's organization unit when it is chosen", async () => {
       const onChange = vi.fn();
       renderWithProviders(
         <OrganizationUnitTreePicker {...defaultProps} value="system-ou" onChange={onChange} projectId="project-1" />,
       );
 
       await waitFor(() => {
-        expect(screen.getByText('Shop')).toBeInTheDocument();
+        expect(screen.getByText('Other Project')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Shop'));
+      fireEvent.click(screen.getByText('Other Project'));
 
       await waitFor(() => {
-        expect(onChange).toHaveBeenCalledWith('ou-p1');
+        expect(onChange).toHaveBeenCalledWith('ou-p2');
       });
     });
 
-    it('shows the system organization unit as a leaf that cannot be expanded', async () => {
-      renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} value="system-ou" projectId="project-1" />);
-
-      await waitFor(() => {
-        expect(screen.getByText('Default')).toBeInTheDocument();
-      });
-
-      const systemItem = screen.getByText('Default').closest('li');
-      const projectItem = screen.getByText('Shop').closest('li');
-      expect(systemItem).not.toHaveAttribute('aria-expanded');
-      expect(projectItem).toHaveAttribute('aria-expanded', 'false');
-    });
-
-    it('shows the project organization units placed under the system one beneath it, opened', async () => {
+    it('loads more root organization units, project roots included', async () => {
       mockUseGetOrganizationUnits.mockReturnValue({
-        data: {
-          totalResults: 3,
-          startIndex: 1,
-          count: 3,
-          organizationUnits: [
-            ...placementData.organizationUnits,
-            {id: 'ou-eu', handle: 'shop-eu', name: 'Shop EU', parent: 'system-ou', projectId: 'project-1'},
-          ],
-        },
-        isLoading: false,
-        error: null,
-      });
-
-      renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} value="system-ou" projectId="project-1" />);
-
-      await waitFor(() => {
-        expect(screen.getByText('Shop EU')).toBeInTheDocument();
-      });
-      const systemItem = screen.getByText('Default').closest('li');
-      expect(systemItem).toHaveAttribute('aria-expanded', 'true');
-      expect(systemItem).toContainElement(screen.getByText('Shop EU'));
-      expect(systemItem).not.toContainElement(screen.getByText('Shop'));
-      // Its other children belong to other projects, so they are never fetched.
-      expect(mockHttpRequest).not.toHaveBeenCalledWith(
-        expect.objectContaining({url: expect.stringContaining('/organization-units/system-ou/ous') as string}),
-      );
-    });
-
-    it('puts a project organization unit placed under the system one on a later page beneath it', async () => {
-      mockUseGetOrganizationUnits.mockReturnValue({
-        data: {...placementData, totalResults: 50},
+        data: {...allRootsData, totalResults: 50},
         isLoading: false,
         error: null,
       });
       mockHttpRequest.mockResolvedValue({
         data: {
           totalResults: 50,
-          startIndex: 3,
+          startIndex: 4,
           count: 1,
-          organizationUnits: [{id: 'ou-eu', handle: 'shop-eu', name: 'Shop EU', parent: 'system-ou'}],
-        },
-      });
-
-      renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} value="system-ou" projectId="project-1" />);
-
-      await waitFor(() => {
-        expect(screen.getByText(t('organizationUnits:listing.treeView.loadMore'))).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText(t('organizationUnits:listing.treeView.loadMore')));
-
-      await waitFor(() => {
-        expect(screen.getByText('Shop EU')).toBeInTheDocument();
-      });
-      expect(screen.getByText('Default').closest('li')).toContainElement(screen.getByText('Shop EU'));
-    });
-
-    it('shows only the system organization unit when the project has no organization units', async () => {
-      mockUseGetOrganizationUnits.mockReturnValue({
-        data: {totalResults: 1, startIndex: 1, count: 1, organizationUnits: [placementData.organizationUnits[0]]},
-        isLoading: false,
-        error: null,
-      });
-
-      renderWithProviders(<OrganizationUnitTreePicker {...defaultProps} value="system-ou" projectId="project-1" />);
-
-      await waitFor(() => {
-        expect(screen.getByText('Default')).toBeInTheDocument();
-      });
-      expect(screen.queryByText(t('organizationUnits:treePicker.empty'))).not.toBeInTheDocument();
-    });
-
-    it('keeps only the placements within the given organization unit, also when loading more', async () => {
-      mockUseGetOrganizationUnits.mockReturnValue({
-        data: {...placementData, totalResults: 50},
-        isLoading: false,
-        error: null,
-      });
-      mockHttpRequest.mockResolvedValue({
-        data: {totalResults: 50, startIndex: 3, count: 0, organizationUnits: []},
-      });
-
-      renderWithProviders(
-        <OrganizationUnitTreePicker {...defaultProps} value="system-ou" projectId="project-1" withinOuId="system-ou" />,
-      );
-
-      expect(mockUseGetOrganizationUnits).toHaveBeenCalledWith(
-        {projectId: 'project-1', placement: true, within: 'system-ou'},
-        true,
-      );
-      await waitFor(() => {
-        expect(screen.getByText(t('organizationUnits:listing.treeView.loadMore'))).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText(t('organizationUnits:listing.treeView.loadMore')));
-
-      await waitFor(() => {
-        expect(mockHttpRequest).toHaveBeenCalledWith(
-          expect.objectContaining({
-            url: 'http://localhost:8080/organization-units?limit=30&offset=2&projectId=project-1&placement=true&within=system-ou',
-          }),
-        );
-      });
-    });
-
-    it('loads more of the placement listing', async () => {
-      mockUseGetOrganizationUnits.mockReturnValue({
-        data: {...placementData, totalResults: 50},
-        isLoading: false,
-        error: null,
-      });
-      mockHttpRequest.mockResolvedValue({
-        data: {
-          totalResults: 50,
-          startIndex: 3,
-          count: 1,
-          organizationUnits: [{id: 'ou-p2', handle: 'sales', name: 'Sales', description: null, parent: null}],
+          organizationUnits: [{id: 'ou-p3', handle: 'sales', name: 'Sales', description: null, parent: null}],
         },
       });
 
@@ -1272,7 +1266,7 @@ describe('OrganizationUnitTreePicker', () => {
       });
       expect(mockHttpRequest).toHaveBeenCalledWith(
         expect.objectContaining({
-          url: 'http://localhost:8080/organization-units?limit=30&offset=2&projectId=project-1&placement=true',
+          url: 'http://localhost:8080/organization-units?limit=30&offset=3&includeAll=true',
         }),
       );
     });

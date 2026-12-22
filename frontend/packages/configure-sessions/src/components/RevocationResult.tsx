@@ -143,7 +143,7 @@ function StatusChip({
       icon={icon}
       label={
         hint ? (
-          <Stack component="span" direction="row" alignItems="center" spacing={0.5}>
+          <Stack component="span" direction="row" spacing={0.5} sx={{alignItems: 'center'}}>
             <span>{label}</span>
             <Info size={14} aria-hidden />
           </Stack>
@@ -226,7 +226,7 @@ export default function RevocationResult({
                   {outcome.type === 'agent' ? t('participants.agent', '{{name}} (agent)', {name}) : name}
                 </Typography>
                 {grouped && (
-                  <Typography variant="caption" color="text.secondary" component="div">
+                  <Typography variant="caption" component="div" sx={{color: 'text.secondary'}}>
                     {t('revoke.result.inSessions', {
                       count: outcome.sessions,
                       defaultValue_one: 'In {{count}} session',
@@ -235,12 +235,12 @@ export default function RevocationResult({
                   </Typography>
                 )}
                 {!outcome.revoked && (
-                  <Typography variant="caption" color="text.secondary" component="div">
+                  <Typography variant="caption" component="div" sx={{color: 'text.secondary'}}>
                     {t('revoke.result.accessNotRevoked', 'Access not revoked')}
                   </Typography>
                 )}
               </Box>
-              <Stack spacing={0.5} alignItems="flex-end">
+              <Stack spacing={0.5} sx={{alignItems: 'flex-end'}}>
                 {shown.map((status) => (
                   <StatusChip
                     key={status}
@@ -255,7 +255,7 @@ export default function RevocationResult({
         })}
       </Box>
       {asked && (
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{color: 'text.secondary'}}>
           {t('revoke.result.footnote', 'Each participant decides how to act on a sign-out request.')}
         </Typography>
       )}

@@ -16,3 +16,4 @@
 
 export * from "./mfa-setup";
 export * from "./social-login-setup";
+export * from "./totp-setup";

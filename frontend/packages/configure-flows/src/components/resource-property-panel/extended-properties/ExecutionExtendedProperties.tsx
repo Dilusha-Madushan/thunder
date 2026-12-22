@@ -45,6 +45,7 @@ import SessionSignOutProperties from './execution-properties/SessionSignOutPrope
 import SharingExecutorProperties from './execution-properties/SharingExecutorProperties';
 import SmsProperties from './execution-properties/SmsProperties';
 import SsoCheckProperties from './execution-properties/SsoCheckProperties';
+import TotpProperties from './execution-properties/TotpProperties';
 import UserTypeResolverProperties from './execution-properties/UserTypeResolverProperties';
 import useResourceFieldError from '../../../hooks/useResourceFieldError';
 import type {FlowNodeInput} from '../../../models/responses';
@@ -172,6 +173,9 @@ function ExecutionExtendedProperties({resource, onChange}: ExecutionExtendedProp
     case ExecutionTypes.CredentialSetter:
       executorSpecificProperties = <CredentialSetterProperties resource={resource} onChange={onChange} />;
       break;
+    case ExecutionTypes.TOTPAuth:
+      executorSpecificProperties = <TotpProperties />;
+      break;
     case ExecutionTypes.AttributeUniquenessValidator:
     case ExecutionTypes.PreSuspend:
     case ExecutionTypes.Session:
@@ -195,7 +199,7 @@ function ExecutionExtendedProperties({resource, onChange}: ExecutionExtendedProp
   }
 
   return (
-    <Stack gap={2}>
+    <Stack sx={{gap: 2}}>
       {executorSpecificProperties}
       {showInputsEditor && (
         <ExecutorInputsEditor inputs={currentInputs} onChange={handleInputsChange} errorMessage={inputsError} />

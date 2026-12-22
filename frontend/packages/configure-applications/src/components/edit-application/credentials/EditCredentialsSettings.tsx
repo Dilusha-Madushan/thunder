@@ -250,7 +250,7 @@ export default function EditCredentialsSettings({
           >
             <FormControl fullWidth>
               <FormLabel htmlFor="app-credentials-secret">{secretLabel}</FormLabel>
-              <Typography variant="caption" color="text.secondary" sx={{display: 'block', mb: 1}}>
+              <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', mb: 1}}>
                 {secretHint}
               </Typography>
               <Stack direction="row" spacing={1}>
@@ -258,9 +258,9 @@ export default function EditCredentialsSettings({
                   fullWidth
                   id="app-credentials-secret"
                   value="••••••••••••••••"
-                  InputProps={{readOnly: true}}
                   disabled
                   sx={{flex: '0 0 80%', '& input': {fontFamily: 'monospace', fontSize: '0.875rem'}}}
+                  slotProps={{input: {readOnly: true}}}
                 />
                 <Button
                   variant="contained"

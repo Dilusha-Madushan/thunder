@@ -58,8 +58,12 @@ var (
 	ErrFKInvalidSignOutFlow = errors.New("invalid sign-out flow ID")
 	// ErrFKInvalidDeviceGrantFlow is returned when a Device Grant flow ID is invalid.
 	ErrFKInvalidDeviceGrantFlow = errors.New("invalid Device Grant flow ID")
+	// ErrFKInvalidCIBAFlow is returned when a CIBA flow ID is invalid.
+	ErrFKInvalidCIBAFlow = errors.New("invalid CIBA flow ID")
 	// ErrFKDeviceGrantFlowRequired is returned when Device Code is enabled without an assigned flow.
 	ErrFKDeviceGrantFlowRequired = errors.New("device grant flow is required when Device Code grant is enabled")
+	// ErrFKCIBAFlowRequired is returned when the CIBA grant is enabled without an assigned flow.
+	ErrFKCIBAFlowRequired = errors.New("CIBA flow is required when the CIBA grant is enabled")
 	// ErrFKFlowDefinitionRetrievalFailed is returned when a flow definition cannot be retrieved.
 	ErrFKFlowDefinitionRetrievalFailed = errors.New("error retrieving flow definition")
 	// ErrFKFlowServerError is returned when a server error occurs while resolving a flow.
@@ -142,6 +146,9 @@ var (
 	// ErrOAuthClientJWTBearerCannotUseNoneAuth is returned when the jwt-bearer grant uses none auth method.
 	// The jwt-bearer (ID-JAG) grant relies on client_id binding and requires a confidential client.
 	ErrOAuthClientJWTBearerCannotUseNoneAuth = errors.New("jwt-bearer grant cannot use none auth method")
+	// ErrOAuthClientCIBACannotUseNoneAuth is returned when the CIBA grant uses none auth method.
+	// CIBA lets the client start an authentication request for a user, so it requires a confidential client.
+	ErrOAuthClientCIBACannotUseNoneAuth = errors.New("CIBA grant cannot use none auth method")
 	// ErrOAuthClientIDJAGCannotUseNoneAuth is returned when an ID-JAG configuration uses none auth method.
 	// Requesting ID-JAGs requires a confidential client.
 	ErrOAuthClientIDJAGCannotUseNoneAuth = errors.New("ID-JAG configuration cannot use none auth method")

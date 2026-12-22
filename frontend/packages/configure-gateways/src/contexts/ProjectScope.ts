@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import {useProjectScope as useSelectedProject} from '@thunderid/contexts';
+import {useProjectScope as useSelectedProject} from '@thunderid/configure-projects';
 
 /**
  * The id of the project deploys are scoped to, or undefined for the whole organization: the project the

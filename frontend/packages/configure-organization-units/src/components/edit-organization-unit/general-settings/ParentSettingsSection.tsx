@@ -58,7 +58,7 @@ export default function ParentSettingsSection({organizationUnit}: ParentSettings
   const renderParentInfo = (): JSX.Element => {
     if (!organizationUnit.parent) {
       return (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{color: 'text.secondary'}}>
           {t('organizationUnits:edit.general.ou.noParent.label', 'This is a root organization unit.')}
         </Typography>
       );
@@ -77,7 +77,7 @@ export default function ParentSettingsSection({organizationUnit}: ParentSettings
       };
 
       return (
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{alignItems: 'center'}}>
           <Typography
             component={Link}
             to={routes.detail(parentOU.id)}
@@ -94,7 +94,7 @@ export default function ParentSettingsSection({organizationUnit}: ParentSettings
           >
             {parentOU.name}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{color: 'text.secondary'}}>
             ({parentOU.id})
           </Typography>
         </Stack>
@@ -106,17 +106,11 @@ export default function ParentSettingsSection({organizationUnit}: ParentSettings
         fullWidth
         id="parent-ou-input"
         value={organizationUnit.parent}
-        inputProps={{
-          'aria-label': t('organizationUnits:edit.general.ou.parent.label', 'Parent organization unit'),
-        }}
-        InputProps={{
-          readOnly: true,
-        }}
-        sx={{
-          '& input': {
-            fontFamily: 'monospace',
-            fontSize: '0.875rem',
-          },
+        sx={{'& input': {fontFamily: 'monospace', fontSize: '0.875rem'}}}
+        slotProps={{
+          input: {readOnly: true},
+
+          htmlInput: {'aria-label': t('organizationUnits:edit.general.ou.parent.label', 'Parent organization unit')},
         }}
       />
     );

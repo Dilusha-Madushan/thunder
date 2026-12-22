@@ -104,9 +104,7 @@ function BeforeYouRun({
   onGoToAdvanced = undefined,
   onGoToAccess = undefined,
   onGoToFlows = undefined,
-}: {
-  mode: AgentGuideMode;
-} & Pick<
+}: {mode: AgentGuideMode} & Pick<
   ConnectAgentGuideProps,
   'agent' | 'oauth2Config' | 'isDelegated' | 'onGoToAdvanced' | 'onGoToAccess' | 'onGoToFlows'
 >): JSX.Element | null {
@@ -162,10 +160,7 @@ function BeforeYouRun({
                 'agents:edit.overview.quickstart.checks.roles.missingDetail',
                 'Its token carries a permission only once a role grants it.',
               ),
-              action: action(
-                t('agents:edit.overview.quickstart.checks.roles.action', 'Assign in Access'),
-                onGoToAccess,
-              ),
+              action: action(t('agents:edit.overview.quickstart.checks.roles.action', 'View in Access'), onGoToAccess),
             },
       );
     }
@@ -277,8 +272,7 @@ function BeforeYouRun({
         id="connect-agent-guide-checks"
         variant="overline"
         component="h3"
-        color="text.secondary"
-        sx={{display: 'block', px: 2, py: 0.5, bgcolor: 'action.hover'}}
+        sx={{color: 'text.secondary', display: 'block', px: 2, py: 0.5, bgcolor: 'action.hover'}}
       >
         {t('agents:edit.overview.quickstart.checks.title', 'Before you run')}
       </Typography>
@@ -288,11 +282,16 @@ function BeforeYouRun({
             key={check.key}
             component="li"
             direction="row"
-            alignItems="center"
-            flexWrap="wrap"
-            columnGap={1.5}
-            rowGap={0.5}
-            sx={{px: 2, py: 1.25, borderTop: 1, borderColor: 'divider'}}
+            sx={{
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              columnGap: 1.5,
+              rowGap: 0.5,
+              px: 2,
+              py: 1.25,
+              borderTop: 1,
+              borderColor: 'divider',
+            }}
           >
             <Box sx={{display: 'flex', color: check.isReady ? 'success.main' : 'warning.main'}}>
               {check.isReady ? (
@@ -311,7 +310,7 @@ function BeforeYouRun({
             </Box>
             <Box sx={{flex: '1 1 240px', minWidth: 0}}>
               <Typography variant="subtitle2">{check.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{color: 'text.secondary'}}>
                 {check.detail}
               </Typography>
             </Box>
@@ -354,7 +353,7 @@ export default function ConnectAgentGuide({
   return (
     <Paper variant="outlined" component="section" aria-labelledby="connect-agent-guide-title" sx={{p: 3}}>
       <Stack spacing={3}>
-        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={2}>
+        <Stack direction="row" sx={{alignItems: 'center', flexWrap: 'wrap', gap: 2}}>
           <Box
             sx={{
               width: 44,
@@ -387,7 +386,10 @@ export default function ConnectAgentGuide({
         </Stack>
 
         <Stack spacing={1}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1.5}>
+          <Stack
+            direction="row"
+            sx={{alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5}}
+          >
             <ToggleButtonGroup
               exclusive
               size="small"
@@ -428,7 +430,7 @@ export default function ConnectAgentGuide({
               onSelect={(value) => setLanguage(value as AgentGuideLanguage)}
             />
           </Stack>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{color: 'text.secondary'}}>
             {mode === 'own'
               ? t(
                   'agents:edit.overview.quickstart.mode.ownHint',

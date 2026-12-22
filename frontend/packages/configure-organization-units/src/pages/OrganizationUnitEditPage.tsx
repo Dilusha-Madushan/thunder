@@ -21,7 +21,8 @@ import {
   ResourceAvatar,
   UnsavedChangesBar,
 } from '@thunderid/components';
-import {useProjectScope, useRecordAccess} from '@thunderid/contexts';
+import {useProjectScope} from '@thunderid/configure-projects';
+import {useRecordAccess} from '@thunderid/contexts';
 import {useLogger} from '@thunderid/logger/react';
 import {getErrorMessage, isEqualIgnoringEmpty} from '@thunderid/utils';
 import {
@@ -214,7 +215,6 @@ export default function OrganizationUnitEditPage({
       recoveryFlowId: editedOU.recoveryFlowId !== undefined ? editedOU.recoveryFlowId : organizationUnit.recoveryFlowId,
       isRecoveryFlowEnabled: editedOU.isRecoveryFlowEnabled ?? organizationUnit.isRecoveryFlowEnabled,
       signOutFlowId: editedOU.signOutFlowId !== undefined ? editedOU.signOutFlowId : organizationUnit.signOutFlowId,
-      isSignOutFlowEnabled: editedOU.isSignOutFlowEnabled ?? organizationUnit.isSignOutFlowEnabled,
       logoUrl: editedOU.logoUrl ?? organizationUnit.logoUrl,
     };
 
@@ -353,7 +353,7 @@ export default function OrganizationUnitEditPage({
           />
         </PageTitle.Avatar>
         <PageTitle.Header>
-          <Stack direction="row" alignItems="center" spacing={1} mb={1}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 1}}>
             {isEditingName ? (
               <TextField
                 value={tempName}
@@ -397,7 +397,7 @@ export default function OrganizationUnitEditPage({
           </Stack>
         </PageTitle.Header>
         <PageTitle.SubHeader>
-          <Stack direction="row" alignItems="flex-start" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'flex-start'}}>
             {isEditingDescription ? (
               <TextField
                 fullWidth
@@ -431,7 +431,7 @@ export default function OrganizationUnitEditPage({
               />
             ) : (
               <>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{color: 'text.secondary'}}>
                   {(editedOU.description !== undefined ? editedOU.description : organizationUnit.description) ??
                     t('organizationUnits:edit.page.description.empty')}
                 </Typography>
