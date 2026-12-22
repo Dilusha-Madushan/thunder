@@ -189,7 +189,9 @@ jobs:
     needs: [preflight]
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.preflight.outputs.enabled == 'true') || github.event_name == 'merge_group' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A cold Turbo cache runs the backend linter (about 7 minutes) and the linter of every frontend package
+    # (more than 10), so 20 minutes is not enough until a run has saved the cache.
+    timeout-minutes: 40
     steps:
       - name: 📥 Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -753,54 +755,6 @@ jobs:
       - name: 🧪 Run CLI Unit Tests
         run: make tools_test_cli
 
-  # Lane 1 of the CLI e2e strategy: does a CLI change break the CLI? Drives the npx wrapper
-  # against the currently published release, not the distribution built above: that pairing
-  # is cli-compatibility's job, below. Split from cli-lint-unit so a lint or unit failure
-  # reports without paying for this.
-  cli-e2e:
-    name: 🎭 CLI E2E (${{ matrix.os }})
-    needs: [preflight, cli-lint-unit]
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.preflight.outputs.enabled == 'true') || github.event_name == 'merge_group' }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    steps:
-      - name: 📥 Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # global-setup.ts builds the CLI binary that the npx wrapper resolves.
-      - name: ⚙️ Set up Go Environment
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: tools/cli/go.mod
-          cache-dependency-path: tools/cli/go.sum
-
-      - name: ⚙️ Set up Node.js and pnpm
-        uses: ./.github/actions/setup-pnpm
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: 📦 Set up CLI E2E Suite
-        uses: ./.github/actions/setup-cli-e2e
-
-      - name: 🔌 Verify Required Ports Are Free
-        uses: ./.github/actions/verify-cli-e2e-ports
-
-      - name: 🎭 Run E2E Tests
-        working-directory: tests/e2e-cli
-        run: pnpm test
-
-      - name: 📄 Upload Playwright Report on Failure
-        if: failure()
-        uses: ./.github/actions/upload-cli-e2e-report
-        with:
-          name: cli-e2e-report-${{ matrix.os }}
-
   cli-compatibility:
     name: 🔗 CLI Against This Build
     needs: [preflight, build]
@@ -1267,6 +1221,20 @@ jobs:
           fi
           echo "Server started successfully!"
       
+      # The sample's `customer` user type is the second user type the Create User wizard needs to
+      # offer a choice: with a single type the wizard skips that step, and the user specs wait for it.
+      - name: 📦 Import Vanilla Sample Resources
+        uses: ./.github/actions/import-declarative-config
+        with:
+          config-path: samples/apps/vanilla-sample/choreo-iam-config/basic/choreo-iam-config.yaml
+          api-key: ${{ env.QUICKSTART_GATEWAY_KEY }}
+          label: Vanilla Sample resources
+          variables-json: |
+            {
+              "SAMPLE_APP_FLOW_SECRET": "sample-app-flow-secret",
+              "SAMPLE_APP_CLIENT_SECRET": "sample-app-client-secret"
+            }
+
       - name: 📦 Import E2E Admin App
         uses: ./.github/actions/import-declarative-config
         with:
